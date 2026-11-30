@@ -1,0 +1,10 @@
+{
+  "source": "気象庁ホームページ(アメダス)",
+  "source_urls": {
+    "latest_time": "https://www.jma.go.jp/bosai/amedas/data/latest_time.txt",
+    "map": "https://www.jma.go.jp/bosai/amedas/data/map/{stamp}.json",
+    "table": "https://www.jma.go.jp/bosai/amedas/const/amedastable.json"
+  },
+  "note": "毎時の正時スナップショットと、日次要約の作業コピー。GitHub Pages の配信ブランチではない。値は品質判定済みの加工データ。",
+  "layout": "snapshots/YYYY/MM/YYYYMMDDTHH.json と daily/YYYY-MM.json"
+}
