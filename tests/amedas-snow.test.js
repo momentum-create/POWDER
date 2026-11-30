@@ -130,6 +130,8 @@ test("最寄り観測所・標高差・40km超", () => {
   assert.equal(near.elev_diff_base_m, 200 - 250);
   assert.equal(near.elev_diff_top_m, 200 - 700);
   assert.ok(near.dist_km < 5);
+  assert.equal(near.station_name, "近い丘");
+  assert.equal(near.station_name_en, "Chikai-oka");
 
   const tied = doc.links["3"];
   assert.equal(tied.station_id, "10001");
@@ -140,6 +142,17 @@ test("最寄り観測所・標高差・40km超", () => {
   assert.equal(far.selected_by, "override");
   assert.equal(far.usable, false);
   assert.ok(far.dist_km > 40);
+});
+
+test("英語名が無い観測所は station_name_en を null にする", () => {
+  const doc = lib.buildLinksDocument({
+    resorts,
+    table,
+    overrides: { "1": "10002" },
+    generatedAt: "2026-10-29T21:00:00+09:00",
+  });
+  assert.equal(doc.links["1"].station_id, "10002");
+  assert.equal(doc.links["1"].station_name_en, null);
 });
 
 test("同じ距離ならベース標高に近い観測所を選ぶ", () => {

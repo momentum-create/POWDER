@@ -192,6 +192,23 @@ test("観測点名は HTML エスケープする", () => {
   assert.match(html, /&lt;img/);
 });
 
+test("英語ページは英語の観測点名を使い、無ければ日本語名に戻す。日本語ページは常に日本語名", () => {
+  const withEn = data({ links: { links: { "10": link({ station_name_en: "Sukayu" }) } } });
+  const en = N.render(N.buildInfo(10, withEn, NOW), "en");
+  assert.match(en, /amedas-nearby__where[^>]*>Sukayu 890m/);
+  assert.match(en, /title="Sukayu \/ 酸ケ湯 \(31482\)/);
+  const ja = N.render(N.buildInfo(10, withEn, NOW), "ja");
+  assert.match(ja, /amedas-nearby__where[^>]*>酸ケ湯 890m/);
+  assert.doesNotMatch(ja, /Sukayu/);
+
+  const noEn = N.render(N.buildInfo(10, data(), NOW), "en");
+  assert.match(noEn, /amedas-nearby__where[^>]*>酸ケ湯 890m/);
+
+  const evil = data({ links: { links: { "10": link({ station_name_en: '<b onmouseover="1">x' }) } } });
+  const html = N.render(N.buildInfo(10, evil, NOW), "en");
+  assert.doesNotMatch(html, /<b /);
+});
+
 test("データを読めないときは false を返し、画面は壊さない", async () => {
   const bad = () => Promise.resolve({ ok: false, json: () => Promise.resolve(null) });
   assert.equal(await N.load(bad), false);

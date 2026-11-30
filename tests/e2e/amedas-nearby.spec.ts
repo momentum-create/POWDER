@@ -11,7 +11,7 @@ import { test, expect, type Page } from "@playwright/test";
  *   id % 3 === 0 → usable:false（出さない）
  */
 
-type Pack = { name: string; html: string; label: RegExp; ref: RegExp; credit: RegExp; none: string; toMap: RegExp };
+type Pack = { name: string; html: string; label: RegExp; ref: RegExp; credit: RegExp; none: string; toMap: RegExp; near: string };
 
 const JA: Pack = {
   name: "JA",
@@ -21,6 +21,7 @@ const JA: Pack = {
   credit: /気象庁ホームページ（アメダス）を加工/,
   none: "—",
   toMap: /マップで全ゲレンデを見る/,
+  near: "テスト近傍",
 };
 const EN: Pack = {
   name: "EN",
@@ -30,6 +31,7 @@ const EN: Pack = {
   credit: /Japan Meteorological Agency \(AMeDAS\)/,
   none: "—",
   toMap: /View all resorts on map/i,
+  near: "Test-Near", // 英語ページは station_name_en を使う
 };
 
 const MAX_ID = 3000;
@@ -51,7 +53,7 @@ function buildMocks(opts: { ageHours?: number; status?: string } = {}) {
   for (let id = 1; id <= MAX_ID; id++) {
     const k = id % 3;
     if (k === 1) {
-      links[String(id)] = { station_id: "A1", station_name: "テスト近傍", station_alt_m: 300, dist_km: 6.5, elev_diff_base_m: 120, elev_diff_top_m: 400, usable: true };
+      links[String(id)] = { station_id: "A1", station_name: "テスト近傍", station_name_en: "Test-Near", station_alt_m: 300, dist_km: 6.5, elev_diff_base_m: 120, elev_diff_top_m: 400, usable: true };
     } else if (k === 2) {
       links[String(id)] = { station_id: "A2", station_name: "テスト遠方", station_alt_m: 200, dist_km: 28.7, elev_diff_base_m: 50, elev_diff_top_m: 300, usable: true };
     } else {
@@ -125,7 +127,8 @@ for (const pack of [JA, EN]) {
       const block = page.locator(`#card-${ids.primary} .amedas-nearby`);
       await expect(block).toHaveCount(1);
       await expect(block).toContainText(pack.label);
-      await expect(block).toContainText("テスト近傍");
+      await expect(block).toContainText(pack.near);
+      if (pack.name === "EN") await expect(block).not.toContainText("テスト近傍");
       await expect(block).toContainText("300m");
       await expect(block).toContainText("6.5km");
       await expect(block).toHaveAttribute("data-amedas-tier", "primary");
@@ -209,7 +212,7 @@ for (const pack of [JA, EN]) {
       await expect(page.locator("#map.leaflet-container")).toBeVisible({ timeout: 20_000 });
       await page.evaluate((id) => (window as any).selectResort(id, { noMove: true }), ids.primary);
       await expect(page.locator("#map-detail-sheet")).toHaveClass(/map-detail-sheet--open/);
-      await expect(page.locator("#map-detail-sheet .amedas-nearby")).toContainText("テスト近傍");
+      await expect(page.locator("#map-detail-sheet .amedas-nearby")).toContainText(pack.near);
     });
   });
 }

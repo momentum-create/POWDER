@@ -152,6 +152,7 @@ function snowStationsFromTable(table) {
     stations.push({
       id: String(id),
       name: row.kjName || String(id),
+      name_en: typeof row.enName === "string" && row.enName.trim() ? row.enName.trim() : null,
       lat,
       lng,
       alt_m: Number.isFinite(alt) ? alt : null,
@@ -531,6 +532,7 @@ function linkOne(resort, stations, overrideId) {
     resort_name: resort.name,
     station_id: station.id,
     station_name: station.name,
+    station_name_en: station.name_en || null,
     station_lat: round2(station.lat),
     station_lng: round2(station.lng),
     station_alt_m: alt,

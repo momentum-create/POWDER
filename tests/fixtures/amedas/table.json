@@ -5,7 +5,8 @@
     "lat": [43, 0],
     "lon": [142, 0],
     "alt": 200,
-    "kjName": "近い丘"
+    "kjName": "近い丘",
+    "enName": "Chikai-oka"
   },
   "10002": {
     "type": "C",
