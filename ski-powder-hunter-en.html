@@ -2182,6 +2182,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 </div><!-- /view-map -->
 
 <script src="scripts/focus-view-ranking.js"></script>
+<script src="scripts/amedas-windows.js"></script>
 <script src="scripts/amedas-nearby.js"></script>
 <script>
 // ─── Data ─────────────────────────────────────────────────────
@@ -6183,6 +6184,16 @@ document.getElementById("view-map").style.display="none";
       if(!ok) return;
       AmedasNearby.ensureStyles(document);
       renderList();
+      // Fetch newer hours from JMA only when the static file is behind (max 4 small files, cached, no polling), after the page settles
+      var amedasLiveAt = 0;
+      var amedasLive = function(){
+        amedasLiveAt = Date.now();
+        AmedasNearby.refreshLive().then(function(changed){ if(changed) renderList(); }).catch(function(){});
+      };
+      if(typeof requestIdleCallback==="function") requestIdleCallback(amedasLive,{timeout:4000}); else setTimeout(amedasLive,1500);
+      document.addEventListener("visibilitychange", function(){
+        if(document.visibilityState==="visible" && Date.now()-amedasLiveAt>20*60000) amedasLive();
+      });
     }).catch(function(){});
   }
   Promise.all([

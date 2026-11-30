@@ -93,6 +93,8 @@ async function mockAmedas(page: Page, mocks: ReturnType<typeof buildMocks> | nul
   await page.route("**/data/amedas-snow-recent.json*", (r) =>
     mocks ? r.fulfill({ json: mocks.recent }) : r.fulfill({ status: 404, body: "" })
   );
+  // 営業終了後の降雪（毎時ファイル）は tests/e2e/amedas-after-closing.spec.ts で確認する。ここでは無しにして既存の確認を安定させる。
+  await page.route("**/data/amedas-snow-hourly.json*", (r) => r.fulfill({ status: 404, body: "" }));
 }
 
 /** 今日を選び、表示中カードの id を id%3 の種類ごとに返す（各種類 1 件以上あること）。 */

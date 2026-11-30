@@ -26,9 +26,18 @@
     links: "data/amedas-snow-links.json",
     latest: "data/amedas-snow-latest.json",
     recent: "data/amedas-snow-recent.json",
+    hourly: "data/amedas-snow-hourly.json",
   };
 
-  var state = { links: null, latest: null, recent: null };
+  /** 営業終了後の降雪（毎時 snow1h の合計）。ブラウザでは先に scripts/amedas-windows.js を読み込む。 */
+  var W =
+    typeof module === "object" && module.exports
+      ? require("./amedas-windows")
+      : typeof self !== "undefined"
+        ? self.AmedasWindows || null
+        : null;
+
+  var state = { links: null, latest: null, recent: null, hourly: null, live: null };
 
   var STRINGS = {
     ja: {
@@ -39,6 +48,22 @@
       h6: "6時間",
       h24: "24時間",
       snowfall: "降雪",
+      afterTag: "営業終了後の降雪",
+      afterHint: "気象庁の毎時の降雪量を合計（15時＝営業終了のおおよその時刻）",
+      eveToday: function (to) {
+        return "今日15–" + to + "時";
+      },
+      eve: "前日15–24時",
+      night: function (h) {
+        return "0–" + h + "時";
+      },
+      afterTotal: "合計",
+      afterUntil: function (h) {
+        return h + "時までの観測";
+      },
+      afterMissing: function (valid, expected) {
+        return "欠測あり（" + valid + "/" + expected + "h）";
+      },
       depth: "積雪",
       yesterday: "前日",
       today: "当日",
@@ -75,6 +100,22 @@
       h6: "6h",
       h24: "24h",
       snowfall: "Snowfall",
+      afterTag: "Snow after closing",
+      afterHint: "Sum of JMA hourly snowfall (15:00 = approximate lift closing time)",
+      eveToday: function (to) {
+        return "Today 15–" + to + "h";
+      },
+      eve: "Yest. 15–24h",
+      night: function (h) {
+        return "0–" + h + "h";
+      },
+      afterTotal: "Total",
+      afterUntil: function (h) {
+        return "observed to " + h + ":00";
+      },
+      afterMissing: function (valid, expected) {
+        return "gaps (" + valid + "/" + expected + " h)";
+      },
       depth: "Depth",
       yesterday: "Yesterday",
       today: "Today",
@@ -189,6 +230,14 @@
         out.today = { cm: round1(ts.snowfall_cm), hours: ts.hours_n, untilHour: num(rec.observed_slot_hour) };
       }
     }
+    out.after = null;
+    if (W && data.hourly) {
+      var lastMs = W.latestKnownHour(data.hourly, data.live);
+      if (lastMs != null && nowMs - lastMs <= STALE_HOURS * 3600000) {
+        var a = W.afterClosing(data.hourly, data.live, out.stationId, lastMs);
+        if (a && a.total.cm != null) out.after = a;
+      }
+    }
     return out;
   }
 
@@ -212,6 +261,35 @@
       "</span>" +
       (extra ? '<span class="amedas-cell__x">' + esc(extra) + "</span>" : "") +
       "</div>"
+    );
+  }
+
+  /** 営業終了後（15時〜）の降雪。前日15〜24時／0時〜今／合計。 */
+  function renderAfter(info, S) {
+    var a = info.after;
+    if (!a) return "";
+    var t = a.total;
+    var cells = "";
+    cells += cell(S, a.closeIsToday ? S.eveToday(a.eveToHour) : S.eve, fmtCm(a.eve.cm), a.eve.complete ? "" : S.afterMissing(a.eve.valid, a.eve.expected));
+    if (a.night) {
+      cells += cell(S, S.night(a.lastHour), fmtCm(a.night.cm), a.night.complete ? "" : S.afterMissing(a.night.valid, a.night.expected));
+    }
+    cells += cell(S, S.afterTotal, fmtCm(t.cm), "");
+    var cols = a.night ? 3 : 2;
+    return (
+      '<div class="amedas-after" data-amedas-after="' +
+      esc(String(t.cm)) +
+      '" title="' +
+      esc(S.afterHint) +
+      '"><div class="amedas-after__head"><span class="amedas-after__tag">' +
+      esc(S.afterTag) +
+      '</span><span class="amedas-after__until">' +
+      esc(S.afterUntil(a.lastHour)) +
+      '</span></div><div class="amedas-after__grid" style="grid-template-columns:repeat(' +
+      cols +
+      ',minmax(0,1fr))">' +
+      cells +
+      "</div></div>"
     );
   }
 
@@ -258,11 +336,12 @@
       '" role="group" aria-label="' +
       esc(S.aria) +
       '">';
+    var afterHtml = renderAfter(info, S);
     if (info.stale) {
-      return open + head + '<div class="amedas-nearby__note">' + esc(S.stale(timeTxt)) + "</div></div>";
+      return open + head + afterHtml + '<div class="amedas-nearby__note">' + esc(S.stale(timeTxt)) + "</div></div>";
     }
     if (info.empty) {
-      return open + head + '<div class="amedas-nearby__note">' + esc(S.suspended) + "</div></div>";
+      return open + head + afterHtml + '<div class="amedas-nearby__note">' + esc(S.suspended) + "</div></div>";
     }
     var y = info.yesterday;
     var t = info.today;
@@ -291,6 +370,7 @@
     return (
       open +
       head +
+      afterHtml +
       '<div class="amedas-nearby__grid">' +
       cells +
       "</div>" +
@@ -353,6 +433,11 @@
     ".amedas-nearby--reference .amedas-nearby__tag{color:var(--text,#e8edf3)}" +
     ".amedas-nearby__where{color:var(--text,#e8edf3)}" +
     ".amedas-nearby__time{margin-left:auto;font-family:'Space Mono',monospace;font-size:11px}" +
+    ".amedas-after{margin:0 0 5px;padding:4px 6px;border-radius:6px;background:rgba(77,217,196,.1)}" +
+    ".amedas-after__head{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-bottom:3px}" +
+    ".amedas-after__tag{font-weight:700;color:var(--text,#e8edf3)}" +
+    ".amedas-after__until{margin-left:auto;font-size:11px}" +
+    ".amedas-after__grid{display:grid;gap:4px}" +
     ".amedas-nearby__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}" +
     ".amedas-cell{padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.04);min-width:0}" +
     ".amedas-cell__k{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -393,18 +478,61 @@
           }
         : null);
     if (!f) return Promise.resolve(false);
-    return Promise.all([fetchJson(URLS.links, f), fetchJson(URLS.latest, f), fetchJson(URLS.recent, f)]).then(
-      function (arr) {
-        state.links = arr[0] && arr[0].links ? arr[0] : null;
-        state.latest = arr[1] && arr[1].stations ? arr[1] : null;
-        state.recent = arr[2] && arr[2].days ? arr[2] : null;
-        return !!(state.links && state.latest);
+    return Promise.all([
+      fetchJson(URLS.links, f),
+      fetchJson(URLS.latest, f),
+      fetchJson(URLS.recent, f),
+      fetchJson(URLS.hourly, f),
+    ]).then(function (arr) {
+      state.links = arr[0] && arr[0].links ? arr[0] : null;
+      state.latest = arr[1] && arr[1].stations ? arr[1] : null;
+      state.recent = arr[2] && arr[2].days ? arr[2] : null;
+      state.hourly = arr[3] && arr[3].stations ? arr[3] : null;
+      state.live = null;
+      return !!(state.links && state.latest);
+    });
+  }
+
+  /** スキー場に紐づく観測点の番号（重複なし）。 */
+  function stationIdsInUse() {
+    var seen = {};
+    var out = [];
+    var links = state.links && state.links.links;
+    if (!links) return out;
+    Object.keys(links).forEach(function (k) {
+      var l = links[k];
+      if (l && l.usable === true && l.station_id != null && !seen[l.station_id]) {
+        seen[l.station_id] = true;
+        out.push(String(l.station_id));
       }
-    );
+    });
+    return out;
+  }
+
+  /**
+   * 静的ファイルより新しい正時があるときだけ、気象庁の毎正時ファイルを取って営業終了後の降雪を最新にする。
+   * 画面を作り直す価値があるとき（新しい時間が入ったとき）だけ true。失敗しても reject しない。
+   * 呼び出し側は表示が落ち着いてから（アイドル時）に1回呼ぶ。ポーリングはしない。
+   */
+  function refreshLive(nowMs, opts) {
+    if (!W || !state.hourly) return Promise.resolve(false);
+    var now = nowMs == null ? Date.now() : nowMs;
+    return W.fetchLive(state.hourly, stationIdsInUse(), now, opts).then(function (live) {
+      var keys = Object.keys(live || {});
+      if (!keys.length) return false;
+      state.live = live;
+      return true;
+    });
   }
 
   function setData(d) {
-    state = { links: d.links || null, latest: d.latest || null, recent: d.recent || null };
+    state = {
+      links: d.links || null,
+      latest: d.latest || null,
+      recent: d.recent || null,
+      hourly: d.hourly || null,
+      live: d.live || null,
+    };
   }
 
   function forResort(resortId, nowMs) {
@@ -437,6 +565,7 @@
     depthObservationFor: depthObservationFor,
     ensureStyles: ensureStyles,
     load: load,
+    refreshLive: refreshLive,
     setData: setData,
     forResort: forResort,
     renderFor: renderFor,

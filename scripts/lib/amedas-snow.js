@@ -459,6 +459,54 @@ function buildRecentDoc({ dailyDir, observedAt, generatedAt, days = 2 }) {
   };
 }
 
+/**
+ * 画面で「営業終了後の降雪」を数えるための、直近 N 時間の毎時 snow1h（cm）。
+ * 対象はスキー場に紐づいた観測点だけ。値は品質0のみ（無効・欠測・スナップショット無しは null）。
+ * 配列の i 番目は first_hour から i 時間後の正時（その直前1時間の降雪）。
+ */
+function buildHourlyDoc({ snapshotsRoot, observedAt, generatedAt, stationIds, hours = 48 }) {
+  const firstHour = shiftHour(observedAt, -(hours - 1));
+  const ids = Array.from(new Set(stationIds.map(String))).sort((a, b) => a.localeCompare(b, "en"));
+  const series = {};
+  for (const id of ids) series[id] = new Array(hours).fill(null);
+  let snapshotsFound = 0;
+  for (let i = 0; i < hours; i += 1) {
+    const hourIso = shiftHour(firstHour, i);
+    const snap = loadJsonIfExists(path.join(snapshotsRoot, snapshotRelPath(hourIso)));
+    if (!snap || !snap.stations) continue;
+    snapshotsFound += 1;
+    for (const id of ids) {
+      const st = snap.stations[id];
+      if (st && st.snow1h_q === 0 && typeof st.snow1h === "number" && Number.isFinite(st.snow1h)) {
+        series[id][i] = st.snow1h;
+      }
+    }
+  }
+  return {
+    meta: baseMeta({
+      generated_at: generatedAt,
+      observed_at: observedAt,
+      aggregation:
+        "data/amedas-snow-links.json で使う観測点だけの毎時 snow1h（cm）。stations の配列の i 番目は first_hour から i 時間後の正時で、その直前1時間の降雪。null は欠測・休止・スナップショット無し。",
+    }),
+    generated_at: generatedAt,
+    observed_at: observedAt,
+    first_hour: firstHour,
+    hours,
+    snapshots_found: snapshotsFound,
+    stations: series,
+  };
+}
+
+function usableStationIds(linksDoc) {
+  const ids = new Set();
+  const links = linksDoc && linksDoc.links ? linksDoc.links : {};
+  for (const l of Object.values(links)) {
+    if (l && l.usable === true && l.station_id != null) ids.add(String(l.station_id));
+  }
+  return Array.from(ids);
+}
+
 function extractResorts(html) {
   const startMarker = "const RESORTS = ";
   const startIdx = html.indexOf(startMarker);
@@ -658,6 +706,8 @@ function decidePublish({ event, prev, next, seasonGapHours = 3, offSeasonGapHour
 }
 
 module.exports = {
+  buildHourlyDoc,
+  usableStationIds,
   decidePublish,
   SOURCE,
   SOURCE_NOTE,

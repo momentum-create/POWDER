@@ -113,7 +113,9 @@ jobs:
             echo "main へは載せません。時間データは amedas-hourly にあります。"
             exit 0
           fi
-          git add data/amedas-snow-latest.json data/amedas-snow-recent.json data/amedas-snow-daily
+          # 画面の「営業終了後の降雪」用。直近48時間の毎時 snow1h（対象の観測点だけ）。時間アーカイブから作る。
+          node scripts/build-amedas-hourly.js --snapshots /tmp/amedas-wt --hours 48
+          git add data/amedas-snow-latest.json data/amedas-snow-recent.json data/amedas-snow-daily data/amedas-snow-hourly.json
           if git diff --staged --quiet; then
             echo "main に載せる差分はありません。"
           else
