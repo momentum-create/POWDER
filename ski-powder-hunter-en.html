@@ -2367,6 +2367,26 @@ function jmaWithFreshDepth(jma){
     depth_max_today_cm: maxOk ? jma.depth_max_today_cm : null
   });
 }
+/**
+ * 積雪深に使う観測を選ぶ。気象庁の積雪観測点（jma-snow.json）は 20〜70km 離れることがあるため、
+ * それより近い（15km・標高差400m以内の）最新アメダス実測があれば、そちらを使う。
+ * 気象庁側の積雪が無い／古いときも、使えるアメダスがあればそれを使う。
+ */
+function pickDepthObservation(resortId, jma){
+  if(typeof AmedasNearby==="undefined") return jma;
+  let am = null;
+  try{ am = AmedasNearby.depthObservationFor(resortId); }catch(e){ am = null; }
+  if(!am) return jma;
+  const jmaHasDepth = !!jma && (jma.depth_cm!=null || jma.depth_max_today_cm!=null);
+  if(!jmaHasDepth) return am;
+  const jd = jma.dist_km;
+  if(typeof jd!=="number" || !isFinite(jd) || am.dist_km < jd) return am;
+  return jma;
+}
+/** 気象庁の日最深積雪の行・バッジは、その観測が積雪深として採用されているときだけ出す（アメダスと食い違わせない） */
+function jmaDepthRowShown(resortId, jma){
+  return !!jma && jma.depth_max_today_cm!=null && jmaDepthMaxObsFresh(jma) && pickDepthObservation(resortId, jma)===jma;
+}
 function findNearestPrevDayFallback(id){
   const base = RESORT_MAP[id];
   if(!base) return null;
@@ -3404,7 +3424,7 @@ function windDir(deg){
 
 // 現在の積雪表示用: 気象庁 > モデル（公表値は USE_RESORT_PUBLISHED_SNOW で制御）
 function getDisplaySnowDepth(resortId, jma, daily, resort){
-  jma = jmaWithFreshDepth(jma);
+  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));
   if(usePublishedSnow(resortId)){
     const rs = resortSnowCache[resortId];
     if(rs&&rs.depth_cm!=null) return { depthCm: rs.depth_cm, sourceLabel: "Resort", sourceTitle: "Resort report"+(rs.updated_at?" ("+rs.updated_at+")":"")+". *"+GELENDE_SNOW_NOTE };
@@ -3415,19 +3435,23 @@ function getDisplaySnowDepth(resortId, jma, daily, resort){
     const d = extrapolateJmaDepthCm(resort, jma, jma.depth_cm);
     const f = depthElevationFactor(resort, jma);
     const elevNote = f>1.01 ? " · elev×"+f.toFixed(2) : "";
-    return { depthCm: d, sourceLabel: "Nearby JMA", sourceTitle: "Nearby JMA observation "+(jma.station_name||"")+" ("+(jma.observed_at||"")+")"+elevNote };
+    const am = jma.source==="amedas";
+    const nm = am && jma.station_name_en ? jma.station_name_en : (jma.station_name||"");
+    return { depthCm: d, sourceLabel: am ? "AMeDAS" : "Nearby JMA", sourceTitle: (am ? "Nearby AMeDAS observation " : "Nearby JMA observation ")+nm+(jma.dist_km!=null ? " (~"+Math.round(jma.dist_km*10)/10+" km)" : "")+" ("+(jma.observed_at||"")+")"+elevNote };
   }
   if(jma&&jma.depth_max_today_cm!=null){
     const d = extrapolateJmaDepthCm(resort, jma, jma.depth_max_today_cm);
     const f = depthElevationFactor(resort, jma);
     const elevNote = f>1.01 ? " · elev×"+f.toFixed(2) : "";
-    return { depthCm: d, sourceLabel: "Nearby JMA", sourceTitle: "Nearby JMA max depth ("+(jma.station_name||"")+(jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:"")+")"+elevNote };
+    const am = jma.source==="amedas";
+    const nm = am && jma.station_name_en ? jma.station_name_en : (jma.station_name||"");
+    return { depthCm: d, sourceLabel: am ? "AMeDAS" : "Nearby JMA", sourceTitle: (am ? "Nearby AMeDAS max depth (" : "Nearby JMA max depth (")+nm+(jma.dist_km!=null ? " ~"+Math.round(jma.dist_km*10)/10+" km" : "")+(jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:"")+")"+elevNote };
   }
   if(!hasJmaDepth&&daily&&daily!=="loading"&&daily.hourly_snow_depth?.[0]!=null) return { depthCm: Math.round(daily.hourly_snow_depth[0]*100), sourceLabel: "Model", sourceTitle: "Model snow depth" };
   return { depthCm: null, sourceLabel: null, sourceTitle: null };
 }
 function getDepthForRanking(resortId, jma, daily, resort){
-  jma = jmaWithFreshDepth(jma);
+  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));
   if(usePublishedSnow(resortId)){
     const rs = resortSnowCache[resortId];
     if(rs&&rs.depth_cm!=null) return rs.depth_cm;
@@ -4083,7 +4107,7 @@ function renderList(){
       weatherHtml=`<div class="weather-row">
         <span class="weather-badge badge-snow" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ ${snowCm!=null?snowCm+"cm":"—"}${snowMeta.suffix?`<span class="snow-depth-source">${snowMeta.suffix}</span>`:""}</span>
         ${snowDepthCm!=null ? `<span class="weather-badge badge-snow" title="${snowDisplay.sourceTitle||snowDepthSource||""}">Depth ${snowDepthCm}cm${snowDepthSource?`<span class="snow-depth-source">(${snowDepthSource})</span>`:""}</span>` : ""}
-        ${jma&&jma.depth_max_today_cm!=null&&jmaDepthMaxObsFresh(jma) ? `<span class="weather-badge badge-snow" title="JMA max depth (${jma.station_name||""}${jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:""})">Max ${jma.depth_max_today_cm}cm<span class="snow-depth-source">(JMA)</span></span>` : ""}
+        ${jmaDepthRowShown(r.id, jma) ? `<span class="weather-badge badge-snow" title="JMA max depth (${jma.station_name||""}${jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:""})">Max ${jma.depth_max_today_cm}cm<span class="snow-depth-source">(JMA)</span></span>` : ""}
         ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<span class="weather-badge badge-snow" title="JMA 3h obs (${jma.snowfall_3h_observed_at||""})">3h ${jma.snowfall_3h_cm}cm<span class="snow-depth-source">(JMA)</span></span>` : ""}
         <span class="weather-badge ${summitWindClass}" title="Base ${sw.surface}km/h → summit">
           💨 Base ${sw.surface}<span style="opacity:.6;font-size:9px">→</span>Summit ~${sw.summit}km/h${wDir?" "+wDir:""}${sw.has850?'<sup style="font-size:8px;opacity:.7">850</sup>':''}
@@ -4769,7 +4793,7 @@ function selectResort(id, opts){
       <div class="popup-pw"><div class="popup-pw-num" style="color:${scoreColor(ps.score)}">${ps.score}</div><div class="popup-pw-label" style="color:${scoreColor(ps.score)}">${scoreGrade(ps.score)}</div></div>
       <div class="popup-detail-row" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ Forecast snow <strong>${snowCm!=null?snowCm+"cm":"—"}${snowNote}</strong></div>
       ${snowDepthCm!=null ? `<div class="popup-detail-row" title="${snowDepthTitle}">📐 Snow depth <strong>${snowDepthCm}cm</strong>${depthDisplay.sourceLabel?`<span class="snow-depth-source">(${depthDisplay.sourceLabel})</span>`:""}</div>` : ""}
-      ${jma&&jma.depth_max_today_cm!=null&&jmaDepthMaxObsFresh(jma) ? `<div class="popup-detail-row" title="JMA max depth (${jma.station_name||""})">📊 Max depth today <strong>${jma.depth_max_today_cm}cm</strong>${jma.depth_max_at_hhmm?` (${jma.depth_max_at_hhmm})`:""}<span class="snow-depth-source">(JMA)</span></div>` : ""}
+      ${jmaDepthRowShown(id, jma) ? `<div class="popup-detail-row" title="JMA max depth (${jma.station_name||""})">📊 Max depth today <strong>${jma.depth_max_today_cm}cm</strong>${jma.depth_max_at_hhmm?` (${jma.depth_max_at_hhmm})`:""}<span class="snow-depth-source">(JMA)</span></div>` : ""}
       ${targetDayOffset===0 ? amedasNearbyHtml(id) : ""}
       ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<div class="popup-detail-row" title="JMA 3h obs · ${jma.station_name||""} (${jma.snowfall_3h_observed_at||""})">❄️ 3h observed <strong>${jma.snowfall_3h_cm}cm</strong><span class="snow-depth-source">(JMA)</span></div>` : ""}
       <div class="popup-detail-row" style="flex-direction:column;align-items:flex-start;gap:2px">

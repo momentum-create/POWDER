@@ -14,6 +14,8 @@ const HOUR = 3600 * 1000;
 
 async function ready(page: Page, html: string) {
   await page.route(/fonts\.(googleapis|gstatic)\.com|googletagmanager|google-analytics/, (r) => r.abort());
+  // アメダス実測は積雪深の優先元になるため、この検証では無効にする（本番データが新しくなっても結果が変わらないように）
+  await page.route("**/data/amedas-snow-*.json*", (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto(html, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(
     () => typeof (window as any).getDepthForRanking === "function" && typeof RESORTS !== "undefined" && RESORTS.length > 10,

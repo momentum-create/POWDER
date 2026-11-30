@@ -163,7 +163,7 @@ test("primary には参考の注記を付けない", () => {
   assert.doesNotMatch(html, /参考値/);
   assert.match(html, /酸ケ湯 890m · 7.2km/);
   assert.match(html, /11\/30 10:00 観測/);
-  assert.match(html, /順位・スコアには含めていません/);
+  assert.match(html, /パウダースコアと降雪量には使っていません/);
 });
 
 test("地域の前日最大は primary で前日が取れた観測点だけから出す", () => {
@@ -190,6 +190,43 @@ test("観測点名は HTML エスケープする", () => {
   const html = N.render(N.buildInfo(10, d, NOW), "ja");
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /&lt;img/);
+});
+
+test("積雪深の実測: primary・最新・積雪が有効なときだけ返し、日最大は当日の recent から取る", () => {
+  const d = data();
+  d.recent.days["2026-11-30"].stations["31482"].snow_max_cm = 61;
+  const o = N.depthObservation(10, d, NOW);
+  assert.equal(o.source, "amedas");
+  assert.equal(o.depth_cm, 56);
+  assert.equal(o.depth_max_today_cm, 61);
+  assert.equal(o.station_elev_m, 890);
+  assert.equal(o.dist_km, 7.2);
+  assert.equal(o.station_no, "31482");
+  assert.equal(o.observed_at, "2026-11-30T10:00:00+09:00");
+
+  // 日最大は latest と同じ時刻の recent のときだけ
+  const mismatch = data();
+  mismatch.recent.observed_at = "2026-11-30T09:00:00+09:00";
+  assert.equal(N.depthObservation(10, mismatch, NOW).depth_max_today_cm, null);
+});
+
+test("積雪深の実測: 参考止まり・古い・積雪が欠測・休止・紐づけなしは null", () => {
+  assert.equal(N.depthObservation(10, data({ links: { links: { "10": link({ dist_km: 20 }) } } }), NOW), null);
+  assert.equal(N.depthObservation(10, data({ links: { links: { "10": link({ usable: false }) } } }), NOW), null);
+  assert.equal(N.depthObservation(99, data(), NOW), null);
+  assert.equal(N.depthObservation(10, data(), NOW + 7 * 3600000), null);
+  const noSnow = data();
+  noSnow.latest.stations["31482"] = station({ snow: null });
+  assert.equal(N.depthObservation(10, noSnow, NOW), null);
+  const suspended = data();
+  suspended.latest.status = "offseason";
+  assert.equal(N.depthObservation(10, suspended, NOW), null);
+});
+
+test("積雪深の実測: 0cm は欠測ではなく 0 として返す", () => {
+  const d = data();
+  d.latest.stations["31482"] = station({ snow: 0 });
+  assert.equal(N.depthObservation(10, d, NOW).depth_cm, 0);
 });
 
 test("英語ページは英語の観測点名を使い、無ければ日本語名に戻す。日本語ページは常に日本語名", () => {

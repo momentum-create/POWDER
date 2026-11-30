@@ -3,7 +3,9 @@
  * ブラウザでは window.AmedasNearby、Node では require で使える。
  *
  * 方針:
- *  - 順位・powderScore・標高補正には一切使わない。表示専用。
+ *  - ブロック表示（render）は表示専用。powderScore・標高補正・降雪量には使わない。
+ *  - 積雪深だけは depthObservation で「気象庁の積雪観測点より近い primary の実測」に置き換え可能
+ *    （気象庁側が遠いときに、離れた観測点の値を使わないため）。入口はこの1関数に限る。
  *  - 有効値だけ出す。0cm と欠測（—）は区別する。
  *  - 距離15km以内かつベースとの標高差400m以内だけ「実測優先」（primary）。
  *    それ以外で usable なものは「参考」（reference）として注記つき。usable:false は出さない。
@@ -32,7 +34,7 @@
     ja: {
       tag: "近くの実測",
       source: "アメダス（気象庁）",
-      credit: "出典: 気象庁ホームページ（アメダス）を加工。順位・スコアには含めていません。",
+      credit: "出典: 気象庁ホームページ（アメダス）を加工。パウダースコアと降雪量には使っていません。",
       h1: "1時間",
       h6: "6時間",
       h24: "24時間",
@@ -68,7 +70,7 @@
     en: {
       tag: "Nearby observation",
       source: "JMA AMeDAS",
-      credit: "Source: Japan Meteorological Agency (AMeDAS), processed. Not used in rankings or scores.",
+      credit: "Source: Japan Meteorological Agency (AMeDAS), processed. Not used for the powder score or snowfall.",
       h1: "1h",
       h6: "6h",
       h24: "24h",
@@ -309,6 +311,38 @@
     return max == null ? null : Math.round(max);
   }
 
+  /**
+   * 積雪深の「実測」としてページが使える観測点（primary かつ最新、積雪が有効値）。
+   * 気象庁の積雪観測点（jma-snow.json）の方が遠い・無い・古いときに、近い実測へ置き換えるための入口。
+   * 戻り値は jma-snow.json の1件と同じ形（depth_cm / depth_max_today_cm / station_elev_m …）。
+   * 該当しなければ null（全点休止・古い・参考止まり・積雪が欠測）。
+   */
+  function depthObservation(resortId, data, nowMs) {
+    var info = buildInfo(resortId, data, nowMs);
+    if (!info || info.tier !== "primary" || info.stale || info.depthCm == null) return null;
+    var dayMax = null;
+    var rec = data.recent;
+    if (rec && rec.days && rec.observed_at === data.latest.observed_at) {
+      var t = rec.days[rec.today_date];
+      var ts = t && t.stations ? t.stations[info.stationId] : null;
+      if (ts && num(ts.snow_max_cm) != null && num(ts.hours_n) != null && ts.hours_n > 0) dayMax = ts.snow_max_cm;
+    }
+    var link = data.links.links[String(resortId)];
+    return {
+      source: "amedas",
+      depth_cm: info.depthCm,
+      depth_max_today_cm: dayMax,
+      station_name: info.stationName,
+      station_name_en: info.stationNameEn,
+      station_no: info.stationId,
+      station_elev_m: info.altM,
+      observed_at: info.observedAt,
+      depth_max_observed_at: dayMax != null ? info.observedAt : null,
+      dist_km: info.distKm,
+      elev_diff_m: link && num(link.elev_diff_base_m) != null ? Math.abs(link.elev_diff_base_m) : null,
+    };
+  }
+
   var STYLE_ID = "amedas-nearby-style";
   var CSS =
     ".amedas-nearby{margin:6px 0 4px;padding:6px 8px;border-radius:8px;background:rgba(77,217,196,.06);border:1px solid rgba(77,217,196,.22);font-size:11px;color:var(--text-dim,#8aa0b8);line-height:1.35}" +
@@ -381,6 +415,10 @@
     return render(forResort(resortId, nowMs), lang);
   }
 
+  function depthObservationFor(resortId, nowMs) {
+    return depthObservation(resortId, state, nowMs == null ? Date.now() : nowMs);
+  }
+
   function yesterdayMaxFor(resortIds, nowMs) {
     return regionYesterdayMax(resortIds, state, nowMs == null ? Date.now() : nowMs);
   }
@@ -395,6 +433,8 @@
     buildInfo: buildInfo,
     render: render,
     regionYesterdayMax: regionYesterdayMax,
+    depthObservation: depthObservation,
+    depthObservationFor: depthObservationFor,
     ensureStyles: ensureStyles,
     load: load,
     setData: setData,

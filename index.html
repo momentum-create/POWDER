@@ -2439,7 +2439,7 @@ function haversineKm(lat1,lng1,lat2,lng2){
   const a=Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(a));
 }
-/** 近くのアメダス実測（表示専用）。順位・スコアには使わない。scripts/amedas-nearby.js */
+/** 近くのアメダス実測ブロック（表示専用）。パウダースコア・降雪量には使わない。scripts/amedas-nearby.js */
 function amedasNearbyHtml(id){
   if(typeof AmedasNearby==="undefined") return "";
   try{ return AmedasNearby.renderFor(id, "ja"); }catch(e){ return ""; }
@@ -2466,6 +2466,26 @@ function jmaWithFreshDepth(jma){
     depth_cm: curOk ? jma.depth_cm : null,
     depth_max_today_cm: maxOk ? jma.depth_max_today_cm : null
   });
+}
+/**
+ * 積雪深に使う観測を選ぶ。気象庁の積雪観測点（jma-snow.json）は 20〜70km 離れることがあるため、
+ * それより近い（15km・標高差400m以内の）最新アメダス実測があれば、そちらを使う。
+ * 気象庁側の積雪が無い／古いときも、使えるアメダスがあればそれを使う。
+ */
+function pickDepthObservation(resortId, jma){
+  if(typeof AmedasNearby==="undefined") return jma;
+  let am = null;
+  try{ am = AmedasNearby.depthObservationFor(resortId); }catch(e){ am = null; }
+  if(!am) return jma;
+  const jmaHasDepth = !!jma && (jma.depth_cm!=null || jma.depth_max_today_cm!=null);
+  if(!jmaHasDepth) return am;
+  const jd = jma.dist_km;
+  if(typeof jd!=="number" || !isFinite(jd) || am.dist_km < jd) return am;
+  return jma;
+}
+/** 気象庁の日最深積雪の行・バッジは、その観測が積雪深として採用されているときだけ出す（アメダスと食い違わせない） */
+function jmaDepthRowShown(resortId, jma){
+  return !!jma && jma.depth_max_today_cm!=null && jmaDepthMaxObsFresh(jma) && pickDepthObservation(resortId, jma)===jma;
 }
 function findNearestPrevDayFallback(id){
   const base = RESORT_MAP[id];
@@ -3493,7 +3513,7 @@ function windDir(deg){
 
 // 現在の積雪表示用: ゲレンデ公表優先 > 気象庁 > モデル（公表値を入れている場合はその値を表示）
 function getDisplaySnowDepth(resortId, jma, daily, resort){
-  jma = jmaWithFreshDepth(jma);
+  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));
   if(usePublishedSnow(resortId)){
     const rs = resortSnowCache[resortId];
     if(rs&&rs.depth_cm!=null) return { depthCm: rs.depth_cm, sourceLabel: "ゲレンデ公表", sourceTitle: "ゲレンデ公式発表"+(rs.updated_at?"（"+rs.updated_at+"）":"")+"。※"+GELENDE_SNOW_NOTE };
@@ -3504,19 +3524,21 @@ function getDisplaySnowDepth(resortId, jma, daily, resort){
     const d = extrapolateJmaDepthCm(resort, jma, jma.depth_cm);
     const f = depthElevationFactor(resort, jma);
     const elevNote = f>1.01 ? "・標高外挿×"+f.toFixed(2) : "";
-    return { depthCm: d, sourceLabel: "近隣気象庁観測値", sourceTitle: "近隣の気象庁観測点・"+(jma.station_name||"")+"（"+(jma.observed_at||"")+")"+elevNote };
+    const am = jma.source==="amedas";
+    return { depthCm: d, sourceLabel: am ? "アメダス実測" : "近隣気象庁観測値", sourceTitle: (am ? "近隣のアメダス観測点・" : "近隣の気象庁観測点・")+(jma.station_name||"")+(jma.dist_km!=null ? "（約"+Math.round(jma.dist_km*10)/10+"km）" : "")+"（"+(jma.observed_at||"")+")"+elevNote };
   }
   if(jma&&jma.depth_max_today_cm!=null){
     const d = extrapolateJmaDepthCm(resort, jma, jma.depth_max_today_cm);
     const f = depthElevationFactor(resort, jma);
     const elevNote = f>1.01 ? "・標高外挿×"+f.toFixed(2) : "";
-    return { depthCm: d, sourceLabel: "近隣気象庁観測値", sourceTitle: "近隣の気象庁観測点・日最深（"+(jma.station_name||"")+(jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:"")+"）"+elevNote };
+    const am = jma.source==="amedas";
+    return { depthCm: d, sourceLabel: am ? "アメダス実測" : "近隣気象庁観測値", sourceTitle: (am ? "近隣のアメダス観測点・日最深（" : "近隣の気象庁観測点・日最深（")+(jma.station_name||"")+(jma.dist_km!=null ? " 約"+Math.round(jma.dist_km*10)/10+"km" : "")+(jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:"")+"）"+elevNote };
   }
   if(!hasJmaDepth&&daily&&daily!=="loading"&&daily.hourly_snow_depth?.[0]!=null) return { depthCm: Math.round(daily.hourly_snow_depth[0]*100), sourceLabel: "モデル推定", sourceTitle: "気象モデルによる現在の積雪深" };
   return { depthCm: null, sourceLabel: null, sourceTitle: null };
 }
 function getDepthForRanking(resortId, jma, daily, resort){
-  jma = jmaWithFreshDepth(jma);
+  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));
   if(usePublishedSnow(resortId)){
     const rs = resortSnowCache[resortId];
     if(rs&&rs.depth_cm!=null) return rs.depth_cm;
@@ -4162,7 +4184,7 @@ function renderList(){
       weatherHtml=`<div class="weather-row">
         <span class="weather-badge badge-snow" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ ${snowCm!=null?snowCm+"cm":"—"}${snowMeta.suffix?`<span class="snow-depth-source">${snowMeta.suffix}</span>`:""}</span>
         ${snowDepthCm!=null ? `<span class="weather-badge badge-snow" title="${snowDisplay.sourceTitle||snowDepthSource||""}">積雪 ${snowDepthCm}cm${snowDepthSource?`<span class="snow-depth-source">（${snowDepthSource}）</span>`:""}</span>` : ""}
-        ${jma&&jma.depth_max_today_cm!=null&&jmaDepthMaxObsFresh(jma) ? `<span class="weather-badge badge-snow" title="気象庁・日最深積雪（${jma.station_name||""}${jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:""}）">日最深 ${jma.depth_max_today_cm}cm<span class="snow-depth-source">（気象庁）</span></span>` : ""}
+        ${jmaDepthRowShown(r.id, jma) ? `<span class="weather-badge badge-snow" title="気象庁・日最深積雪（${jma.station_name||""}${jma.depth_max_at_hhmm?" "+jma.depth_max_at_hhmm:""}）">日最深 ${jma.depth_max_today_cm}cm<span class="snow-depth-source">（気象庁）</span></span>` : ""}
         ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<span class="weather-badge badge-snow" title="気象庁観測・直近3時間降雪（${jma.snowfall_3h_observed_at||""}）">3h観測 ${jma.snowfall_3h_cm}cm<span class="snow-depth-source">（気象庁）</span></span>` : ""}
         <span class="weather-badge ${summitWindClass}" title="麓${sw.surface}km/h→山頂補間">
           💨 麓${sw.surface}<span style="opacity:.6;font-size:9px">→</span>山頂~${sw.summit}km/h${wDir?" "+wDir:""}${sw.has850?'<sup style="font-size:8px;opacity:.7">850</sup>':''}
@@ -4895,7 +4917,7 @@ function selectResort(id, opts){
       <div class="popup-pw"><div class="popup-pw-num" style="color:${scoreColor(ps.score)}">${ps.score}</div><div class="popup-pw-label" style="color:${scoreColor(ps.score)}">${scoreGrade(ps.score)}</div></div>
       <div class="popup-detail-row" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ 予報降雪 <strong>${snowCm!=null?snowCm+"cm":"—"}${snowNote}</strong></div>
       ${snowDepthCm!=null ? `<div class="popup-detail-row" title="${snowDepthTitle}">📐 積雪 <strong>${snowDepthCm}cm</strong>${depthDisplay.sourceLabel?`<span class="snow-depth-source">（${depthDisplay.sourceLabel}）</span>`:""}</div>` : ""}
-      ${jma&&jma.depth_max_today_cm!=null&&jmaDepthMaxObsFresh(jma) ? `<div class="popup-detail-row" title="気象庁・日最深積雪（${jma.station_name||""}）">📊 日最深積雪 <strong>${jma.depth_max_today_cm}cm</strong>${jma.depth_max_at_hhmm?`（${jma.depth_max_at_hhmm}）`:""}<span class="snow-depth-source">（気象庁）</span></div>` : ""}
+      ${jmaDepthRowShown(id, jma) ? `<div class="popup-detail-row" title="気象庁・日最深積雪（${jma.station_name||""}）">📊 日最深積雪 <strong>${jma.depth_max_today_cm}cm</strong>${jma.depth_max_at_hhmm?`（${jma.depth_max_at_hhmm}）`:""}<span class="snow-depth-source">（気象庁）</span></div>` : ""}
       ${targetDayOffset===0 ? amedasNearbyHtml(id) : ""}
       ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<div class="popup-detail-row" title="気象庁観測・${jma.station_name||""}（${jma.snowfall_3h_observed_at||""}）">❄️ 直近3h観測降雪 <strong>${jma.snowfall_3h_cm}cm</strong><span class="snow-depth-source">（気象庁）</span></div>` : ""}
       <div class="popup-detail-row" style="flex-direction:column;align-items:flex-start;gap:2px">

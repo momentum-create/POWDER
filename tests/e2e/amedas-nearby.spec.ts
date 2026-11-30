@@ -181,27 +181,34 @@ for (const pack of [JA, EN]) {
       await page2.close();
     });
 
-    test("does not change ranking numbers, scores or order", async ({ page }) => {
+    test("does not change the powder score, snowfall or the powder-score order", async ({ page }) => {
+      // 積雪深だけはアメダス実測に置き換わることがある（amedas-depth-priority.spec.ts）。
+      // パウダースコア・降雪量・その並びは、アメダスの有無で変わらないこと。
       await mockAmedas(page, buildMocks());
       const ids = await openToday(page, pack);
       await expect(page.locator(`#card-${ids.primary} .amedas-nearby`)).toHaveCount(1);
-      const snapshot = () =>
-        page.evaluate(() => {
-          const cards = Array.from(document.querySelectorAll("#resort-list .pw-card"));
-          return cards.map((c) => {
-            const clone = c.cloneNode(true) as HTMLElement;
-            clone.querySelectorAll(".amedas-nearby").forEach((n) => n.remove());
-            return c.id + "|" + clone.innerHTML;
+      // 天気データは読み込み中でも増えるため、2回の計算は同期的に（await を挟まず）行う
+      const { withData, withoutData } = await page.evaluate(() => {
+        const snapshot = () => {
+          const scores: Record<string, unknown> = {};
+          const snow: Record<string, unknown> = {};
+          RESORTS.forEach((r: any) => {
+            const d = weatherCache[r.id];
+            if (!d || d === "loading" || !d.snowfall_sum) return;
+            const ps = calcPowderScore(d, r, 0);
+            scores[r.id] = ps && ps.score;
+            snow[r.id] = [getSnowfallAdjusted(d, r, 0), getSnowfallForDisplay(r.id, 0).cm];
           });
-        });
-      const withData = await snapshot();
-      await page.evaluate(() => {
+          sortMode = "powder";
+          const order = getFiltered().map((r: any) => r.id);
+          return { scores, snow, order };
+        };
+        const withData = snapshot();
         (window as any).AmedasNearby.setData({});
-        (window as any).renderList();
+        const withoutData = snapshot();
+        return { withData, withoutData };
       });
-      await expect(page.locator("#resort-list .amedas-nearby")).toHaveCount(0);
-      const withoutData = await snapshot();
-      expect(withoutData.length).toBeGreaterThan(0);
+      expect(Object.keys(withoutData.scores).length).toBeGreaterThan(10);
       expect(withData).toEqual(withoutData);
     });
 

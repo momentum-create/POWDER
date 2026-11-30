@@ -46,26 +46,40 @@ const pairs = [
   ["function jmaTimeFresh", "function jmaTimeFresh"],
   ["function jmaDepthMaxObsFresh", "function jmaDepthMaxObsFresh"],
   ["function jmaWithFreshDepth", "function jmaWithFreshDepth"],
-  ["function getDisplaySnowDepth(resortId, jma, daily, resort){\n  jma = jmaWithFreshDepth(jma);", "function getDisplaySnowDepth(resortId, jma, daily, resort){\n  jma = jmaWithFreshDepth(jma);"],
-  ["function getDepthForRanking(resortId, jma, daily, resort){\n  jma = jmaWithFreshDepth(jma);", "function getDepthForRanking(resortId, jma, daily, resort){\n  jma = jmaWithFreshDepth(jma);"],
+  // 積雪深は「気象庁の積雪観測点より近い primary のアメダス実測」を優先（JA/EN で同一）
+  ["function pickDepthObservation", "function pickDepthObservation"],
+  ["function jmaDepthRowShown", "function jmaDepthRowShown"],
+  ["function getDisplaySnowDepth(resortId, jma, daily, resort){\n  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));", "function getDisplaySnowDepth(resortId, jma, daily, resort){\n  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));"],
+  ["function getDepthForRanking(resortId, jma, daily, resort){\n  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));", "function getDepthForRanking(resortId, jma, daily, resort){\n  jma = pickDepthObservation(resortId, jmaWithFreshDepth(jma));"],
   ["const jma = jmaRaw && jmaSnowfallObsFresh(jmaRaw) ? jmaRaw : null;", "const jma = jmaRaw && jmaSnowfallObsFresh(jmaRaw) ? jmaRaw : null;"],
-  ["jma&&jma.depth_max_today_cm!=null&&jmaDepthMaxObsFresh(jma)", "jma&&jma.depth_max_today_cm!=null&&jmaDepthMaxObsFresh(jma)"],
+  ["${jmaDepthRowShown(r.id, jma) ?", "${jmaDepthRowShown(r.id, jma) ?"],
+  ["${jmaDepthRowShown(id, jma) ?", "${jmaDepthRowShown(id, jma) ?"],
   ["${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${stripHtml}", "${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${stripHtml}"],
   ["${dayChipsHtml}\n      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}", "${dayChipsHtml}\n      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}"],
   ["${targetDayOffset===0 ? amedasNearbyHtml(id) : \"\"}", "${targetDayOffset===0 ? amedasNearbyHtml(id) : \"\"}"],
   ["hourlyHtml + (targetDayOffset===0 ? amedasNearbyHtml(id) : \"\")", "hourlyHtml + (targetDayOffset===0 ? amedasNearbyHtml(id) : \"\")"],
 ];
 
-// 順位・スコア系の関数は、アメダス実測を参照してはいけない（表示専用の約束）。
-const forbidden = ["calcPowderScore", "getDepthForRanking", "getSnowfallAdjusted"];
+// パウダースコア・降雪量の関数は、アメダス実測を参照してはいけない。
+// アメダスを積雪深に使う入口は pickDepthObservation の1か所だけ。
+const forbidden = ["calcPowderScore", "getSnowfallAdjusted", "getSnowfallForDisplay"];
 for (const [label, src] of [["JA", ja], ["EN", en]]) {
   for (const name of forbidden) {
     const re = new RegExp("function " + name + "\\b[\\s\\S]*?\\n}\\n");
     const m = src.match(re);
-    if (m && /AmedasNearby|amedasNearby/.test(m[0])) {
+    if (!m) {
+      console.error(`[FAIL] ${label}: function ${name} not found (guard would be vacuous)`);
+      process.exit(1);
+    }
+    if (/AmedasNearby|amedasNearby|pickDepthObservation/.test(m[0])) {
       console.error(`[FAIL] ${label}: ${name} must not read AMeDAS nearby data`);
       process.exit(1);
     }
+  }
+  const entry = (src.match(/AmedasNearby\.depthObservationFor\(/g) || []).length;
+  if (entry !== 1) {
+    console.error(`[FAIL] ${label}: AmedasNearby.depthObservationFor must be called in exactly one place (found ${entry})`);
+    process.exit(1);
   }
 }
 
