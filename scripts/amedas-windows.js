@@ -162,6 +162,39 @@
     };
   }
 
+  function bandOf(r) {
+    // 必要時間の 3/4 以上そろっているときだけ値にする（欠けが多い帯は「—」）
+    return r.expected > 0 && r.valid >= Math.ceil(r.expected * 0.75) ? r.cm : null;
+  }
+
+  /**
+   * 前日（JST の暦日）の降雪。合計（1〜24時）、12〜18時、18〜24時、営業終了後の15〜24時。
+   * nowMs の JST 日付の前日を使う。観測が足りない帯は null。
+   */
+  function prevDay(doc, live, stationId, nowMs) {
+    var p = jst(nowMs);
+    var dayStart = fromJst(p.y, p.m, p.d, 0) - 24 * HOUR_MS; // 前日 0 時
+    var q = jst(dayStart);
+    var at = function (h) {
+      return dayStart + h * HOUR_MS;
+    };
+    var total = sumRange(doc, live, stationId, at(0), at(24));
+    var b1218 = sumRange(doc, live, stationId, at(12), at(18));
+    var b1518 = sumRange(doc, live, stationId, at(15), at(18));
+    var b1824 = sumRange(doc, live, stationId, at(18), at(24));
+    var b1524 = sumRange(doc, live, stationId, at(15), at(24));
+    var out = {
+      jst: q.y + "-" + pad(q.m) + "-" + pad(q.d),
+      total: bandOf(total),
+      h12_18: bandOf(b1218),
+      h15_18: bandOf(b1518),
+      h18_24: bandOf(b1824),
+      h15_24: bandOf(b1524),
+      totalHours: total.valid,
+    };
+    return out.total == null && out.h12_18 == null && out.h15_18 == null && out.h18_24 == null && out.h15_24 == null ? null : out;
+  }
+
   /** ライブで取りに行く正時の一覧（古い順）。静的ファイルが新しければ空。 */
   function liveHoursNeeded(doc, nowMs, maxFiles) {
     var cap = maxFiles == null ? MAX_LIVE_FILES : maxFiles;
@@ -297,6 +330,7 @@
     valueAt: valueAt,
     latestKnownHour: latestKnownHour,
     afterClosing: afterClosing,
+    prevDay: prevDay,
     liveHoursNeeded: liveHoursNeeded,
     extractSnow1h: extractSnow1h,
     fetchLive: fetchLive,

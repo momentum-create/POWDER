@@ -423,6 +423,38 @@
     };
   }
 
+  /**
+   * 営業終了後（前日15時〜今）の降雪の合計。並べ替えと「観測→これから」の1行表示用。
+   * primary / reference のどちらでも返し、tier で区別する。無い・古い・欠測だけなら null。
+   */
+  function afterTotal(resortId, data, nowMs) {
+    var info = buildInfo(resortId, data, nowMs);
+    if (!info || !info.after || info.after.total.cm == null) return null;
+    var a = info.after;
+    return {
+      cm: a.total.cm,
+      tier: info.tier,
+      lastHour: a.lastHour,
+      closeIsToday: a.closeIsToday,
+      complete: a.total.complete,
+      stationId: info.stationId,
+    };
+  }
+
+  /**
+   * 前日（JST の暦日）の観測降雪。合計・12–18時・18–24時・15–24時。
+   * 画面の「前日」表示に使う（気象庁の降水・気温からの推計が空のときの置き換え）。
+   */
+  function prevDay(resortId, data, nowMs) {
+    var info = buildInfo(resortId, data, nowMs);
+    if (!W || !info || !data.hourly) return null;
+    var r = W.prevDay(data.hourly, data.live, info.stationId, nowMs);
+    if (!r) return null;
+    r.tier = info.tier;
+    r.stationId = info.stationId;
+    return r;
+  }
+
   var STYLE_ID = "amedas-nearby-style";
   var CSS =
     ".amedas-nearby{margin:6px 0 4px;padding:6px 8px;border-radius:8px;background:rgba(77,217,196,.06);border:1px solid rgba(77,217,196,.22);font-size:11px;color:var(--text-dim,#8aa0b8);line-height:1.35}" +
@@ -547,6 +579,14 @@
     return depthObservation(resortId, state, nowMs == null ? Date.now() : nowMs);
   }
 
+  function afterTotalFor(resortId, nowMs) {
+    return afterTotal(resortId, state, nowMs == null ? Date.now() : nowMs);
+  }
+
+  function prevDayFor(resortId, nowMs) {
+    return prevDay(resortId, state, nowMs == null ? Date.now() : nowMs);
+  }
+
   function yesterdayMaxFor(resortIds, nowMs) {
     return regionYesterdayMax(resortIds, state, nowMs == null ? Date.now() : nowMs);
   }
@@ -570,5 +610,9 @@
     forResort: forResort,
     renderFor: renderFor,
     yesterdayMaxFor: yesterdayMaxFor,
+    afterTotal: afterTotal,
+    afterTotalFor: afterTotalFor,
+    prevDay: prevDay,
+    prevDayFor: prevDayFor,
   };
 });
