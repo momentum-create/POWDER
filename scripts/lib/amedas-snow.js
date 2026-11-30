@@ -631,7 +631,34 @@ function summarizeLinks(doc) {
   };
 }
 
+/**
+ * main へ最新値を載せるか決める。
+ * GitHub の schedule は毎時指定でも数時間空くことがあるため、「JST の時刻が3の倍数か」ではなく
+ * 「前回載せた観測時刻から何時間たったか」で決める（空いた後の最初の実行で必ず載せる）。
+ *  - 手動実行は常に載せる
+ *  - 前回が無い／積雪観測の有無（全点休止かどうか）が変わったときは載せる
+ *  - 積雪が出ている時期は 3 時間以上、全点休止の時期は 20 時間以上たったら載せる
+ *  - 観測時刻が進んでいなければ載せない
+ */
+function decidePublish({ event, prev, next, seasonGapHours = 3, offSeasonGapHours = 20 }) {
+  const active = (d) => !!(d && d.status === "ok" && Number(d.active_station_count) > 0);
+  if (event === "workflow_dispatch") return { publish: true, reason: "workflow_dispatch" };
+  if (!next || !next.observed_at || !Number.isFinite(Date.parse(next.observed_at))) {
+    return { publish: false, reason: "no_new_observation" };
+  }
+  if (!prev || !prev.observed_at || !Number.isFinite(Date.parse(prev.observed_at))) {
+    return { publish: true, reason: "first_publish" };
+  }
+  if (active(prev) !== active(next)) return { publish: true, reason: "season_change" };
+  const gap = (Date.parse(next.observed_at) - Date.parse(prev.observed_at)) / 3600000;
+  if (!(gap > 0)) return { publish: false, reason: "not_newer" };
+  const need = active(next) ? seasonGapHours : offSeasonGapHours;
+  if (gap >= need) return { publish: true, reason: `gap_${Math.round(gap)}h` };
+  return { publish: false, reason: `gap_${Math.round(gap * 10) / 10}h_below_${need}h` };
+}
+
 module.exports = {
+  decidePublish,
   SOURCE,
   SOURCE_NOTE,
   URLS,

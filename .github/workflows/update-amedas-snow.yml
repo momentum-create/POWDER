@@ -1,7 +1,8 @@
 # 毎時15分（JST）にアメダス積雪を取得する。
 # 生の正時スナップショットは孤立ブランチ amedas-hourly にだけ置き、Pages は再デプロイしない。
-# main へ載せるのは最新値と日次要約だけ。積雪が出ている時期は 3 時間ごと（JST 0,3,6,9,12,15,18,21 時台）、
-# 全点休止の時期は 1 日 1 回（JST 6 時台）に限る。どちらも中身が同じならコミットしない。
+# main へ載せるのは最新値と日次要約だけ。前回載せた観測時刻から、積雪が出ている時期は 3 時間以上、
+# 全点休止の時期は 20 時間以上たったときに載せる（schedule が空いても、空いた後の最初の実行で載る）。
+# どちらも中身が同じならコミットしない。判定は scripts/amedas-publish-due.js。
 name: Update AMeDAS snow
 
 on:
@@ -63,6 +64,9 @@ jobs:
             echo "孤立ブランチに日次要約はまだありません。main のファイルを種にします。"
           fi
 
+      - name: Remember the latest file published on main
+        run: cp data/amedas-snow-latest.json "$RUNNER_TEMP/prev-latest.json" || true
+
       - name: Fetch AMeDAS snow
         # 既にある時間は取り直さない。空の孤立ブランチでは最大48時間を埋め、その後は欠けた時間だけ取る。
         run: node scripts/fetch-amedas-snow.js --hourly-dir "$RUNNER_TEMP/amedas-snaps" --archive-root /tmp/amedas-wt --backfill-hours 48
@@ -102,24 +106,9 @@ jobs:
       - name: Commit latest and daily summary to main when due
         run: |
           set -euo pipefail
-          HOUR=$(TZ=Asia/Tokyo date +%H)
-          HOUR=$((10#$HOUR))
-          ACTIVE=$(node -e "const j=require('./data/amedas-snow-latest.json'); process.stdout.write(String(j.active_station_count))")
-          PUBLISH=0
-          REASON=skip
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            PUBLISH=1
-            REASON=workflow_dispatch
-          elif [ "$ACTIVE" = "0" ]; then
-            if [ "$HOUR" -eq 6 ]; then
-              PUBLISH=1
-              REASON=off_season_daily
-            fi
-          elif [ $((HOUR % 3)) -eq 0 ]; then
-            PUBLISH=1
-            REASON=every_3h
-          fi
-          echo "JST hour=${HOUR} active=${ACTIVE} publish=${PUBLISH} (${REASON})"
+          # GitHub の schedule は数時間空くことがあるため、時刻ではなく「前回載せた観測時刻からの経過」で決める。
+          eval "$(node scripts/amedas-publish-due.js "$RUNNER_TEMP/prev-latest.json" data/amedas-snow-latest.json "${{ github.event_name }}")"
+          echo "publish=${PUBLISH} (${REASON})"
           if [ "$PUBLISH" != "1" ]; then
             echo "main へは載せません。時間データは amedas-hourly にあります。"
             exit 0
