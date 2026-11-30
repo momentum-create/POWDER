@@ -14,11 +14,11 @@
     "test:amedas-snow": "node --test tests/amedas-snow.test.js tests/amedas-nearby.test.js tests/amedas-publish.test.js tests/amedas-windows.test.js tests/snow-outlook.test.js"
   },
   "dependencies": {
-    "kuroshiro": "^1.2.0",
+    "kuroshiro": "^1.2.1",
     "kuroshiro-analyzer-kuromoji": "^1.1.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.65.1",
     "playwright": "^1.63.0"
   }
 }
