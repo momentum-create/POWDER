@@ -8,7 +8,10 @@
     "generate-seo-pages": "node scripts/generate-seo-pages.mjs",
     "apply-ga-config": "node scripts/apply-ga-config.mjs",
     "fetch-jma-snow": "node scripts/fetch-jma-snow.js",
-    "fetch-jma-snow-tile-times": "node scripts/fetch-jma-snow-tile-times.js"
+    "fetch-jma-snow-tile-times": "node scripts/fetch-jma-snow-tile-times.js",
+    "fetch-amedas-snow": "node scripts/fetch-amedas-snow.js",
+    "build-amedas-links": "node scripts/build-amedas-links.js",
+    "test:amedas-snow": "node --test tests/amedas-snow.test.js tests/amedas-nearby.test.js"
   },
   "dependencies": {
     "kuroshiro": "^1.2.0",

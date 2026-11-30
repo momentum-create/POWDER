@@ -1,0 +1,22 @@
+{
+  "10001": {
+    "snow": [0, 0],
+    "snow1h": [0, 0],
+    "snow6h": [1, 5],
+    "snow12h": [4, 4],
+    "snow24h": [3, 1],
+    "temp": [1.2, 0],
+    "precipitation1h": [0, 0],
+    "precipitation24h": [null, 6]
+  },
+  "10002": {
+    "snow": [12, 5],
+    "snow1h": [2, 6],
+    "temp": [-3.5, 1]
+  },
+  "10004": {
+    "snow": [8, 0],
+    "snow1h": [1, 0],
+    "temp": [null, 0]
+  }
+}

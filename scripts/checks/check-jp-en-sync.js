@@ -6,8 +6,8 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "../..");
-const ja = fs.readFileSync(path.join(root, "index.html"), "utf8");
-const en = fs.readFileSync(path.join(root, "ski-powder-hunter-en.html"), "utf8");
+const ja = fs.readFileSync(path.join(root, "index.html"), "utf8").replace(/\r\n/g, "\n");
+const en = fs.readFileSync(path.join(root, "ski-powder-hunter-en.html"), "utf8").replace(/\r\n/g, "\n");
 
 const pairs = [
   ["function openFocusFromRanking", "function openFocusFromRanking"],
@@ -35,7 +35,31 @@ const pairs = [
   ["recenterMapForFromMapDetail", "recenterMapForFromMapDetail"],
   ["getMobileMapSheetPaddingPx", "getMobileMapSheetPaddingPx"],
   [".leaflet-control-zoom{display:none!important}", ".leaflet-control-zoom{display:none!important}"],
+  // 近くのアメダス実測（Stage 2）。表示専用で、JA/EN が同じ場所に出ること。
+  ["scripts/amedas-nearby.js", "scripts/amedas-nearby.js"],
+  ["function amedasNearbyHtml", "function amedasNearbyHtml"],
+  ["AmedasNearby.renderFor(id, \"ja\")", "AmedasNearby.renderFor(id, \"en\")"],
+  ["AmedasNearby.load()", "AmedasNearby.load()"],
+  ["AmedasNearby.yesterdayMaxFor(", "AmedasNearby.yesterdayMaxFor("],
+  ["function jmaSnowfallObsFresh", "function jmaSnowfallObsFresh"],
+  ["${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${stripHtml}", "${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${stripHtml}"],
+  ["${dayChipsHtml}\n      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}", "${dayChipsHtml}\n      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}"],
+  ["${targetDayOffset===0 ? amedasNearbyHtml(id) : \"\"}", "${targetDayOffset===0 ? amedasNearbyHtml(id) : \"\"}"],
+  ["hourlyHtml + (targetDayOffset===0 ? amedasNearbyHtml(id) : \"\")", "hourlyHtml + (targetDayOffset===0 ? amedasNearbyHtml(id) : \"\")"],
 ];
+
+// 順位・スコア系の関数は、アメダス実測を参照してはいけない（表示専用の約束）。
+const forbidden = ["calcPowderScore", "getDepthForRanking", "getSnowfallAdjusted"];
+for (const [label, src] of [["JA", ja], ["EN", en]]) {
+  for (const name of forbidden) {
+    const re = new RegExp("function " + name + "\\b[\\s\\S]*?\\n}\\n");
+    const m = src.match(re);
+    if (m && /AmedasNearby|amedasNearby/.test(m[0])) {
+      console.error(`[FAIL] ${label}: ${name} must not read AMeDAS nearby data`);
+      process.exit(1);
+    }
+  }
+}
 
 let failed = false;
 for (const [jaToken, enToken] of pairs) {

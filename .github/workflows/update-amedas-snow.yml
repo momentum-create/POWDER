@@ -1,0 +1,187 @@
+# 毎時15分（JST）にアメダス積雪を取得する。
+# 生の正時スナップショットは孤立ブランチ amedas-hourly にだけ置き、Pages は再デプロイしない。
+# main へ載せるのは最新値と日次要約だけ。積雪が出ている時期は 3 時間ごと（JST 0,3,6,9,12,15,18,21 時台）、
+# 全点休止の時期は 1 日 1 回（JST 6 時台）に限る。どちらも中身が同じならコミットしない。
+name: Update AMeDAS snow
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-amedas-snow
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          package-manager-cache: false
+
+      - name: Prepare hourly archive worktree
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin "+refs/heads/amedas-hourly:refs/remotes/origin/amedas-hourly"; then
+            echo "amedas-hourly を取得しました。"
+          else
+            echo "amedas-hourly はまだありません。"
+          fi
+          git worktree add --detach /tmp/amedas-wt
+          cd /tmp/amedas-wt
+          if git rev-parse --verify --quiet refs/remotes/origin/amedas-hourly >/dev/null; then
+            git switch -C amedas-hourly origin/amedas-hourly
+          else
+            git switch --orphan amedas-hourly
+            git rm -rf --cached . >/dev/null 2>&1 || true
+            find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          fi
+          mkdir -p snapshots daily
+
+      - name: Load daily accumulator from archive branch
+        run: |
+          set -euo pipefail
+          if find /tmp/amedas-wt/daily -name '*.json' -print -quit | grep -q .; then
+            mkdir -p data/amedas-snow-daily
+            cp -a /tmp/amedas-wt/daily/. data/amedas-snow-daily/
+            echo "日次要約の作業コピーを孤立ブランチから戻しました。"
+          else
+            echo "孤立ブランチに日次要約はまだありません。main のファイルを種にします。"
+          fi
+
+      - name: Fetch AMeDAS snow
+        # 既にある時間は取り直さない。空の孤立ブランチでは最大48時間を埋め、その後は欠けた時間だけ取る。
+        run: node scripts/fetch-amedas-snow.js --hourly-dir "$RUNNER_TEMP/amedas-snaps" --archive-root /tmp/amedas-wt --backfill-hours 48
+        env:
+          TZ: Asia/Tokyo
+
+      - name: Push hourly archive
+        run: |
+          set -euo pipefail
+          node -e "const fs=require('fs'); fs.writeFileSync('/tmp/amedas-wt/SOURCE.json', JSON.stringify({source:'気象庁ホームページ(アメダス)',source_urls:{latest_time:'https://www.jma.go.jp/bosai/amedas/data/latest_time.txt',map:'https://www.jma.go.jp/bosai/amedas/data/map/{stamp}.json',table:'https://www.jma.go.jp/bosai/amedas/const/amedastable.json'},note:'毎時の正時スナップショットと、日次要約の作業コピー。GitHub Pages の配信ブランチではない。値は品質判定済みの加工データ。',layout:'snapshots/YYYY/MM/YYYYMMDDTHH.json と daily/YYYY-MM.json'}, null, 2)+'\n')"
+          if [ -d "$RUNNER_TEMP/amedas-snaps/snapshots" ]; then
+            mkdir -p /tmp/amedas-wt/snapshots
+            cp -a "$RUNNER_TEMP/amedas-snaps/snapshots/." /tmp/amedas-wt/snapshots/
+          fi
+          rm -rf /tmp/amedas-wt/daily
+          mkdir -p /tmp/amedas-wt/daily
+          cp -a data/amedas-snow-daily/. /tmp/amedas-wt/daily/
+          cd /tmp/amedas-wt
+          git add SOURCE.json snapshots daily
+          if git diff --staged --quiet; then
+            echo "時間アーカイブに差分はありません。"
+          else
+            git commit -m "chore: archive AMeDAS snow hour [automated]"
+            for i in 1 2 3 4 5; do
+              if git push origin HEAD:amedas-hourly; then
+                echo "Archive push succeeded on attempt ${i}."
+                exit 0
+              fi
+              echo "Archive push race (attempt ${i}/5), retrying..."
+              git pull --rebase -X theirs origin amedas-hourly
+              sleep 5
+            done
+            echo "Failed to push amedas-hourly after 5 attempts."
+            exit 1
+          fi
+
+      - name: Commit latest and daily summary to main when due
+        run: |
+          set -euo pipefail
+          HOUR=$(TZ=Asia/Tokyo date +%H)
+          HOUR=$((10#$HOUR))
+          ACTIVE=$(node -e "const j=require('./data/amedas-snow-latest.json'); process.stdout.write(String(j.active_station_count))")
+          PUBLISH=0
+          REASON=skip
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PUBLISH=1
+            REASON=workflow_dispatch
+          elif [ "$ACTIVE" = "0" ]; then
+            if [ "$HOUR" -eq 6 ]; then
+              PUBLISH=1
+              REASON=off_season_daily
+            fi
+          elif [ $((HOUR % 3)) -eq 0 ]; then
+            PUBLISH=1
+            REASON=every_3h
+          fi
+          echo "JST hour=${HOUR} active=${ACTIVE} publish=${PUBLISH} (${REASON})"
+          if [ "$PUBLISH" != "1" ]; then
+            echo "main へは載せません。時間データは amedas-hourly にあります。"
+            exit 0
+          fi
+          git add data/amedas-snow-latest.json data/amedas-snow-recent.json data/amedas-snow-daily
+          if git diff --staged --quiet; then
+            echo "main に載せる差分はありません。"
+          else
+            git commit -m "chore: update AMeDAS snow latest and daily summary [automated]"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
+                echo "Push succeeded on attempt ${i}."
+                exit 0
+              fi
+              echo "Push race detected (attempt ${i}/5), retrying..."
+              sleep 5
+            done
+            echo "Failed to push after 5 attempts."
+            exit 1
+          fi
+
+  notify-failure:
+    needs: update
+    runs-on: ubuntu-latest
+    if: failure()
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const title = `[ops] ${context.workflow} failed (${context.sha.slice(0, 7)})`;
+            const body = [
+              `Workflow **${context.workflow}** run failed.`,
+              ``,
+              `- Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              `- Branch: ${context.ref}`,
+              `- Commit: ${context.sha}`,
+              ``,
+              `Re-run via Actions → workflow_dispatch. See docs/OPS-WEATHER.md.`,
+            ].join('\n');
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'workflow-failure',
+              per_page: 20,
+            });
+            const dup = issues.find((i) => i.title === title);
+            if (dup) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: dup.number,
+                body: `Another failure at ${new Date().toISOString()}\n\n${body}`,
+              });
+              return;
+            }
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: ['workflow-failure', 'ops'],
+            });
