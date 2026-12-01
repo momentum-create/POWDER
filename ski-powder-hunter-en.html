@@ -199,8 +199,10 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   #date-btns .date-btn .date-snow,#top-date-btns .date-btn .date-snow,#map-date-btns .date-btn .date-snow{font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:2px}
   #date-btns .date-btn.date-btn-prev,#top-date-btns .date-btn.date-btn-prev,#map-date-btns .date-btn.date-btn-prev{flex:0 0 72px;width:72px;min-width:72px}
 }
-.date-row-flex{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-bottom:2px}
-.prev-day-jma-chip{display:none;flex:0 0 auto;max-width:100%;font-size:9px;color:var(--text-dim);line-height:1.3;padding:6px 8px;border-radius:8px;background:rgba(77,217,196,.1);border:1px solid rgba(77,217,196,.22)}
+.date-row-flex{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-bottom:2px}
+.date-row-flex .date-scroll-affordance{order:1;width:100%;flex:0 0 auto;min-width:0}
+.date-row-flex .prev-day-jma-chip{order:2;width:100%;max-width:100%;box-sizing:border-box}
+.prev-day-jma-chip{display:none;flex:0 0 auto;max-width:100%;font-size:11px;color:var(--text-dim);line-height:1.3;padding:6px 8px;border-radius:8px;background:rgba(77,217,196,.1);border:1px solid rgba(77,217,196,.22)}
 .prev-day-jma-chip strong{color:var(--accent);margin-left:4px;font-family:"Space Mono",monospace}
 .pw-prev-day-jma-line{font-size:9px;color:var(--text-dim);margin:0 0 6px;line-height:1.35}
 .pw-prev-day-jma-line strong{color:var(--accent);font-family:"Space Mono",monospace}
