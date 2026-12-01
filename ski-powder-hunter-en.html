@@ -879,9 +879,9 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 .jma-snow-note{margin:6px 0 0;font-size:10px;line-height:1.3;opacity:0.85;color:#fff;text-align:center;white-space:nowrap}
 .date-rail{
   display:flex;
-  gap:5px;
+  gap:8px;
   overflow-x:auto;
-  padding:6px 12px 8px;
+  padding:8px 12px 10px;
   padding-left:max(12px,env(safe-area-inset-left));
   scrollbar-width:none;
   border-bottom:1px solid var(--hairline,rgba(255,255,255,0.09));
@@ -948,9 +948,9 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 #view-map .date-scroll-affordance--scrolled::before{opacity:1}
 .date-card{
   flex:0 0 auto;
-  min-width:76px;
-  max-width:92px;
-  padding:5px 7px 6px;
+  min-width:96px;
+  max-width:none;
+  padding:8px 10px 8px;
   border-radius:8px;
   border:1px solid var(--hairline,rgba(255,255,255,0.09));
   background:rgba(255,255,255,0.03);
@@ -963,10 +963,10 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 }
 .date-card.is-active{border-color:rgba(62,224,200,0.5);background:var(--accent-dim,rgba(62,224,200,0.14))}
 .date-card.zero .date-card__snow{color:var(--text-secondary,rgba(200,212,230,0.62))}
-.date-card__d{font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--text-mock,#f0f4fa)}
-.date-card__s{font-size:8px;color:var(--text-secondary,rgba(200,212,230,0.62));margin-top:2px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.date-card__jma-slot{display:block;font-size:7px;color:var(--text-secondary,rgba(200,212,230,0.62));margin-top:2px;line-height:1.2;white-space:normal}
-.date-card__snow{font-size:9px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--accent-mock,#3ee0c8)}
+.date-card__d{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--text-mock,#f0f4fa)}
+.date-card__s{font-size:11px;color:var(--text-secondary,rgba(200,212,230,0.62));margin-top:3px;line-height:1.2;white-space:nowrap}
+.date-card__jma-slot{display:none}
+.date-card__snow{font-size:12px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--accent-mock,#3ee0c8)}
 .search-fab{
   position:absolute;
   top:var(--chrome-pad,8px);
@@ -2509,7 +2509,7 @@ function updatePrevDayJmaChips(){
   const inner = `<span title="${tipEsc}">${dateL} ${label} <strong>${maxV.toFixed(maxV>=10?0:1)}cm</strong><span class="snow-depth-source"> (max in list)</span></span>`;
   if(chip){ chip.innerHTML=inner; chip.style.display="flex"; }
   if(mapRailSlot){
-    mapRailSlot.textContent = `${dateL} ${label} max ${maxV.toFixed(maxV>=10?0:1)}cm`;
+    mapRailSlot.textContent = "";
     mapRailSlot.setAttribute("title", tip);
     mapRailSlot.style.display="block";
   }
