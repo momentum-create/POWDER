@@ -114,6 +114,11 @@
   }
 
   function jmaProbeLookbackMin(kind, hasStoredTime) {
+    if (kind === "12h") {
+      if (hasStoredTime) return 360;
+      if (burstMode()) return 360;
+      return 2160;
+    }
     if (hasStoredTime) return kind === "6h" ? 360 : 120;
     if (burstMode()) return kind === "6h" ? 360 : 180;
     return kind === "6h" ? 1440 : 720;

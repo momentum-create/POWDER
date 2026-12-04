@@ -128,6 +128,29 @@ test.describe("mobile map flows (EN)", () => {
   });
 });
 
+test.describe("mobile map layers sheet", () => {
+  test("8) JA layers sheet · JMA radios", async ({ page }) => {
+    await enterMap(page, JA);
+    await page.getByRole("button", { name: /レイヤー/ }).click();
+    await expect(page.locator("#map-layers-sheet")).toHaveClass(/map-layers-sheet--open/);
+    const panel = page.locator("#map-layers-sheet");
+    await expect(panel.locator("#jma-toggle")).toBeVisible();
+    for (const value of ["3h", "6h", "12h", ""]) {
+      await panel.locator(`input[name="jma-snow-kind"][value="${value}"]`).click();
+      await expect(panel.locator(`input[name="jma-snow-kind"][value="${value}"]`)).toBeChecked();
+    }
+    await page.locator("#map-layers-sheet-close").click();
+    await expect(page.locator("#map-layers-sheet")).not.toHaveClass(/map-layers-sheet--open/);
+  });
+
+  test("9) EN layers sheet", async ({ page }) => {
+    await enterMap(page, EN);
+    await page.getByRole("button", { name: /Layers/i }).click();
+    await expect(page.locator("#map-layers-sheet")).toHaveClass(/map-layers-sheet--open/);
+    await expect(page.locator("#map-layers-sheet #gsi-relief-checkbox")).toBeVisible();
+  });
+});
+
 test.describe("desktop map JMA toggle", () => {
   test.use({
     viewport: { width: 1280, height: 800 },
@@ -135,11 +158,11 @@ test.describe("desktop map JMA toggle", () => {
     hasTouch: false,
   });
 
-  test("8) OFF / 3h / 6h radios", async ({ page }) => {
+  test("10) OFF / 3h / 6h / 12h radios", async ({ page }) => {
     await enterMap(page, JA);
     const panel = page.locator("#jma-toggle");
     await expect(panel).toBeVisible();
-    for (const value of ["3h", "6h", ""]) {
+    for (const value of ["3h", "6h", "12h", ""]) {
       await panel.locator(`input[name="jma-snow-kind"][value="${value}"]`).click();
       await expect(panel.locator(`input[name="jma-snow-kind"][value="${value}"]`)).toBeChecked();
     }

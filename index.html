@@ -275,6 +275,13 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 .pw-card.selected::before{background:var(--accent)}
 .pw-card > *{position:relative;z-index:1}
 .pw-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pw-card-details{margin-top:8px;border-top:1px solid var(--border);padding-top:2px}
+.pw-card-details__summary{font-size:11px;color:var(--text-dim);cursor:pointer;list-style:none;padding:6px 0;user-select:none}
+.pw-card-details>summary::-webkit-details-marker{display:none}
+.pw-card-details__summary::before{content:"+ ";color:var(--accent);font-weight:700}
+.pw-card-details[open]>.pw-card-details__summary::before{content:"− "}
+.pw-card-details[open]>.pw-card-details__summary{margin-bottom:4px}
+.pw-card-details__body{padding-bottom:2px}
 .pw-name{font-size:13px;font-weight:700;color:#fff}
 .pw-pref{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-top:1px}
 
@@ -537,8 +544,10 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 .view-map .main{position:relative}
 .map-stage{flex:1;min-width:0;min-height:0;position:relative;background:#0d1e33}
 #map{position:absolute;inset:0;width:100%;height:100%;background:#0d1e33;z-index:0}
-/* GSI pale tiles inverted to keep the dark UI (CARTO dark_all requires an API key since 2026-09-25) */
-.basemap-gsi{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.95) saturate(.4)}
+.map-prepare{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#0d1e33;color:var(--text-dim);font-size:14px;pointer-events:none}
+.map-prepare[hidden]{display:none!important}
+/* GSI pale tiles inverted to keep the dark UI (CARTO dark_all requires an API key since 2026-09-25). saturate を外して GPU 負荷を抑える */
+.basemap-gsi{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(.9)}
 .leaflet-popup-content-wrapper{background:var(--navy-mid)!important;border:1px solid var(--border)!important;border-radius:14px!important;box-shadow:0 8px 32px rgba(0,0,0,.6)!important;color:var(--text)!important;position:relative}
 .leaflet-popup-tip{background:var(--navy-mid)!important}
 .leaflet-popup-content{margin:12px 14px!important;min-width:220px}
@@ -847,8 +856,17 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   left:auto;
   pointer-events:none;
   box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:8px;
 }
 .map-desktop-chrome-float > *{pointer-events:auto}
+#map-layer-controls{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#map-layer-controls > *{pointer-events:auto}
+.map-overlay-toggle.gsi-relief-stack{flex-direction:column;align-items:stretch;gap:4px;position:static}
+.gsi-relief-hint{margin:0;font-size:9px;line-height:1.3;opacity:.85;color:#fff}
+.gsi-relief-hint[hidden]{display:none!important}
 @media (min-width:701px){
   #jma-toggle.map-overlay-toggle{position:static}
   #jma-toggle .snow-forecast-toggle__title{display:none!important}
@@ -945,6 +963,46 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 .seg-btn svg{width:16px;height:16px;opacity:0.88;flex-shrink:0}
 .seg-btn--map{background:rgba(62,224,200,0.08);color:#dffaf6}
 .seg-btn--map:hover,.seg-btn--map:focus-visible{background:rgba(62,224,200,0.14)}
+.chrome-layers-btn{
+  display:none;
+  position:relative;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin:0;
+  padding:0 12px;
+  height:36px;
+  min-width:44px;
+  border-radius:10px;
+  border:1px solid var(--hairline-strong);
+  background:rgba(0,0,0,0.2);
+  color:var(--text-mock);
+  font-size:12px;
+  font-weight:600;
+  font-family:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.chrome-layers-btn svg{width:18px;height:18px;opacity:0.9}
+.chrome-layers-btn__dot{
+  position:absolute;
+  top:6px;
+  right:8px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#78beff;
+  box-shadow:0 0 0 2px rgba(10,15,24,0.9);
+}
+.chrome-layers-btn__dot[hidden]{display:none!important}
+.chrome-layers-btn:hover,.chrome-layers-btn:focus-visible{background:rgba(255,255,255,0.06);outline:none}
+.chrome-layers-btn:focus-visible{box-shadow:0 0 0 3px rgba(77,217,196,0.35)}
+@media (max-width:700px){
+  .chrome-layers-btn{display:inline-flex}
+  .chrome-bar__trail .chrome-textbtn,
+  .chrome-bar__trail .chrome-divider,
+  .chrome-bar__trail .chrome-source{display:none!important}
+}
 .chrome-bar__trail{
   display:flex;
   align-items:center;
@@ -1132,6 +1190,27 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   margin:0;
   pointer-events:none;
   display:none;
+}
+.map-jma-active-hint{
+  position:absolute;
+  left:max(10px,env(safe-area-inset-left));
+  right:max(72px,env(safe-area-inset-right));
+  bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px));
+  z-index:955;
+  font-size:10px;
+  line-height:1.35;
+  padding:6px 10px;
+  margin:0;
+  border-radius:8px;
+  color:#dff2ff;
+  background:rgba(10,20,40,0.9);
+  border:1px solid rgba(120,190,255,0.35);
+  pointer-events:none;
+  box-shadow:0 4px 16px rgba(0,0,0,0.35);
+}
+.map-jma-active-hint[hidden]{display:none!important}
+@media(max-width:700px){
+  .map-jma-active-hint{bottom:max(64px,calc(env(safe-area-inset-bottom) + 48px))}
 }
 .map-search-overlay{
   position:fixed;
@@ -1355,9 +1434,133 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     visibility:hidden!important;
     pointer-events:none!important;
   }
-  .view-map.map-popup-open .map-desktop-chrome-float{
+  .view-map.map-popup-open .map-desktop-chrome-float,
+  .view-map.map-popup-open #map-layers-sheet,
+  .view-map.map-popup-open #map-layers-scrim{
     visibility:hidden!important;
     pointer-events:none!important;
+  }
+  #map-layers-scrim.map-layers-scrim{
+    display:block!important;
+    position:fixed;
+    inset:0;
+    top:env(safe-area-inset-top);
+    z-index:982;
+    background:rgba(11,22,40,.5);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .22s ease,visibility 0s linear .22s;
+  }
+  #map-layers-scrim.map-layers-scrim.map-layers-scrim--open{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transition:opacity .22s ease,visibility 0s linear 0s;
+  }
+  #map-layers-sheet.map-layers-sheet{
+    display:flex!important;
+    flex-direction:column;
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:983;
+    max-height:min(72vh,min(72dvh,520px));
+    transform:translateY(100%);
+    transition:transform .26s ease,visibility 0s linear .26s;
+    visibility:hidden;
+    pointer-events:none;
+    padding:0;
+    margin:0;
+    border:none;
+    background:transparent;
+  }
+  #map-layers-sheet.map-layers-sheet.map-layers-sheet--open{
+    transform:translateY(0);
+    visibility:visible;
+    pointer-events:auto;
+    transition:transform .26s ease,visibility 0s linear 0s;
+  }
+  .map-layers-sheet__panel{
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    max-height:inherit;
+    overflow:hidden;
+    background:var(--card-bg,#162234);
+    border:1px solid var(--border);
+    border-bottom:none;
+    border-radius:16px 16px 0 0;
+    box-shadow:0 -12px 40px rgba(0,0,0,.5);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .map-layers-sheet__handle{
+    flex-shrink:0;
+    width:36px;
+    height:5px;
+    border-radius:999px;
+    background:rgba(255,255,255,.32);
+    margin:10px auto 6px;
+  }
+  .map-layers-sheet__head{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:0 max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));
+  }
+  .map-layers-sheet__title{margin:0;font-size:15px;font-weight:700;color:#fff}
+  .map-layers-sheet__close{
+    flex-shrink:0;
+    width:44px;
+    height:44px;
+    border:none;
+    border-radius:10px;
+    background:transparent;
+    color:var(--text-dim);
+    font-size:22px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .map-layers-sheet__scroller{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    padding:4px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+    -webkit-overflow-scrolling:touch;
+  }
+  .map-layers-sheet__scroller .map-overlay-toggle{
+    position:static;
+    width:100%;
+    box-sizing:border-box;
+    margin:0 0 10px;
+    align-items:flex-start;
+    font-size:12px;
+  }
+  .map-layers-sheet__scroller #jma-toggle .snow-forecast-toggle__title{display:block!important;font-size:11px;font-weight:700;margin-bottom:6px;opacity:.9}
+  .map-layers-sheet__scroller .jma-toggle-radios{justify-content:flex-start;gap:8px 12px}
+  .map-layers-sheet__scroller .jma-snow-note{white-space:normal;text-align:left;font-size:10px}
+  .map-layers-sheet__sources{
+    margin:4px 0 12px;
+    padding-top:10px;
+    border-top:1px solid var(--border);
+    font-size:11px;
+    line-height:1.45;
+    color:var(--text-dim);
+  }
+  .map-layers-sheet__sources-title{font-weight:700;color:var(--text-mock,var(--text-secondary));margin:0 0 6px;font-size:11px}
+  .map-layers-sheet__sources p{margin:0 0 4px}
+  .map-layers-sheet__footer{
+    flex-shrink:0;
+    padding:10px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));
+    border-top:1px solid var(--border);
+  }
+  .map-layers-sheet__lang{font-size:12px;font-weight:700;color:var(--accent);text-decoration:none}
+  @media (min-width:701px){
+    #map-layers-sheet.map-layers-sheet,
+    #map-layers-scrim.map-layers-scrim{display:none!important}
   }
   /* モバイル: 詳細オーバーレイ（地図を薄暗く・タップで閉じる） */
   #map-detail-scrim.map-detail-scrim{
@@ -2186,6 +2389,11 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
       </button>
     </div>
     <div class="chrome-bar__trail">
+      <button type="button" class="chrome-layers-btn" id="btn-chrome-layers" aria-label="レイヤーとデータ出典" aria-expanded="false" aria-controls="map-layers-sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span class="chrome-layers-btn__label">レイヤー</span>
+        <span class="chrome-layers-btn__dot" id="chrome-layers-active-dot" hidden aria-hidden="true"></span>
+      </button>
       <a href="ski-powder-hunter-en.html" class="chrome-textbtn" title="English version">EN</a>
       <span class="chrome-divider" aria-hidden="true"></span>
       <div class="chrome-source" title="データソース">
@@ -2201,15 +2409,21 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     </div>
   </div>
 </div>
-<div class="map-desktop-chrome-float" id="map-desktop-chrome-float">
+<div class="map-desktop-chrome-float" id="map-desktop-chrome-float"></div>
+<div id="map-layer-controls">
+  <div id="gsi-relief-toggle" class="map-overlay-toggle gsi-relief-stack">
+    <label title="国土地理院・色別標高タイル（ズーム7以上）"><input type="checkbox" id="gsi-relief-checkbox"> 標高・起伏</label>
+    <p class="gsi-relief-hint" id="gsi-relief-hint" hidden>ズーム7以上で表示されます</p>
+  </div>
   <div id="jma-toggle" class="map-overlay-toggle jma-toggle-stack">
     <div class="jma-toggle-radios" role="group" aria-labelledby="snow-forecast-toggle-heading">
       <span class="snow-forecast-toggle__title" id="snow-forecast-toggle-heading">降雪予測</span>
       <label><input type="radio" name="jma-snow-kind" value="" checked>OFF</label>
-      <label><input type="radio" name="jma-snow-kind" value="3h" title="降雪予測・気象庁メッシュ・3時間積算">今後3h</label>
-      <label><input type="radio" name="jma-snow-kind" value="6h" title="降雪予測・気象庁メッシュ・6時間積算">今後6h</label>
+      <label><input type="radio" name="jma-snow-kind" value="3h" title="降雪予測・気象庁メッシュ・3時間積算">今後3時間</label>
+      <label><input type="radio" name="jma-snow-kind" value="6h" title="降雪予測・気象庁メッシュ・6時間積算">今後6時間</label>
+      <label><input type="radio" name="jma-snow-kind" value="12h" title="降雪予測・気象庁メッシュ・12時間積算">今後12時間</label>
     </div>
-    <p class="jma-snow-note">※気象庁メッシュ表示（3h/6h積算）</p>
+    <p class="jma-snow-note">※気象庁メッシュ表示（3h/6h/12h積算）</p>
   </div>
 </div>
 <div class="main">
@@ -2284,6 +2498,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 </div>
 
 <div class="map-stage" id="map-stage">
+<div id="map-prepare" class="map-prepare" hidden aria-live="polite">地図を準備中…</div>
 <div id="map"></div>
 <button type="button" class="search-fab" id="map-search-fab" aria-label="検索">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
@@ -2293,6 +2508,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 <button type="button" id="map-zoom-out" aria-label="ズームアウト">−</button>
 </div>
 <p class="map-attrib">Leaflet · 国土地理院</p>
+<p id="map-jma-active-hint" class="map-jma-active-hint" hidden aria-live="polite"></p>
 </div>
 
 <div class="map-overlay">
@@ -2325,6 +2541,25 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   <div class="map-detail-sheet__panel">
     <div class="map-detail-sheet__handle" aria-hidden="true"></div>
     <div class="map-detail-sheet__scroller" id="map-detail-sheet-body"></div>
+  </div>
+</div>
+<div id="map-layers-scrim" class="map-layers-scrim" aria-hidden="true"></div>
+<div id="map-layers-sheet" class="map-layers-sheet" aria-hidden="true" role="dialog" aria-labelledby="map-layers-sheet-title">
+  <div class="map-layers-sheet__panel">
+    <div class="map-layers-sheet__handle" aria-hidden="true"></div>
+    <div class="map-layers-sheet__head">
+      <h2 class="map-layers-sheet__title" id="map-layers-sheet-title">レイヤー</h2>
+      <button type="button" class="map-layers-sheet__close" id="map-layers-sheet-close" aria-label="レイヤーを閉じる">×</button>
+    </div>
+    <div class="map-layers-sheet__scroller" id="map-layers-sheet-body"></div>
+    <div class="map-layers-sheet__sources">
+      <p class="map-layers-sheet__sources-title">データの意味</p>
+      <p>ピンの cm … Open‑Meteo 予報・積雪推定</p>
+      <p>地図の色（ON 時）… 気象庁の降雪メッシュ</p>
+    </div>
+    <footer class="map-layers-sheet__footer">
+      <a href="ski-powder-hunter-en.html" class="map-layers-sheet__lang">English version</a>
+    </footer>
   </div>
 </div>
 </div><!-- /view-map -->
@@ -2669,14 +2904,23 @@ let selectedId = null;
 let mobileDetailEntry = "map";
 let markers = {};
 let clusterMarkers = [];
+let markersOnMapSet = new Set();
+let lastMobileClusterActive = null;
+let map = null;
+let mapInitPromise = null;
+let mapRegionLayerScheduled = false;
 let currentPopup = null;
 let mapShowAll = false;  // false=地図は注目のみ, true=全ゲレンデ表示
 let jmaSnowLayer = null;
-let jmaSnowKind = null;           // "3h" / "6h" / null
+let jmaSnowKind = null;           // "3h" / "6h" / "12h" / null
 let jmaSnowLatestTime = null;     // "YYYYMMDDHHMMSS"（後方互換用・現在kindの時刻）
 let jmaSnowRefreshTimer = null;   // 未使用（古い実装の名残）
-let jmaSnowTimeStrByKind = { "3h": null, "6h": null }; // kindごとの最新時刻
+let jmaSnowTimeStrByKind = { "3h": null, "6h": null, "12h": null }; // kindごとの最新時刻
 let jmaSnowAutoTimer = null;      // 自動更新タイマー
+let gsiBasemapLayer = null;
+let gsiReliefLayer = null;
+const GSI_RELIEF_MIN_ZOOM = 7;
+const GSI_RELIEF_STORAGE_KEY = "powder_gsi_relief_v1";
 
 // ─── Dates ─────────────────────────────────────────────────────
 function setTargetDayOffset(offset){
@@ -2684,8 +2928,9 @@ function setTargetDayOffset(offset){
   if(Number.isNaN(n) || n<0 || n>6) return;
   if(n===targetDayOffset) return;
   targetDayOffset = n;
+  refreshAllDateRails();
   syncDateButtonsActive();
-  renderTop10();
+  if(!shouldDeferTop10Render()) renderTop10();
   renderList();
   refreshMarkers();
 }
@@ -2980,10 +3225,9 @@ function syncDateButtonsActive(){
   scheduleEnsureDateStripVisible();
 }
 function initDateButtons(){
-  renderDateButtonsInto("date-btns");
+  refreshAllDateRails();
 }
 function initTopDateButtons(){
-  renderDateButtonsInto("map-date-btns");
   const topSortEl = document.getElementById("top-sort-select");
   if(topSortEl){
     topSortEl.value = topSortMode;
@@ -3883,6 +4127,7 @@ function loadTopPrefsFromStorage(){
 // ─── Top 10 ranking (トップ用) ─────────────────────────────────
 // マップと同一: 取得済みの全ゲレンデからパウダースコアでTOP10を算出（注目40件に限定しない）
 function renderTop10(){
+  if(shouldDeferTop10Render()) return;
   const regionOnly = RESORTS.filter(topListFilter);
   const regionFiltered = regionOnly.filter(matchesSearchQuery);
   const withData = regionFiltered.filter(r=>{
@@ -4043,22 +4288,73 @@ function renderTop10(){
 
 // ─── Render list ───────────────────────────────────────────────
 // 地図ピンの表示/非表示だけ同期（マーカーは作り直さない）。renderList・showMapView・refreshMarkersで共通ロジック
+function ensureMarkerForResort(r){
+  if(!r || markers[r.id]) return;
+  markers[r.id] = createMarker(r);
+}
+function ensureMarkersForVisibleIds(mapVisibleIds){
+  mapVisibleIds.forEach(function(id){
+    const r = RESORT_MAP[id];
+    if(r) ensureMarkerForResort(r);
+  });
+}
 function syncMapPins(){
-  const filtered = getFiltered();
-  const filteredIds = new Set(filtered.map(r=>r.id));
-  let mapVisibleIds = mapShowAll ? filteredIds : new Set(filtered.filter(r=>FEATURED_IDS.has(r.id)).map(r=>r.id));
-  // 選択中ゲレンデはエリア絞り込み外でも必ず表示（トップから遷移で地域がずれる場合がある）
-  if(selectedId!=null && RESORT_MAP[selectedId]) mapVisibleIds = new Set([...mapVisibleIds, selectedId]);
-  RESORTS.forEach(r=>{
-    if(!markers[r.id]) return;
-    if(mapVisibleIds.has(r.id)){if(!map.hasLayer(markers[r.id]))markers[r.id].addTo(map);}
-    else{if(map.hasLayer(markers[r.id]))map.removeLayer(markers[r.id]);}
+  if(!map) return;
+  const mapVisibleIds = getCurrentMapVisibleIds();
+  ensureMarkersForVisibleIds(mapVisibleIds);
+  applyMarkerLayers(mapVisibleIds);
+}
+let lastMarkerSelectedId = null;
+let dateRailLayoutMode = null;
+function isMapViewVisible(){
+  const vm = document.getElementById("view-map");
+  return !!(vm && vm.style.display === "flex");
+}
+function isMobileViewport(){
+  return typeof window!=="undefined" && window.innerWidth <= 700;
+}
+function shouldDeferTop10Render(){
+  return isMapViewVisible();
+}
+function shouldDeferSidebarListRender(){
+  return isMapViewVisible() && isMobileViewport();
+}
+function activeDateRailContainerId(){
+  return isMobileViewport() ? "map-date-btns" : "date-btns";
+}
+function refreshAllDateRails(){
+  const mode = isMobileViewport() ? "mob" : "desk";
+  if(dateRailLayoutMode != null && dateRailLayoutMode !== mode){
+    const idle = mode === "mob" ? "date-btns" : "map-date-btns";
+    const idleEl = document.getElementById(idle);
+    if(idleEl) idleEl.innerHTML = "";
+  }
+  dateRailLayoutMode = mode;
+  const primary = activeDateRailContainerId();
+  renderDateButtonsInto(primary);
+  const idle = primary === "date-btns" ? "map-date-btns" : "date-btns";
+  const idleEl = document.getElementById(idle);
+  if(idleEl) idleEl.innerHTML = "";
+}
+function onDateRailLayoutMaybeChanged(){
+  const mode = isMobileViewport() ? "mob" : "desk";
+  if(mode === dateRailLayoutMode) return;
+  refreshAllDateRails();
+  syncDateButtonsActive();
+}
+if(typeof window!=="undefined"){
+  let dateRailResizeTimer = null;
+  window.addEventListener("resize", function(){
+    if(dateRailResizeTimer) clearTimeout(dateRailResizeTimer);
+    dateRailResizeTimer = setTimeout(onDateRailLayoutMaybeChanged, 200);
   });
 }
 function renderList(){
   const filtered = getFiltered();
-  document.getElementById("count").textContent = filtered.length;
+  const countEl = document.getElementById("count");
+  if(countEl) countEl.textContent = filtered.length;
   syncMapPins();
+  if(shouldDeferSidebarListRender()) return;
 
   const list = document.getElementById("resort-list");
   const toShow = filtered.slice(0,60);
@@ -4311,6 +4607,7 @@ function renderList(){
       scoreBadge=`<div class="pw-score-badge"><div style="font-size:10px;color:var(--text-dim);text-align:center">--</div></div>`;
     }
 
+    const detailOpen = sel ? " open" : "";
     return`<div class="pw-card${sel?" selected":""}${inSeason?"":" operating-closed"}" id="card-${r.id}" onclick="openFocusFromMap(${r.id})">
       <div class="pw-card-header">
         <div>
@@ -4319,20 +4616,23 @@ function renderList(){
         </div>
         ${scoreBadge}
       </div>
-      ${barsHtml}
-      ${summaryHtml}
-      ${snowOutlookHtml(r.id, daily, r)}
-      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : ""}
-      ${stripHtml}
       ${weatherHtml}
+      ${snowOutlookHtml(r.id, daily, r)}
+      ${stripHtml}
+      <details class="pw-card-details"${detailOpen} onclick="event.stopPropagation()">
+        <summary class="pw-card-details__summary">グラフ・時間帯・付近アメダス</summary>
+        <div class="pw-card-details__body">
+          ${barsHtml}
+          ${summaryHtml}
+          ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : ""}
+        </div>
+      </details>
     </div>`;
   }).join("");
 
   if(filtered.length>60){
     list.innerHTML+=`<div style="padding:10px;text-align:center;font-size:11px;color:var(--text-dim)">他 ${filtered.length-60} 件 — エリアを絞り込むと全件表示</div>`;
   }
-  renderDateButtonsInto("date-btns");
-  renderDateButtonsInto("map-date-btns");
 }
 
 // 付近の飲食・病院・スキーショップ・温泉（収益化用）。BY_RESORT[id] / BY_REGION[region] で上書き可能
@@ -4783,10 +5083,14 @@ function selectResort(id, opts){
   selectedId=id;
   const r=RESORT_MAP[id];
   if(!r) return;
-  refreshMarkers();
+  refreshMarkers({scope:"selection"});
   const isMobilePopup = (typeof window!=="undefined" && window.innerWidth<=700);
-  if(markers[id] && !map.hasLayer(markers[id])) markers[id].addTo(map);
-  if(currentPopup) map.closePopup(currentPopup);
+  if(map){
+    ensureMarkerForResort(r);
+    if(markers[id] && !map.hasLayer(markers[id])) markers[id].addTo(map);
+    markersOnMapSet.add(id);
+  }
+  if(map && currentPopup) map.closePopup(currentPopup);
 
   // この場で「直線距離で近い3件」を毎回計算（必ず近隣が出るようにする）
   const R = 6371;
@@ -5066,9 +5370,9 @@ function selectResort(id, opts){
   const popupMaxW = 260;
   const latlng = [r.lat,r.lng];
   const openDetailUi = function(){
-    if(!map) return;
+    if(typeof closeMapLayersSheet === "function") closeMapLayersSheet();
     if(isMobilePopup){
-      if(currentPopup){ map.closePopup(currentPopup); currentPopup = null; }
+      if(map && currentPopup){ map.closePopup(currentPopup); currentPopup = null; }
       const bodyEl = document.getElementById("map-detail-sheet-body");
       const sheet = document.getElementById("map-detail-sheet");
       const scrim = document.getElementById("map-detail-scrim");
@@ -5102,6 +5406,7 @@ function selectResort(id, opts){
       }
       if(useFocusRankingShell && typeof map !== "undefined" && map) setTimeout(function(){ map.invalidateSize(); }, 60);
     } else {
+      if(!map) return;
       currentPopup=L.popup({
         closeButton:false,
         maxWidth:popupMaxW,
@@ -5119,19 +5424,24 @@ function selectResort(id, opts){
       setTimeout(function(){ recenterMapForFromMapDetail(latlng); }, 320);
     }
   } else {
-    const targetZoom = Math.max(map.getZoom(),10);
-    const flyOpts = {duration:0.7};
-    if(isFromMapMobile){
-      flyOpts.paddingTopLeft = [16, 16];
-      flyOpts.paddingBottomRight = [16, getMobileMapSheetPaddingPx() + 8];
-    }
-    map.once("moveend",function(){
-      openDetailUi();
+    const flyAfterMapReady = function(){
+      if(!map) { openDetailUi(); return; }
+      const targetZoom = Math.max(map.getZoom(),10);
+      const flyOpts = {duration:0.7};
       if(isFromMapMobile){
-        setTimeout(function(){ recenterMapForFromMapDetail(latlng); }, 320);
+        flyOpts.paddingTopLeft = [16, 16];
+        flyOpts.paddingBottomRight = [16, getMobileMapSheetPaddingPx() + 8];
       }
-    });
-    map.flyTo(latlng,targetZoom,flyOpts);
+      map.once("moveend",function(){
+        openDetailUi();
+        if(isFromMapMobile){
+          setTimeout(function(){ recenterMapForFromMapDetail(latlng); }, 320);
+        }
+      });
+      map.flyTo(latlng,targetZoom,flyOpts);
+    };
+    if(map) flyAfterMapReady();
+    else ensureMapInitialized().then(flyAfterMapReady);
   }
   renderList();
   setTimeout(()=>scrollToCard(id),100);
@@ -5170,13 +5480,18 @@ function selectResortGroup(targetId, groupIds){
     const rr=RESORT_MAP[gid];
     if(rr){
       points.push([rr.lat,rr.lng]);
-      if(markers[gid] && !map.hasLayer(markers[gid])) markers[gid].addTo(map);
+      if(map){
+        ensureMarkerForResort(rr);
+        if(markers[gid] && !map.hasLayer(markers[gid])) markers[gid].addTo(map);
+        markersOnMapSet.add(gid);
+      }
     }
   });
   // ピンだけ追加して「どこにあるか」を同じ画面内で見せる（地図は動かさない）
 }
 
 function closeResortPopup(){
+  if(typeof closeMapLayersSheet === "function") closeMapLayersSheet();
   mobileDetailEntry = "map";
   const vm = document.getElementById("view-map");
   if(vm){
@@ -5201,27 +5516,69 @@ function closeResortPopup(){
 }
 
 // ─── Map ───────────────────────────────────────────────────────
-const map=L.map("map",{center:[38.5,137.5],zoom:6,zoomControl:false});
-map.on("popupopen", function(){
-  const vm = document.getElementById("view-map");
-  if(vm) vm.classList.add("map-popup-open");
-});
-map.on("popupclose", function(){
-  const vm = document.getElementById("view-map");
-  if(vm) vm.classList.remove("map-popup-open");
-});
-map.on("zoomend moveend", function(){
-  if(typeof applyMarkerLayers==="function" && typeof getCurrentMapVisibleIds==="function"){
-    applyMarkerLayers(getCurrentMapVisibleIds());
+function initMapInstance(){
+  if(map) return map;
+  map = L.map("map",{center:[38.5,137.5],zoom:6,zoomControl:false});
+  map.on("popupopen", function(){
+    const vm = document.getElementById("view-map");
+    if(vm) vm.classList.add("map-popup-open");
+  });
+  map.on("popupclose", function(){
+    const vm = document.getElementById("view-map");
+    if(vm) vm.classList.remove("map-popup-open");
+  });
+  map.on("zoomend moveend", function(){
+    if(typeof applyMarkerLayers==="function" && typeof getCurrentMapVisibleIds==="function"){
+      applyMarkerLayers(getCurrentMapVisibleIds());
+    }
+    if(typeof updateGsiReliefToggleUI==="function") updateGsiReliefToggleUI();
+  });
+  L.control.zoom({position:"bottomright"}).addTo(map);
+  gsiBasemapLayer = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{
+    attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>',
+    maxZoom:18,
+    maxNativeZoom:18,
+    className:"basemap-gsi"
+  }).addTo(map);
+  if(document.getElementById("gsi-relief-checkbox") && document.getElementById("gsi-relief-checkbox").checked){
+    setGsiReliefEnabled(true);
   }
-});
-L.control.zoom({position:"bottomright"}).addTo(map);
-L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{
-  attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>',
-  maxZoom:18,
-  maxNativeZoom:18,
-  className:"basemap-gsi"
-}).addTo(map);
+  // 仲の良いショップ用ピン（ゲレンデと別色で表示）
+  var s=PARTNER_SHOP;
+  var html='<div class="custom-marker custom-marker-shop" title="'+s.name+'"><div class="m-pin m-pin-shop" style="background:#c99a2e;border-color:rgba(255,255,255,0.45)"><span class="m-pin-inner" style="color:#fff;font-size:14px">★</span></div></div>';
+  var icon=L.divIcon({html:html,className:"",iconSize:[32,40],iconAnchor:[16,38]});
+  var m=L.marker([s.lat,s.lng],{icon:icon});
+  m.on("click",function(){ window.open(s.url,"_blank"); });
+  m.addTo(map);
+  if(!mapRegionLayerScheduled){
+    mapRegionLayerScheduled = true;
+    setTimeout(addRegionLayer, 500);
+  }
+  return map;
+}
+function ensureMapInitialized(){
+  if(map) return Promise.resolve(map);
+  if(mapInitPromise) return mapInitPromise;
+  const prep = document.getElementById("map-prepare");
+  if(prep) prep.hidden = false;
+  mapInitPromise = new Promise(function(resolve, reject){
+    requestAnimationFrame(function(){
+      try{
+        initMapInstance();
+        setTimeout(function(){
+          if(prep) prep.hidden = true;
+          if(map && typeof map.invalidateSize==="function") map.invalidateSize();
+          resolve(map);
+        }, 0);
+      }catch(err){
+        if(prep) prep.hidden = true;
+        mapInitPromise = null;
+        reject(err);
+      }
+    });
+  });
+  return mapInitPromise;
+}
 
 const JMA_SNOW_CONFIG = {
   "3h": {
@@ -5229,8 +5586,16 @@ const JMA_SNOW_CONFIG = {
   },
   "6h": {
     element: "snowf06h"
+  },
+  "12h": {
+    element: "snowf12h"
   }
 };
+function getJmaSnowProbeLookbackMin(kind){
+  if(kind === "12h") return 2160;
+  if(kind === "6h") return 1440;
+  return JMA_PROBE_LOOKBACK_MIN;
+}
 
 /** JMA jmatile 降雪は奇数 z で欠けることが多い → レイヤ・時刻プローブとも「実効タイル z」を偶数に揃える */
 const JMA_TILE_NATIVE_MIN = 6;
@@ -5242,7 +5607,7 @@ const JMA_PROBE_TIMEOUT_MS = 2500;
 /** 前回成功した時刻を即表示してから最新取得（初回・ストレージ無しは従来どおりフル探索） */
 const JMA_SNOW_STORAGE_KEY = "powder_jma_snow_last_time_v1";
 let jmaSnowDebugProbeErrorCount = 0;
-let jmaSnowKnownGoodTested = { "3h": false, "6h": false };
+let jmaSnowKnownGoodTested = { "3h": false, "6h": false, "12h": false };
 
 function getJmaSnowEffectiveTileZoom(mapZoom){
   let z = Math.round(Number(mapZoom));
@@ -5711,7 +6076,7 @@ function formatJmaTimeStr(d){
 }
 
 async function fetchJmaSnowLatestTime(kind){
-  const lookbackMin = (kind === "6h" ? 1440 : JMA_PROBE_LOOKBACK_MIN);
+  const lookbackMin = getJmaSnowProbeLookbackMin(kind);
   const now = new Date();
   now.setMilliseconds(0);
   let jst = getJstCalendarParts(now);
@@ -5899,7 +6264,7 @@ function startJmaSnowAutoRefresh(){
     // #endregion
     if(reason !== 'changed') return;
     const renderable = await isJmaSnowTimeRenderable(kind, latest);
-    console.log("[JMA snow probe]", { kind, latest, zNow: Math.round(map.getZoom()), hit: renderable.hit, hitZ: renderable.hitZ, pointIndex: renderable.pointIndex });
+    console.log("[JMA snow probe]", { kind, latest, zNow: map && map.getZoom ? Math.round(map.getZoom()) : null, hit: renderable.hit, hitZ: renderable.hitZ, pointIndex: renderable.pointIndex });
     if(!renderable.hit) return;
     jmaSnowTimeStrByKind[kind] = latest;
     jmaSnowLatestTime = latest;
@@ -5908,7 +6273,211 @@ function startJmaSnowAutoRefresh(){
       jmaSnowLayer.setUrl(urlPattern);
       writeJmaSnowStoredTime(kind, latest);
     }
+    if(typeof updateJmaActiveMapHint==="function") updateJmaActiveMapHint();
   }, 15*60*1000);
+}
+
+function readGsiReliefEnabled(){
+  try{
+    return localStorage.getItem(GSI_RELIEF_STORAGE_KEY)==="1";
+  }catch(_){ return false; }
+}
+function writeGsiReliefEnabled(on){
+  try{
+    localStorage.setItem(GSI_RELIEF_STORAGE_KEY, on?"1":"0");
+  }catch(_){}
+}
+function ensureGsiReliefLayer(){
+  if(gsiReliefLayer) return gsiReliefLayer;
+  gsiReliefLayer = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png",{
+    attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>',
+    maxZoom:15,
+    maxNativeZoom:15,
+    minZoom:GSI_RELIEF_MIN_ZOOM,
+    opacity:0.62,
+    className:"gsi-relief-layer"
+  });
+  return gsiReliefLayer;
+}
+function syncGsiLayerOrder(){
+  if(!map) return;
+  if(gsiBasemapLayer && map.hasLayer(gsiBasemapLayer)) gsiBasemapLayer.bringToBack();
+  if(gsiReliefLayer && map.hasLayer(gsiReliefLayer)){
+    gsiReliefLayer.bringToFront();
+    if(gsiBasemapLayer && map.hasLayer(gsiBasemapLayer)) gsiBasemapLayer.bringToBack();
+  }
+  if(jmaSnowLayer && map.hasLayer(jmaSnowLayer)) jmaSnowLayer.bringToFront();
+}
+function setGsiReliefEnabled(on){
+  writeGsiReliefEnabled(!!on);
+  if(!on){
+    if(map && gsiReliefLayer && map.hasLayer(gsiReliefLayer)) map.removeLayer(gsiReliefLayer);
+    updateGsiReliefToggleUI();
+    return;
+  }
+  ensureMapInitialized().then(function(){
+    if(!map) return;
+    const layer = ensureGsiReliefLayer();
+    if(!map.hasLayer(layer)) layer.addTo(map);
+    syncGsiLayerOrder();
+    updateGsiReliefToggleUI();
+  });
+}
+function updateGsiReliefToggleUI(){
+  const cb = document.getElementById("gsi-relief-checkbox");
+  const hint = document.getElementById("gsi-relief-hint");
+  if(!cb) return;
+  const zoomOk = map && map.getZoom() >= GSI_RELIEF_MIN_ZOOM;
+  if(hint) hint.hidden = !cb.checked || !!zoomOk;
+}
+function initGsiReliefToggle(){
+  const cb = document.getElementById("gsi-relief-checkbox");
+  if(!cb) return;
+  cb.checked = readGsiReliefEnabled();
+  cb.addEventListener("change",function(){
+    setGsiReliefEnabled(!!cb.checked);
+    updateMapLayersChromeDot();
+  });
+  if(cb.checked && map){
+    setGsiReliefEnabled(true);
+  }else{
+    updateGsiReliefToggleUI();
+  }
+}
+
+const JMA_SNOW_KIND_MOBILE_STORAGE_KEY = "powder_jma_snow_kind_v1";
+function getJmaSnowKindFromDom(){
+  const checked = document.querySelector('input[name="jma-snow-kind"]:checked');
+  if(!checked) return null;
+  const v = checked.value;
+  return v ? v : null;
+}
+function setJmaSnowKindInDom(kind){
+  const radios = document.querySelectorAll('input[name="jma-snow-kind"]');
+  const target = kind || "";
+  radios.forEach(function(r){
+    if(r.value !== target) return;
+    r.checked = true;
+    r.dispatchEvent(new Event("change", {bubbles:true}));
+  });
+}
+function formatJmaSnowHintTime(timeStr){
+  if(!timeStr || !/^\d{14}$/.test(timeStr)) return "";
+  return timeStr.slice(4,6)+"/"+timeStr.slice(6,8)+" "+timeStr.slice(8,10)+":"+timeStr.slice(10,12)+" JST";
+}
+function updateJmaActiveMapHint(){
+  const el = document.getElementById("map-jma-active-hint");
+  if(!el) return;
+  const kind = jmaSnowKind != null ? jmaSnowKind : getJmaSnowKindFromDom();
+  if(!kind){
+    el.hidden = true;
+    el.textContent = "";
+    return;
+  }
+  const t = jmaSnowTimeStrByKind && jmaSnowTimeStrByKind[kind] ? formatJmaSnowHintTime(jmaSnowTimeStrByKind[kind]) : "";
+  const timePart = t ? "（発表 "+t+"）" : "";
+  el.textContent = "気象庁メッシュ：この画面の半透明の色＝今後"+kind+"の降雪予報"+timePart+"。ピンの cm は別データ。";
+  el.hidden = false;
+}
+function writeJmaSnowKindMobilePreference(kind){
+  try{
+    if(kind === "3h" || kind === "6h" || kind === "12h") localStorage.setItem(JMA_SNOW_KIND_MOBILE_STORAGE_KEY, kind);
+    else localStorage.removeItem(JMA_SNOW_KIND_MOBILE_STORAGE_KEY);
+  }catch(_){}
+}
+function isMapLayersSheetDesktop(){
+  return typeof window !== "undefined" && window.innerWidth > 700;
+}
+function mountMapLayerControls(){
+  const el = document.getElementById("map-layer-controls");
+  const desktopMount = document.getElementById("map-desktop-chrome-float");
+  const mobileMount = document.getElementById("map-layers-sheet-body");
+  if(!el || !desktopMount || !mobileMount) return;
+  const parent = isMapLayersSheetDesktop() ? desktopMount : mobileMount;
+  if(el.parentElement !== parent) parent.appendChild(el);
+}
+function mapLayersAnyActive(){
+  const kind = jmaSnowKind != null ? jmaSnowKind : getJmaSnowKindFromDom();
+  const relief = document.getElementById("gsi-relief-checkbox");
+  return !!(kind || (relief && relief.checked));
+}
+function updateMapLayersChromeDot(){
+  const dot = document.getElementById("chrome-layers-active-dot");
+  if(!dot) return;
+  const on = mapLayersAnyActive();
+  dot.hidden = !on;
+}
+function syncJmaMobileChromeButton(){
+  updateJmaActiveMapHint();
+  updateMapLayersChromeDot();
+}
+function closeMapLayersSheet(){
+  const sheet = document.getElementById("map-layers-sheet");
+  const scrim = document.getElementById("map-layers-scrim");
+  const btn = document.getElementById("btn-chrome-layers");
+  if(sheet){
+    sheet.classList.remove("map-layers-sheet--open");
+    sheet.setAttribute("aria-hidden","true");
+  }
+  if(scrim){
+    scrim.classList.remove("map-layers-scrim--open");
+    scrim.setAttribute("aria-hidden","true");
+  }
+  if(btn) btn.setAttribute("aria-expanded","false");
+}
+function openMapLayersSheet(){
+  if(isMapLayersSheetDesktop()) return;
+  mountMapLayerControls();
+  const sheet = document.getElementById("map-layers-sheet");
+  const scrim = document.getElementById("map-layers-scrim");
+  const btn = document.getElementById("btn-chrome-layers");
+  if(!sheet || !scrim) return;
+  closeMapLayersSheet();
+  sheet.classList.add("map-layers-sheet--open");
+  sheet.setAttribute("aria-hidden","false");
+  scrim.classList.add("map-layers-scrim--open");
+  scrim.setAttribute("aria-hidden","false");
+  if(btn) btn.setAttribute("aria-expanded","true");
+}
+function initMapLayersSheet(){
+  const btn = document.getElementById("btn-chrome-layers");
+  const closeBtn = document.getElementById("map-layers-sheet-close");
+  const scrim = document.getElementById("map-layers-scrim");
+  if(btn){
+    btn.addEventListener("click", function(){
+      const sheet = document.getElementById("map-layers-sheet");
+      if(sheet && sheet.classList.contains("map-layers-sheet--open")) closeMapLayersSheet();
+      else openMapLayersSheet();
+    });
+  }
+  if(closeBtn) closeBtn.addEventListener("click", closeMapLayersSheet);
+  if(scrim) scrim.addEventListener("click", closeMapLayersSheet);
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    const sheet = document.getElementById("map-layers-sheet");
+    if(sheet && sheet.classList.contains("map-layers-sheet--open")) closeMapLayersSheet();
+  });
+  let resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      const wasMobileOpen = document.getElementById("map-layers-sheet") && document.getElementById("map-layers-sheet").classList.contains("map-layers-sheet--open");
+      mountMapLayerControls();
+      if(isMapLayersSheetDesktop() && wasMobileOpen) closeMapLayersSheet();
+    }, 120);
+  });
+  mountMapLayerControls();
+}
+function initJmaMobileChromeButton(){
+  if(typeof window !== "undefined" && window.innerWidth <= 700){
+    try{
+      const saved = localStorage.getItem(JMA_SNOW_KIND_MOBILE_STORAGE_KEY);
+      if((saved === "3h" || saved === "6h" || saved === "12h") && !getJmaSnowKindFromDom()){
+        setJmaSnowKindInDom(saved);
+      }
+    }catch(_){}
+  }
+  syncJmaMobileChromeButton();
 }
 
 function initJmaSnowToggle(){
@@ -5917,8 +6486,9 @@ function initJmaSnowToggle(){
   radios.forEach(r=>{
     r.addEventListener("change",function(){
       const kind = this.value || null;
+      writeJmaSnowKindMobilePreference(kind || "");
       if(!kind){
-        if(jmaSnowLayer && map.hasLayer(jmaSnowLayer)){
+        if(jmaSnowLayer && map && map.hasLayer(jmaSnowLayer)){
           map.removeLayer(jmaSnowLayer);
         }
         jmaSnowKind = null;
@@ -5927,6 +6497,7 @@ function initJmaSnowToggle(){
           clearInterval(jmaSnowAutoTimer);
           jmaSnowAutoTimer = null;
         }
+        syncJmaMobileChromeButton();
         return;
       }
       // #region [JMA snow debug] toggle ON
@@ -5949,28 +6520,28 @@ function initJmaSnowToggle(){
         console.log("[JMA snow debug] ensure result", { kind, hasLayer, url });
         // #endregion
         if(!layer) return;
-        if(!map.hasLayer(layer)) layer.addTo(map);
-        startJmaSnowAutoRefresh();
+        ensureMapInitialized().then(function(){
+          if(!map) return;
+          if(!map.hasLayer(layer)) layer.addTo(map);
+          syncGsiLayerOrder();
+          startJmaSnowAutoRefresh();
+          syncJmaMobileChromeButton();
+        });
       });
+      syncJmaMobileChromeButton();
     });
   });
 }
+initGsiReliefToggle();
 initJmaSnowToggle();
-// 仲の良いショップ用ピン（ゲレンデと別色で表示）
-(function(){
-  var s=PARTNER_SHOP;
-  var html='<div class="custom-marker custom-marker-shop" title="'+s.name+'"><div class="m-pin m-pin-shop" style="background:#e8b84c22;border-color:#e8b84c99"><span class="m-pin-inner" style="color:#e8b84c;font-size:14px">★</span></div></div>';
-  var icon=L.divIcon({html:html,className:"",iconSize:[32,40],iconAnchor:[16,38]});
-  var m=L.marker([s.lat,s.lng],{icon:icon});
-  m.on("click",function(){ window.open(s.url,"_blank"); });
-  m.addTo(map);
-})();
+initJmaMobileChromeButton();
+initMapLayersSheet();
 // 都道府県→エリア（県境で地図を色分け）。ボタンと地図で同じ色を使う
 const REGION_COLORS = { hokkaido:"#E07C3C", tohoku:"#6B9BD1", niigata:"#7ECB8A", nagano:"#4DD9C4", chubu:"#9B7EDE", kanto:"#E8B84C", kansai:"#E85C5C", chugoku:"#5CB8E8", shikoku:"#B85CE8", kyushu:"#E87C9C" };
 const PREF_TO_REGION = {"北海道":"hokkaido","青森県":"tohoku","岩手県":"tohoku","宮城県":"tohoku","秋田県":"tohoku","山形県":"tohoku","福島県":"tohoku","茨城県":"kanto","栃木県":"kanto","群馬県":"kanto","埼玉県":"kanto","千葉県":"kanto","東京都":"kanto","神奈川県":"kanto","新潟県":"niigata","富山県":"chubu","石川県":"chubu","福井県":"chubu","山梨県":"chubu","長野県":"nagano","岐阜県":"chubu","静岡県":"chubu","愛知県":"chubu","三重県":"chubu","滋賀県":"kansai","京都府":"kansai","大阪府":"kansai","兵庫県":"kansai","奈良県":"kansai","和歌山県":"kansai","鳥取県":"chugoku","島根県":"chugoku","岡山県":"chugoku","広島県":"chugoku","山口県":"chugoku","徳島県":"shikoku","香川県":"shikoku","愛媛県":"shikoku","高知県":"shikoku","福岡県":"kyushu","佐賀県":"kyushu","長崎県":"kyushu","熊本県":"kyushu","大分県":"kyushu","宮崎県":"kyushu","鹿児島県":"kyushu","沖縄県":"kyushu"};
 let regionLayer = null;
 function addRegionLayer(){
-  if(regionLayer) return;
+  if(regionLayer || !map) return;
   fetch("https://raw.githubusercontent.com/dataofjapan/land/master/japan.geojson").then(r=>r.ok?r.json():Promise.reject()).then(geojson=>{
     regionLayer = L.geoJSON(geojson,{
       style: function(f){
@@ -5984,7 +6555,6 @@ function addRegionLayer(){
     if(regionLayer) regionLayer.bringToBack();
   }).catch(()=>{});
 }
-setTimeout(addRegionLayer, 500);
 
 // ピン色をランキング表示（積雪深）に連動。0・未データは共通の控えめな色
 const PIN_COLOR_ZERO = "#5a6a80";
@@ -6008,37 +6578,105 @@ function markerLabel(r){
   return cm!=null ? Math.round(cm)+"" : "?";
 }
 
-function createMarker(r){
+function markerIconDimensions(){
+  const mob = typeof window!=="undefined" && window.innerWidth<=700;
+  return mob ? {iw:44,ih:52,iax:22,iay:47} : {iw:38,ih:46,iax:19,iay:42};
+}
+function buildMarkerIconHtml(r){
   const c=markerColor(r),lbl=markerLabel(r);
   const selClass = (selectedId===r.id) ? " is-selected" : "";
   const narrowClass = lbl.length>2 ? " m-pin-inner--narrow" : "";
-  const mob = typeof window!=="undefined" && window.innerWidth<=700;
-  const iw = mob ? 44 : 38, ih = mob ? 52 : 46, iax = mob ? 22 : 19, iay = mob ? 47 : 42;
-  const html=`<div class="custom-marker${selClass}"><div class="m-pin" style="background:${c}22;border-color:${c}66"><span class="m-pin-inner${narrowClass}" style="color:${c}">${lbl}</span></div><span class="m-snow" style="color:${c}">cm</span></div>`;
-  const icon=L.divIcon({html,className:"",iconSize:[iw,ih],iconAnchor:[iax,iay]});
+  return `<div class="custom-marker${selClass}"><div class="m-pin" style="background:${c};border-color:rgba(255,255,255,0.42)"><span class="m-pin-inner${narrowClass}" style="color:#fff">${lbl}</span></div><span class="m-snow">cm</span></div>`;
+}
+function setMarkerIcon(r){
+  if(!markers[r.id]){
+    markers[r.id]=createMarker(r);
+    return;
+  }
+  const d=markerIconDimensions();
+  const html=buildMarkerIconHtml(r);
+  markers[r.id].setIcon(L.divIcon({html,className:"",iconSize:[d.iw,d.ih],iconAnchor:[d.iax,d.iay]}));
+}
+function refreshMarkerIcons(scope){
+  scope = scope || "all";
+  let resortList;
+  if(scope==="selection"){
+    const ids=[];
+    if(lastMarkerSelectedId!=null && RESORT_MAP[lastMarkerSelectedId]) ids.push(lastMarkerSelectedId);
+    if(selectedId!=null && RESORT_MAP[selectedId] && ids.indexOf(selectedId)<0) ids.push(selectedId);
+    resortList = ids.map(function(id){ return RESORT_MAP[id]; }).filter(Boolean);
+    lastMarkerSelectedId = selectedId;
+  } else if(isMapViewVisible() && map){
+    const visible = getCurrentMapVisibleIds();
+    resortList = RESORTS.filter(function(r){ return visible.has(r.id); });
+  } else {
+    resortList = RESORTS.filter(function(r){ return markers[r.id]; });
+  }
+  resortList.forEach(function(r){ setMarkerIcon(r); });
+  if(map && isMapViewVisible()) applyMarkerLayers(getCurrentMapVisibleIds());
+}
+function recreateAllMarkers(){
+  if(!map) return;
+  Object.keys(markers).forEach(function(k){
+    const id = Number(k);
+    const r = RESORT_MAP[id];
+    if(!r) return;
+    if(markers[id] && map.hasLayer(markers[id])) map.removeLayer(markers[id]);
+    markers[id]=createMarker(r);
+  });
+  markersOnMapSet = new Set();
+  applyMarkerLayers(getCurrentMapVisibleIds());
+}
+function createMarker(r){
+  const d=markerIconDimensions();
+  const html=buildMarkerIconHtml(r);
+  const icon=L.divIcon({html,className:"",iconSize:[d.iw,d.ih],iconAnchor:[d.iax,d.iay]});
   const m=L.marker([r.lat,r.lng],{icon});
   m.on("click",()=>openFocusFromMap(r.id));
   return m;
 }
 
 function clearClusterMarkers(){
-  if(!clusterMarkers.length) return;
+  if(!clusterMarkers.length || !map) return;
   clusterMarkers.forEach(function(m){ if(map.hasLayer(m)) map.removeLayer(m); });
   clusterMarkers = [];
 }
+function removeResortMarkerFromMap(id){
+  if(!map || !markers[id]) return;
+  if(map.hasLayer(markers[id])) map.removeLayer(markers[id]);
+  markersOnMapSet.delete(id);
+}
 function mobileClusterActive(){
-  return (typeof window!=="undefined" && window.innerWidth<=700 && map.getZoom()<=8);
+  return (typeof window!=="undefined" && window.innerWidth<=700 && map && map.getZoom()<=8);
 }
 function applyMarkerLayers(mapVisibleIds){
+  if(!map) return;
+  const clusterActive = mobileClusterActive();
+  if(lastMobileClusterActive !== null && lastMobileClusterActive !== clusterActive){
+    Array.from(markersOnMapSet).forEach(function(id){ removeResortMarkerFromMap(id); });
+  }
+  lastMobileClusterActive = clusterActive;
   clearClusterMarkers();
-  RESORTS.forEach(function(r){
-    if(markers[r.id] && map.hasLayer(markers[r.id])) map.removeLayer(markers[r.id]);
-  });
   const visibleResorts = RESORTS.filter(function(r){ return mapVisibleIds.has(r.id); });
-  if(!mobileClusterActive()){
-    visibleResorts.forEach(function(r){ if(markers[r.id]) markers[r.id].addTo(map); });
+  if(!clusterActive){
+    mapVisibleIds.forEach(function(id){
+      if(markersOnMapSet.has(id)){
+        if(markers[id] && map.hasLayer(markers[id])) return;
+        markersOnMapSet.delete(id);
+      }
+      const r = RESORT_MAP[id];
+      if(!r) return;
+      ensureMarkerForResort(r);
+      if(markers[id] && !map.hasLayer(markers[id])) markers[id].addTo(map);
+      markersOnMapSet.add(id);
+    });
+    Array.from(markersOnMapSet).forEach(function(id){
+      if(mapVisibleIds.has(id)) return;
+      removeResortMarkerFromMap(id);
+    });
     return;
   }
+  Array.from(markersOnMapSet).forEach(function(id){ removeResortMarkerFromMap(id); });
   const gridPx = 54;
   const buckets = new Map();
   visibleResorts.forEach(function(r){
@@ -6050,7 +6688,11 @@ function applyMarkerLayers(mapVisibleIds){
   buckets.forEach(function(list){
     if(list.length===1){
       const r = list[0];
-      if(markers[r.id]) markers[r.id].addTo(map);
+      ensureMarkerForResort(r);
+      if(markers[r.id]){
+        markers[r.id].addTo(map);
+        markersOnMapSet.add(r.id);
+      }
       return;
     }
     const lat = list.reduce((a,b)=>a+b.lat,0)/list.length;
@@ -6078,13 +6720,13 @@ function getCurrentMapVisibleIds(){
   return mapVisibleIds;
 }
 
-function refreshMarkers(){
-  const mapVisibleIds = getCurrentMapVisibleIds();
-  RESORTS.forEach(r=>{
-    if(markers[r.id]) map.removeLayer(markers[r.id]);
-    markers[r.id]=createMarker(r);
-  });
-  applyMarkerLayers(mapVisibleIds);
+function refreshMarkers(opts){
+  opts = opts || {};
+  if(opts.full){
+    recreateAllMarkers();
+    return;
+  }
+  refreshMarkerIcons(opts.scope === "selection" ? "selection" : "all");
 }
 
 // ─── Events ────────────────────────────────────────────────────
@@ -6135,8 +6777,9 @@ document.querySelectorAll(".region-pill").forEach(p=>{
     queueFetch(FETCH_ALL_ON_LOAD ? regionIds : regionIds.slice(0,50));
 
     renderList();
-    renderDateButtonsInto("date-btns");
-    renderDateButtonsInto("map-date-btns");
+    refreshAllDateRails();
+    syncDateButtonsActive();
+    if(!map) return;
     if(activeRegion!=="all"){
       const pts=RESORTS.filter(r=>regionIds.includes(r.id));
       if(pts.length>0){
@@ -6156,7 +6799,7 @@ function setSearchQuery(q){
   const c = document.getElementById("search-input-map-overlay");
   if(c && c.value!==searchQuery) c.value = searchQuery;
   renderList();
-  renderTop10();
+  if(!shouldDeferTop10Render()) renderTop10();
 }
 document.getElementById("search-input").addEventListener("input",e=>{
   setSearchQuery(e.target.value);
@@ -6199,7 +6842,7 @@ document.getElementById("btn-map-all").addEventListener("click",()=>{
 
 // Re-render markers when weather comes in
 setInterval(()=>{
-  refreshMarkers();
+  refreshMarkerIcons("all");
 },5000);
 
 // ─── View switch (トップ ⇔ マップ) ─────────────────────────────
@@ -6274,6 +6917,8 @@ function showTopView(){
   document.body.classList.remove("map-view-active");
   document.getElementById("view-top").style.display="flex";
   document.getElementById("view-map").style.display="none";
+  renderTop10();
+  renderList();
   document.getElementById("link-to-top").style.display="none";
   const btnFetch = document.getElementById("btn-fetch-remaining");
   if(btnFetch) btnFetch.style.display = "";
@@ -6300,13 +6945,18 @@ function showMapView(openResortId){
   const btnFetch = document.getElementById("btn-fetch-remaining");
   if(btnFetch) btnFetch.style.display = "none";
   document.body.style.overflow="hidden";
-  setTimeout(()=>{
-    map.invalidateSize();
+  ensureMapInitialized().then(function(){
+    ensureMarkersForVisibleIds(getCurrentMapVisibleIds());
     syncMapPins();
-    if(openResortId!=null&&openResortId!=="") openFocusFromRanking(openResortId);
-    if(typeof updateDateScrollAffordance==="function") updateDateScrollAffordance();
-  },150);
-  setTimeout(function(){ if(typeof scheduleEnsureDateStripVisible==="function") scheduleEnsureDateStripVisible(); }, 280);
+    setTimeout(function(){
+      if(map) map.invalidateSize();
+      refreshAllDateRails();
+      syncDateButtonsActive();
+      if(openResortId!=null&&openResortId!=="") openFocusFromRanking(openResortId);
+      if(typeof updateDateScrollAffordance==="function") updateDateScrollAffordance();
+    }, 150);
+    setTimeout(function(){ if(typeof scheduleEnsureDateStripVisible==="function") scheduleEnsureDateStripVisible(); }, 280);
+  });
 }
 document.getElementById("btn-to-map").addEventListener("click",(e)=>{
   e.preventDefault();
@@ -6318,9 +6968,13 @@ document.getElementById("link-to-top").addEventListener("click",(e)=>{
 });
 function fitAllResortMarkersToView(){
   if(typeof map==="undefined"||!map) return;
+  const visible = getCurrentMapVisibleIds();
+  ensureMarkersForVisibleIds(visible);
+  applyMarkerLayers(visible);
   const pts = [];
-  RESORTS.forEach(function(r){
-    if(markers[r.id]) pts.push([r.lat,r.lng]);
+  visible.forEach(function(id){
+    const r = RESORT_MAP[id];
+    if(r && markers[id]) pts.push([r.lat,r.lng]);
   });
   if(pts.length===0) return;
   let minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
@@ -6374,8 +7028,12 @@ if(btnChromeFitAll){
 })();
 const zIn = document.getElementById("map-zoom-in");
 const zOut = document.getElementById("map-zoom-out");
-if(zIn && typeof map!=="undefined" && map) zIn.addEventListener("click",function(){ map.zoomIn(); });
-if(zOut && typeof map!=="undefined" && map) zOut.addEventListener("click",function(){ map.zoomOut(); });
+if(zIn) zIn.addEventListener("click",function(){
+  ensureMapInitialized().then(function(){ if(map) map.zoomIn(); });
+});
+if(zOut) zOut.addEventListener("click",function(){
+  ensureMapInitialized().then(function(){ if(map) map.zoomOut(); });
+});
 
 // ─── Init ──────────────────────────────────────────────────────
 loadTopPrefsFromStorage();
@@ -6407,7 +7065,6 @@ initTopHeroVideoOnce();
     });
   }
 }
-RESORTS.forEach(r=>{ markers[r.id]=createMarker(r); });
 renderTop10();
 renderList();
 

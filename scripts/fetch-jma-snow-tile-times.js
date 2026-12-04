@@ -14,6 +14,7 @@ const USER_AGENT = "JapawSearch/1.0 (github.com/momentum-create/POWDER)";
 const KIND_CFG = {
   "3h": { element: "snowf03h", lookbackMin: 720, stepMin: 60 },
   "6h": { element: "snowf06h", lookbackMin: 1440, stepMin: 60 },
+  "12h": { element: "snowf12h", lookbackMin: 2160, stepMin: 60 },
 };
 
 function latLngToTileXY(lat, lng, z) {
