@@ -8,7 +8,7 @@
     },
     "note": "気象庁ホームページのアメダスデータを取得し、品質判定した加工データ。公式APIではない。品質0だけを有効値とし、0cm と欠測は区別する。品質1の生値は *_suspect に分け、有効値には入れない。",
     "month": "2026-12",
-    "generated_at": "2026-12-05T02:57:29+09:00",
+    "generated_at": "2026-12-05T09:57:28+09:00",
     "aggregation": "統計日は気象庁の1時間値表に合わせ、当日1時から翌日0時まで。日降雪は snow1h（品質0）の合計、最深積雪は snow（品質0）の最大、気温は品質0の最低・最高。hours は1時〜24時の順で、1 はその時に有効値が1つ以上あったことを示す。同じ時の再取得は先に入った値を維持する。"
   },
   "days": {
@@ -9444,2356 +9444,2356 @@
       "station_count": 336,
       "stations": {
         "11016": {
-          "snow_max_cm": 7,
-          "snowfall_cm": 1,
-          "temp_min_c": -2.7,
-          "temp_max_c": -2.4,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 15,
+          "snowfall_cm": 9,
+          "temp_min_c": -3.5,
+          "temp_max_c": -2.1,
+          "hours": "111111111000000000000000"
         },
         "11061": {
-          "snow_max_cm": 0,
-          "snowfall_cm": 0,
+          "snow_max_cm": 6,
+          "snowfall_cm": 6,
           "temp_min_c": -3.8,
-          "temp_max_c": -3.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3.2,
+          "hours": "111111111000000000000000"
         },
         "11076": {
-          "snow_max_cm": 9,
-          "snowfall_cm": 3,
+          "snow_max_cm": 12,
+          "snowfall_cm": 7,
           "temp_min_c": -3.9,
-          "temp_max_c": -2.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.3,
+          "hours": "111111111000000000000000"
         },
         "11121": {
-          "snow_max_cm": 7,
-          "snowfall_cm": 0,
-          "temp_min_c": -3.9,
-          "temp_max_c": -3.9,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 10,
+          "snowfall_cm": 3,
+          "temp_min_c": -4.2,
+          "temp_max_c": -3.4,
+          "hours": "111111111000000000000000"
         },
         "11176": {
           "snow_max_cm": 7,
           "snowfall_cm": 2,
-          "temp_min_c": -3.5,
-          "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -3.9,
+          "temp_max_c": -3,
+          "hours": "111111111000000000000000"
         },
         "11276": {
-          "snow_max_cm": 23,
-          "snowfall_cm": 0,
-          "temp_min_c": -3.8,
-          "temp_max_c": -3.6,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 24,
+          "snowfall_cm": 1,
+          "temp_min_c": -4.7,
+          "temp_max_c": -2.7,
+          "hours": "111111111000000000000000"
         },
         "11291": {
-          "snow_max_cm": 13,
-          "snowfall_cm": 0,
+          "snow_max_cm": 17,
+          "snowfall_cm": 4,
           "temp_min_c": -3.1,
-          "temp_max_c": -2.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.9,
+          "hours": "111111111000000000000000"
         },
         "11316": {
-          "snow_max_cm": 23,
-          "snowfall_cm": 0,
-          "temp_min_c": -3.4,
-          "temp_max_c": -3.4,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 25,
+          "snowfall_cm": 2,
+          "temp_min_c": -3.6,
+          "temp_max_c": -3.2,
+          "hours": "111111111000000000000000"
         },
         "12041": {
-          "snow_max_cm": 30,
-          "snowfall_cm": 2,
-          "temp_min_c": -3.4,
+          "snow_max_cm": 31,
+          "snowfall_cm": 3,
+          "temp_min_c": -4.5,
           "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "12141": {
-          "snow_max_cm": 22,
-          "snowfall_cm": 0,
-          "temp_min_c": -5.3,
-          "temp_max_c": -4.7,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 24,
+          "snowfall_cm": 2,
+          "temp_min_c": -6.7,
+          "temp_max_c": -4,
+          "hours": "111111111000000000000000"
         },
         "12181": {
-          "snow_max_cm": 20,
-          "snowfall_cm": 0,
+          "snow_max_cm": 24,
+          "snowfall_cm": 4,
           "temp_min_c": -7.2,
-          "temp_max_c": -5.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4.3,
+          "hours": "111111111000000000000000"
         },
         "12231": {
-          "snow_max_cm": 20,
-          "snowfall_cm": 0,
-          "temp_min_c": -5.4,
-          "temp_max_c": -5.4,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 21,
+          "snowfall_cm": 1,
+          "temp_min_c": -5.9,
+          "temp_max_c": -4.2,
+          "hours": "111111111000000000000000"
         },
         "12301": {
-          "snow_max_cm": 21,
-          "snowfall_cm": 0,
-          "temp_min_c": -4.4,
-          "temp_max_c": -4.3,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 22,
+          "snowfall_cm": 1,
+          "temp_min_c": -5.4,
+          "temp_max_c": -3.9,
+          "hours": "111111111000000000000000"
         },
         "12411": {
-          "snow_max_cm": 31,
-          "snowfall_cm": 1,
-          "temp_min_c": -4.5,
-          "temp_max_c": -4.3,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 32,
+          "snowfall_cm": 2,
+          "temp_min_c": -4.7,
+          "temp_max_c": -3.5,
+          "hours": "111111111000000000000000"
         },
         "12442": {
-          "snow_max_cm": 26,
-          "snowfall_cm": 0,
-          "temp_min_c": -2.7,
-          "temp_max_c": -2.5,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 30,
+          "snowfall_cm": 5,
+          "temp_min_c": -3,
+          "temp_max_c": -2.4,
+          "hours": "111111111000000000000000"
         },
         "12471": {
-          "snow_max_cm": 46,
-          "snowfall_cm": 3,
+          "snow_max_cm": 48,
+          "snowfall_cm": 5,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "12501": {
-          "snow_max_cm": null,
-          "snowfall_cm": 2,
-          "temp_min_c": -3.4,
-          "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 22,
+          "snowfall_cm": 5,
+          "temp_min_c": -3.7,
+          "temp_max_c": -2.8,
+          "hours": "111111111000000000000000"
         },
         "12551": {
-          "snow_max_cm": 19,
-          "snowfall_cm": 3,
-          "temp_min_c": -3.7,
-          "temp_max_c": -3.6,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 21,
+          "snowfall_cm": 5,
+          "temp_min_c": -4.1,
+          "temp_max_c": -2.5,
+          "hours": "111111111000000000000000"
         },
         "12626": {
           "snow_max_cm": 22,
           "snowfall_cm": 2,
-          "temp_min_c": -3.2,
-          "temp_max_c": -3.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -3.5,
+          "temp_max_c": -2.7,
+          "hours": "111111111000000000000000"
         },
         "12691": {
           "snow_max_cm": 28,
           "snowfall_cm": 3,
           "temp_min_c": -4.1,
-          "temp_max_c": -4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.5,
+          "hours": "111111111000000000000000"
         },
         "12746": {
           "snow_max_cm": 29,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": -4.2,
-          "temp_max_c": -4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.7,
+          "hours": "111111111000000000000000"
         },
         "13061": {
           "snow_max_cm": 9,
           "snowfall_cm": 2,
-          "temp_min_c": -3.3,
-          "temp_max_c": -3.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -5.6,
+          "temp_max_c": -2.5,
+          "hours": "111111111000000000000000"
         },
         "13121": {
-          "snow_max_cm": 7,
-          "snowfall_cm": 3,
-          "temp_min_c": -2.4,
+          "snow_max_cm": 10,
+          "snowfall_cm": 6,
+          "temp_min_c": -5.5,
           "temp_max_c": -2.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "13181": {
-          "snow_max_cm": 8,
-          "snowfall_cm": 2,
-          "temp_min_c": -2,
+          "snow_max_cm": 10,
+          "snowfall_cm": 5,
+          "temp_min_c": -3.8,
           "temp_max_c": -2,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "13206": {
-          "snow_max_cm": 10,
-          "snowfall_cm": 1,
+          "snow_max_cm": 11,
+          "snowfall_cm": 3,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "13277": {
-          "snow_max_cm": 12,
-          "snowfall_cm": 0,
+          "snow_max_cm": 23,
+          "snowfall_cm": 12,
           "temp_min_c": -2.2,
-          "temp_max_c": -2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.9,
+          "hours": "111111111000000000000000"
         },
         "13321": {
-          "snow_max_cm": 23,
-          "snowfall_cm": 0,
+          "snow_max_cm": 31,
+          "snowfall_cm": 9,
           "temp_min_c": -3,
-          "temp_max_c": -2.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.5,
+          "hours": "111111111000000000000000"
         },
         "14071": {
-          "snow_max_cm": 7,
-          "snowfall_cm": 0,
+          "snow_max_cm": 9,
+          "snowfall_cm": 3,
           "temp_min_c": -1.7,
-          "temp_max_c": -1.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.6,
+          "hours": "111111111000000000000000"
         },
         "14101": {
-          "snow_max_cm": 16,
-          "snowfall_cm": 0,
+          "snow_max_cm": 17,
+          "snowfall_cm": 1,
           "temp_min_c": -2.4,
-          "temp_max_c": -2.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 1.3,
+          "hours": "111111111000000000000000"
         },
         "14121": {
-          "snow_max_cm": 13,
-          "snowfall_cm": 0,
+          "snow_max_cm": 15,
+          "snowfall_cm": 3,
           "temp_min_c": -2.4,
-          "temp_max_c": -2.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2,
+          "hours": "111111111000000000000000"
         },
         "14163": {
-          "snow_max_cm": 14,
-          "snowfall_cm": 0,
+          "snow_max_cm": 16,
+          "snowfall_cm": 2,
           "temp_min_c": -1.1,
-          "temp_max_c": -0.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 1.6,
+          "hours": "111111111000000000000000"
         },
         "14191": {
           "snow_max_cm": 36,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "14206": {
-          "snow_max_cm": 16,
-          "snowfall_cm": 0,
+          "snow_max_cm": 17,
+          "snowfall_cm": 1,
           "temp_min_c": -4.4,
-          "temp_max_c": -3.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 0.6,
+          "hours": "111111111000000000000000"
         },
         "14296": {
           "snow_max_cm": 18,
           "snowfall_cm": 0,
-          "temp_min_c": -4.9,
-          "temp_max_c": -3.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -6.5,
+          "temp_max_c": 0.7,
+          "hours": "111111111000000000000000"
         },
         "15041": {
-          "snow_max_cm": 57,
-          "snowfall_cm": 0,
-          "temp_min_c": -5.4,
-          "temp_max_c": -4.9,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 58,
+          "snowfall_cm": 1,
+          "temp_min_c": -6.4,
+          "temp_max_c": -4.5,
+          "hours": "111111111000000000000000"
         },
         "15076": {
-          "snow_max_cm": 46,
-          "snowfall_cm": 0,
+          "snow_max_cm": 48,
+          "snowfall_cm": 3,
           "temp_min_c": -5.7,
-          "temp_max_c": -4.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3.4,
+          "hours": "111111111000000000000000"
         },
         "15116": {
-          "snow_max_cm": 19,
-          "snowfall_cm": 0,
+          "snow_max_cm": 26,
+          "snowfall_cm": 8,
           "temp_min_c": -3.4,
-          "temp_max_c": -3.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.9,
+          "hours": "111111111000000000000000"
         },
         "15156": {
-          "snow_max_cm": 14,
-          "snowfall_cm": 0,
+          "snow_max_cm": 23,
+          "snowfall_cm": 10,
           "temp_min_c": -3.9,
-          "temp_max_c": -3.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.3,
+          "hours": "111111111000000000000000"
         },
         "15161": {
-          "snow_max_cm": 17,
-          "snowfall_cm": 0,
+          "snow_max_cm": 27,
+          "snowfall_cm": 10,
           "temp_min_c": -3.2,
-          "temp_max_c": -3.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2,
+          "hours": "111111111000000000000000"
         },
         "15241": {
-          "snow_max_cm": 18,
-          "snowfall_cm": 1,
-          "temp_min_c": -3,
-          "temp_max_c": -2.7,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 22,
+          "snowfall_cm": 5,
+          "temp_min_c": -3.2,
+          "temp_max_c": -1.8,
+          "hours": "111111111000000000000000"
         },
         "15251": {
-          "snow_max_cm": 17,
-          "snowfall_cm": 3,
+          "snow_max_cm": 21,
+          "snowfall_cm": 8,
           "temp_min_c": -2.5,
-          "temp_max_c": -2.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.2,
+          "hours": "111111111000000000000000"
         },
         "15321": {
           "snow_max_cm": 20,
-          "snowfall_cm": 4,
-          "temp_min_c": -2.5,
-          "temp_max_c": -2.5,
-          "hours": "110000000000000000000000"
+          "snowfall_cm": 5,
+          "temp_min_c": -3,
+          "temp_max_c": -1.6,
+          "hours": "111111111000000000000000"
         },
         "15356": {
           "snow_max_cm": 22,
           "snowfall_cm": 0,
           "temp_min_c": -2.2,
-          "temp_max_c": -2.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 0.4,
+          "hours": "111111111000000000000000"
         },
         "15442": {
-          "snow_max_cm": 19,
-          "snowfall_cm": 0,
+          "snow_max_cm": 24,
+          "snowfall_cm": 5,
           "temp_min_c": -3.3,
-          "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.7,
+          "hours": "111111111000000000000000"
         },
         "16076": {
-          "snow_max_cm": 16,
-          "snowfall_cm": 0,
+          "snow_max_cm": 18,
+          "snowfall_cm": 3,
           "temp_min_c": -1.7,
-          "temp_max_c": -1.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.2,
+          "hours": "111111111000000000000000"
         },
         "16091": {
-          "snow_max_cm": 12,
-          "snowfall_cm": 0,
+          "snow_max_cm": 13,
+          "snowfall_cm": 2,
           "temp_min_c": -0.8,
-          "temp_max_c": -0.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2,
+          "hours": "111111111000000000000000"
         },
         "16126": {
-          "snow_max_cm": 27,
-          "snowfall_cm": 0,
+          "snow_max_cm": 29,
+          "snowfall_cm": 2,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "16156": {
           "snow_max_cm": 8,
           "snowfall_cm": 0,
           "temp_min_c": -1.5,
-          "temp_max_c": -1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.8,
+          "hours": "111111111000000000000000"
         },
         "16206": {
           "snow_max_cm": 16,
           "snowfall_cm": 1,
           "temp_min_c": -1.6,
-          "temp_max_c": -1.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.8,
+          "hours": "111111111000000000000000"
         },
         "16217": {
-          "snow_max_cm": 19,
-          "snowfall_cm": 0,
+          "snow_max_cm": 21,
+          "snowfall_cm": 3,
           "temp_min_c": -2,
-          "temp_max_c": -1.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 0.7,
+          "hours": "111111111000000000000000"
         },
         "16252": {
           "snow_max_cm": 2,
           "snowfall_cm": 0,
-          "temp_min_c": 2.9,
-          "temp_max_c": 3.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.5,
+          "temp_max_c": 4,
+          "hours": "111111111000000000000000"
         },
         "16286": {
-          "snow_max_cm": 34,
-          "snowfall_cm": 0,
+          "snow_max_cm": 37,
+          "snowfall_cm": 3,
           "temp_min_c": -2.7,
-          "temp_max_c": -2.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.1,
+          "hours": "111111111000000000000000"
         },
         "16321": {
           "snow_max_cm": 13,
           "snowfall_cm": 0,
           "temp_min_c": -0.7,
-          "temp_max_c": 0.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 3.3,
+          "hours": "111111111000000000000000"
         },
         "17036": {
-          "snow_max_cm": 11,
-          "snowfall_cm": 0,
+          "snow_max_cm": 15,
+          "snowfall_cm": 4,
           "temp_min_c": -4.9,
-          "temp_max_c": -3.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.7,
+          "hours": "111111111000000000000000"
         },
         "17091": {
           "snow_max_cm": 18,
           "snowfall_cm": 0,
           "temp_min_c": -7.3,
-          "temp_max_c": -6.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3.8,
+          "hours": "111111111000000000000000"
         },
         "17112": {
-          "snow_max_cm": 11,
-          "snowfall_cm": 0,
+          "snow_max_cm": 13,
+          "snowfall_cm": 3,
           "temp_min_c": -5.5,
-          "temp_max_c": -4.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.1,
+          "hours": "111111111000000000000000"
         },
         "17116": {
-          "snow_max_cm": 25,
-          "snowfall_cm": 0,
+          "snow_max_cm": 27,
+          "snowfall_cm": 3,
           "temp_min_c": -7.1,
-          "temp_max_c": -6.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.1,
+          "hours": "111111111000000000000000"
         },
         "17196": {
           "snow_max_cm": 13,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": -7.6,
-          "temp_max_c": -7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3.3,
+          "hours": "111111111000000000000000"
         },
         "17306": {
-          "snow_max_cm": 12,
-          "snowfall_cm": 0,
+          "snow_max_cm": 14,
+          "snowfall_cm": 2,
           "temp_min_c": -10.7,
-          "temp_max_c": -8.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4,
+          "hours": "111111111000000000000000"
         },
         "17316": {
-          "snow_max_cm": 15,
-          "snowfall_cm": 0,
+          "snow_max_cm": 16,
+          "snowfall_cm": 3,
           "temp_min_c": -12.3,
-          "temp_max_c": -10.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4,
+          "hours": "111111111000000000000000"
         },
         "17341": {
           "snow_max_cm": 18,
           "snowfall_cm": 0,
           "temp_min_c": -5.1,
-          "temp_max_c": -4.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3.4,
+          "hours": "111111111000000000000000"
         },
         "17351": {
-          "snow_max_cm": 21,
-          "snowfall_cm": 0,
+          "snow_max_cm": 26,
+          "snowfall_cm": 6,
           "temp_min_c": -5.7,
-          "temp_max_c": -4.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.9,
+          "hours": "111111111000000000000000"
         },
         "17482": {
-          "snow_max_cm": 24,
-          "snowfall_cm": 2,
-          "temp_min_c": -6.2,
-          "temp_max_c": -6.2,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 28,
+          "snowfall_cm": 6,
+          "temp_min_c": -6.6,
+          "temp_max_c": -5.5,
+          "hours": "111111111000000000000000"
         },
         "17521": {
-          "snow_max_cm": 13,
-          "snowfall_cm": 0,
+          "snow_max_cm": 15,
+          "snowfall_cm": 2,
           "temp_min_c": -9.6,
-          "temp_max_c": -8.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4,
+          "hours": "111111111000000000000000"
         },
         "17531": {
           "snow_max_cm": 28,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": -9,
-          "temp_max_c": -7.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3,
+          "hours": "111111111000000000000000"
         },
         "17561": {
           "snow_max_cm": 10,
           "snowfall_cm": 0,
           "temp_min_c": -8.2,
-          "temp_max_c": -7.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.9,
+          "hours": "111111111000000000000000"
         },
         "17596": {
-          "snow_max_cm": 4,
-          "snowfall_cm": 0,
+          "snow_max_cm": 9,
+          "snowfall_cm": 6,
           "temp_min_c": -7.6,
-          "temp_max_c": -7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4.9,
+          "hours": "111111111000000000000000"
         },
         "17717": {
-          "snow_max_cm": 15,
-          "snowfall_cm": 0,
+          "snow_max_cm": 17,
+          "snowfall_cm": 2,
           "temp_min_c": -7.8,
-          "temp_max_c": -7.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4.3,
+          "hours": "111111111000000000000000"
         },
         "18038": {
           "snow_max_cm": 18,
           "snowfall_cm": 0,
           "temp_min_c": -4.1,
-          "temp_max_c": -3.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.7,
+          "hours": "111111111000000000000000"
         },
         "18171": {
-          "snow_max_cm": 19,
-          "snowfall_cm": 0,
+          "snow_max_cm": 20,
+          "snowfall_cm": 2,
           "temp_min_c": -7.3,
-          "temp_max_c": -6.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1,
+          "hours": "111111111000000000000000"
         },
         "18174": {
-          "snow_max_cm": null,
+          "snow_max_cm": 24,
           "snowfall_cm": 0,
           "temp_min_c": -7.5,
-          "temp_max_c": -6.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.7,
+          "hours": "111111111000000000000000"
         },
         "18256": {
-          "snow_max_cm": 16,
-          "snowfall_cm": 1,
+          "snow_max_cm": 23,
+          "snowfall_cm": 8,
           "temp_min_c": -6.6,
-          "temp_max_c": -6.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.5,
+          "hours": "111111111000000000000000"
         },
         "18273": {
-          "snow_max_cm": 4,
-          "snowfall_cm": 1,
+          "snow_max_cm": 8,
+          "snowfall_cm": 5,
           "temp_min_c": -2,
-          "temp_max_c": -0.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.2,
+          "hours": "111111111000000000000000"
         },
         "18311": {
-          "snow_max_cm": 11,
-          "snowfall_cm": 2,
-          "temp_min_c": -4,
-          "temp_max_c": -4,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 16,
+          "snowfall_cm": 7,
+          "temp_min_c": -4.6,
+          "temp_max_c": -3.6,
+          "hours": "111111111000000000000000"
         },
         "19021": {
-          "snow_max_cm": 16,
-          "snowfall_cm": 1,
-          "temp_min_c": -7.3,
-          "temp_max_c": -6.7,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 18,
+          "snowfall_cm": 3,
+          "temp_min_c": -8.9,
+          "temp_max_c": -3.3,
+          "hours": "111111111000000000000000"
         },
         "19076": {
-          "snow_max_cm": 19,
-          "snowfall_cm": 2,
-          "temp_min_c": -5.1,
-          "temp_max_c": -5,
-          "hours": "110000000000000000000000"
-        },
-        "19151": {
           "snow_max_cm": 21,
           "snowfall_cm": 4,
+          "temp_min_c": -5.2,
+          "temp_max_c": -4.2,
+          "hours": "111111111000000000000000"
+        },
+        "19151": {
+          "snow_max_cm": 23,
+          "snowfall_cm": 6,
           "temp_min_c": -7.3,
-          "temp_max_c": -7.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.8,
+          "hours": "111111111000000000000000"
         },
         "19191": {
           "snow_max_cm": 20,
           "snowfall_cm": 5,
           "temp_min_c": -5.9,
-          "temp_max_c": -5.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.9,
+          "hours": "111111111000000000000000"
         },
         "19261": {
           "snow_max_cm": 17,
           "snowfall_cm": 2,
           "temp_min_c": -6.1,
-          "temp_max_c": -5.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.6,
+          "hours": "111111111000000000000000"
         },
         "19347": {
-          "snow_max_cm": 13,
-          "snowfall_cm": 2,
+          "snow_max_cm": 14,
+          "snowfall_cm": 3,
           "temp_min_c": -4.8,
-          "temp_max_c": -4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.7,
+          "hours": "111111111000000000000000"
         },
         "19376": {
-          "snow_max_cm": 14,
-          "snowfall_cm": 5,
-          "temp_min_c": -4.5,
-          "temp_max_c": -4.3,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 15,
+          "snowfall_cm": 6,
+          "temp_min_c": -5,
+          "temp_max_c": -3,
+          "hours": "111111111000000000000000"
         },
         "19416": {
           "snow_max_cm": 9,
           "snowfall_cm": 2,
           "temp_min_c": -3.8,
-          "temp_max_c": -3.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.2,
+          "hours": "111111111000000000000000"
         },
         "19432": {
           "snow_max_cm": 11,
           "snowfall_cm": 4,
           "temp_min_c": -4.8,
-          "temp_max_c": -3.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.8,
+          "hours": "111111111000000000000000"
         },
         "20146": {
-          "snow_max_cm": 16,
-          "snowfall_cm": 1,
+          "snow_max_cm": 17,
+          "snowfall_cm": 2,
           "temp_min_c": -9.4,
-          "temp_max_c": -8.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -4.8,
+          "hours": "111111111000000000000000"
         },
         "20186": {
-          "snow_max_cm": 32,
-          "snowfall_cm": 5,
-          "temp_min_c": -5.2,
-          "temp_max_c": -5.1,
-          "hours": "110000000000000000000000"
+          "snow_max_cm": 35,
+          "snowfall_cm": 8,
+          "temp_min_c": -5.7,
+          "temp_max_c": -4.1,
+          "hours": "111111111000000000000000"
         },
         "20266": {
           "snow_max_cm": 25,
           "snowfall_cm": 5,
-          "temp_min_c": -4.6,
-          "temp_max_c": -4.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -5.5,
+          "temp_max_c": -4.1,
+          "hours": "111111111000000000000000"
         },
         "20341": {
           "snow_max_cm": 14,
           "snowfall_cm": 2,
           "temp_min_c": -5.6,
-          "temp_max_c": -5.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -2.7,
+          "hours": "111111111000000000000000"
         },
         "20356": {
           "snow_max_cm": 28,
           "snowfall_cm": 1,
           "temp_min_c": -3.5,
-          "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 0.7,
+          "hours": "111111111000000000000000"
         },
         "20421": {
           "snow_max_cm": 21,
           "snowfall_cm": 1,
-          "temp_min_c": -4.3,
-          "temp_max_c": -3.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -5.7,
+          "temp_max_c": -2.2,
+          "hours": "111111111000000000000000"
         },
         "20432": {
           "snow_max_cm": 28,
           "snowfall_cm": 1,
-          "temp_min_c": -4,
-          "temp_max_c": -3.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -4.5,
+          "temp_max_c": -2.8,
+          "hours": "111111111000000000000000"
         },
         "20506": {
           "snow_max_cm": 11,
           "snowfall_cm": 0,
-          "temp_min_c": -3.7,
-          "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -5.8,
+          "temp_max_c": -2.7,
+          "hours": "111111111000000000000000"
         },
         "20551": {
           "snow_max_cm": 18,
           "snowfall_cm": 2,
           "temp_min_c": -5.7,
-          "temp_max_c": -4.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -3.8,
+          "hours": "111111111000000000000000"
         },
         "20601": {
           "snow_max_cm": 19,
           "snowfall_cm": 2,
           "temp_min_c": -5,
-          "temp_max_c": -4.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -1.6,
+          "hours": "111111111000000000000000"
         },
         "20696": {
           "snow_max_cm": 17,
           "snowfall_cm": 1,
-          "temp_min_c": -4.1,
-          "temp_max_c": -4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -4.4,
+          "temp_max_c": -2.9,
+          "hours": "111111111000000000000000"
         },
         "20751": {
           "snow_max_cm": 15,
           "snowfall_cm": 2,
-          "temp_min_c": -1.4,
-          "temp_max_c": -1.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.7,
+          "temp_max_c": 0.3,
+          "hours": "111111111000000000000000"
         },
         "21031": {
           "snow_max_cm": 12,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "21126": {
           "snow_max_cm": 8,
           "snowfall_cm": 0,
-          "temp_min_c": -2.6,
-          "temp_max_c": -2.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -3,
+          "temp_max_c": 0.5,
+          "hours": "111111111000000000000000"
         },
         "21161": {
-          "snow_max_cm": 22,
-          "snowfall_cm": 0,
+          "snow_max_cm": 25,
+          "snowfall_cm": 3,
           "temp_min_c": -3.1,
-          "temp_max_c": -1.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": -0.6,
+          "hours": "111111111000000000000000"
         },
         "21187": {
           "snow_max_cm": 10,
           "snowfall_cm": 0,
           "temp_min_c": -1.6,
-          "temp_max_c": -1.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 1.6,
+          "hours": "111111111000000000000000"
         },
         "21226": {
           "snow_max_cm": 7,
           "snowfall_cm": 0,
           "temp_min_c": -1.3,
-          "temp_max_c": -0.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.8,
+          "hours": "111111111000000000000000"
         },
         "21261": {
           "snow_max_cm": 8,
           "snowfall_cm": 0,
-          "temp_min_c": -1.3,
-          "temp_max_c": -0.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.4,
+          "temp_max_c": 1.9,
+          "hours": "111111111000000000000000"
         },
         "21312": {
           "snow_max_cm": 10,
           "snowfall_cm": 0,
           "temp_min_c": -0.7,
-          "temp_max_c": 0.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 0.9,
+          "hours": "111111111000000000000000"
         },
         "21323": {
           "snow_max_cm": 4,
           "snowfall_cm": 0,
           "temp_min_c": 0.4,
-          "temp_max_c": 1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 3.5,
+          "hours": "111111111000000000000000"
         },
         "22036": {
           "snow_max_cm": 20,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": -3.4,
-          "temp_max_c": -3.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 0.3,
+          "hours": "111111111000000000000000"
         },
         "22106": {
           "snow_max_cm": 7,
-          "snowfall_cm": 0,
+          "snowfall_cm": 1,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "22241": {
           "snow_max_cm": 3,
           "snowfall_cm": 0,
-          "temp_min_c": -1.4,
-          "temp_max_c": -1.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.8,
+          "temp_max_c": 2.2,
+          "hours": "111111111000000000000000"
         },
         "22306": {
           "snow_max_cm": 3,
           "snowfall_cm": 1,
-          "temp_min_c": -1.5,
-          "temp_max_c": -1.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.6,
+          "temp_max_c": 2.3,
+          "hours": "111111111000000000000000"
         },
         "22327": {
           "snow_max_cm": 1,
           "snowfall_cm": 0,
-          "temp_min_c": 0,
-          "temp_max_c": 0.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.1,
+          "temp_max_c": 3,
+          "hours": "111111111000000000000000"
         },
         "22356": {
           "snow_max_cm": 4,
           "snowfall_cm": 3,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "23031": {
           "snow_max_cm": 7,
           "snowfall_cm": 0,
           "temp_min_c": -1,
-          "temp_max_c": -0.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.8,
+          "hours": "111111111000000000000000"
         },
         "23086": {
           "snow_max_cm": 5,
           "snowfall_cm": 0,
           "temp_min_c": 1.2,
-          "temp_max_c": 2.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 3.3,
+          "hours": "111111111000000000000000"
         },
         "23166": {
           "snow_max_cm": 1,
           "snowfall_cm": 0,
           "temp_min_c": 0.3,
-          "temp_max_c": 1.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 2.5,
+          "hours": "111111111000000000000000"
         },
         "23191": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "23232": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.6,
+          "temp_min_c": 3.4,
           "temp_max_c": 5.9,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "23281": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.9,
+          "temp_min_c": 3.2,
           "temp_max_c": 5.9,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "23356": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "24051": {
           "snow_max_cm": 4,
           "snowfall_cm": 0,
-          "temp_min_c": 3.7,
-          "temp_max_c": 3.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.9,
+          "temp_max_c": 3.9,
+          "hours": "111111111000000000000000"
         },
         "24141": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5,
+          "temp_min_c": 3.9,
           "temp_max_c": 5.4,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "24201": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.4,
+          "temp_min_c": 3.7,
           "temp_max_c": 5.5,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "24217": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.8,
+          "temp_min_c": 5.7,
           "temp_max_c": 7.2,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31001": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.6,
+          "temp_min_c": 6.1,
           "temp_max_c": 8.7,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31111": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.5,
+          "temp_min_c": 4.9,
           "temp_max_c": 7.7,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31136": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.6,
+          "temp_min_c": 5.1,
           "temp_max_c": 6.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31156": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.5,
+          "temp_min_c": 6.4,
           "temp_max_c": 8.1,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31296": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.7,
+          "temp_min_c": 6.4,
           "temp_max_c": 8.4,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31312": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.3,
-          "temp_max_c": 7.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6.1,
+          "temp_max_c": 8.1,
+          "hours": "111111111000000000000000"
         },
         "31332": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8,
+          "temp_min_c": 7.2,
           "temp_max_c": 8.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31366": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.1,
+          "temp_min_c": 7.2,
           "temp_max_c": 8.8,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31386": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.8,
+          "temp_min_c": 3.7,
           "temp_max_c": 5.9,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31436": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.5,
+          "temp_min_c": 6.9,
           "temp_max_c": 8.4,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31461": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.9,
-          "temp_max_c": 7.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.3,
+          "temp_max_c": 7.9,
+          "hours": "111111111000000000000000"
         },
         "31482": {
           "snow_max_cm": 23,
           "snowfall_cm": 1,
-          "temp_min_c": 0,
+          "temp_min_c": -1.1,
           "temp_max_c": 0.6,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31586": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7,
-          "temp_max_c": 7.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6.2,
+          "temp_max_c": 7.9,
+          "hours": "111111111000000000000000"
         },
         "31602": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.1,
-          "temp_max_c": 7.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.6,
+          "temp_max_c": 8.1,
+          "hours": "111111111000000000000000"
         },
         "31646": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.6,
+          "temp_min_c": 1.7,
           "temp_max_c": 6.8,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "31721": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.7,
-          "temp_max_c": 7.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5,
+          "temp_max_c": 7.8,
+          "hours": "111111111000000000000000"
         },
         "32111": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.9,
-          "temp_max_c": 9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.1,
+          "temp_max_c": 9.2,
+          "hours": "111111111000000000000000"
         },
         "32126": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.6,
-          "temp_max_c": 7.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 3.2,
+          "temp_max_c": 8.3,
+          "hours": "111111111000000000000000"
         },
         "32146": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.7,
+          "temp_min_c": 4.9,
           "temp_max_c": 7.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "32296": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.8,
-          "temp_max_c": 7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.9,
+          "temp_max_c": 7.3,
+          "hours": "111111111000000000000000"
         },
         "32311": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.2,
+          "temp_min_c": 4.3,
           "temp_max_c": 7.5,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "32402": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.2,
+          "temp_min_c": 7.2,
           "temp_max_c": 8.4,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "32451": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6,
-          "temp_max_c": 6.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.1,
+          "temp_max_c": 7.3,
+          "hours": "111111111000000000000000"
         },
         "32466": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.3,
-          "temp_max_c": 5.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 5.7,
+          "hours": "111111111000000000000000"
         },
         "32496": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.8,
-          "temp_max_c": 6.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 6.9,
+          "hours": "111111111000000000000000"
         },
         "32571": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.3,
+          "temp_min_c": 6.2,
           "temp_max_c": 10.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "32596": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.2,
-          "temp_max_c": 6.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.9,
+          "temp_max_c": 7,
+          "hours": "111111111000000000000000"
         },
         "32626": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.8,
+          "temp_min_c": 5.8,
           "temp_max_c": 11.9,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "32691": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.8,
+          "temp_min_c": 6,
           "temp_max_c": 7.8,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "32771": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.4,
+          "temp_min_c": 4.9,
           "temp_max_c": 8.7,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "33071": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.6,
-          "temp_max_c": 5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.2,
+          "temp_max_c": 7.5,
+          "hours": "111111111000000000000000"
         },
         "33146": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.9,
+          "temp_min_c": 7.3,
           "temp_max_c": 11,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "33176": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.4,
-          "temp_max_c": 5.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1,
+          "temp_max_c": 5.8,
+          "hours": "111111111000000000000000"
         },
         "33186": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.9,
+          "temp_min_c": 3.5,
           "temp_max_c": 6.5,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "33226": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.7,
-          "temp_max_c": 4.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.4,
+          "temp_max_c": 7.3,
+          "hours": "111111111000000000000000"
         },
         "33326": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.6,
-          "temp_max_c": 9.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.9,
+          "temp_max_c": 11.3,
+          "hours": "111111111000000000000000"
         },
         "33421": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.8,
+          "temp_min_c": 5.6,
           "temp_max_c": 7.7,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "33431": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.3,
-          "temp_max_c": 4.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.4,
+          "hours": "111111111000000000000000"
         },
         "33441": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 2.9,
-          "temp_max_c": 3.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.2,
+          "temp_max_c": 3.7,
+          "hours": "111111111000000000000000"
         },
         "33472": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6,
-          "temp_max_c": 8.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.8,
+          "hours": "111111111000000000000000"
         },
         "33576": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.4,
-          "temp_max_c": 4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8,
+          "hours": "111111111000000000000000"
         },
         "33631": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.6,
-          "temp_max_c": 5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.2,
+          "temp_max_c": 6,
+          "hours": "111111111000000000000000"
         },
         "33671": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.5,
-          "temp_max_c": 6.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.2,
+          "hours": "111111111000000000000000"
         },
         "33716": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.2,
-          "temp_max_c": 3.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 9.3,
+          "hours": "111111111000000000000000"
         },
         "33831": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "33877": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.7,
-          "temp_max_c": 9.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.2,
+          "temp_max_c": 10.6,
+          "hours": "111111111000000000000000"
         },
         "33911": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.5,
-          "temp_max_c": 4.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.4,
+          "hours": "111111111000000000000000"
         },
         "34012": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.1,
+          "temp_min_c": 5.2,
           "temp_max_c": 7.5,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "34096": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.9,
-          "temp_max_c": 6.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.5,
+          "hours": "111111111000000000000000"
         },
         "34216": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0.6,
-          "temp_max_c": 0.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 9.5,
+          "hours": "111111111000000000000000"
         },
         "34292": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6.5,
-          "temp_max_c": 9.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.4,
+          "hours": "111111111000000000000000"
         },
         "34311": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": -0.8,
-          "temp_max_c": 10.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12.3,
+          "hours": "111111111000000000000000"
         },
         "34392": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.4,
-          "temp_max_c": 5.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.9,
+          "hours": "111111111000000000000000"
         },
         "34436": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.9,
-          "temp_max_c": 3.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10,
+          "hours": "111111111000000000000000"
         },
         "34461": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.3,
-          "temp_max_c": 1.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.6,
+          "hours": "111111111000000000000000"
         },
         "35052": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 10.7,
+          "temp_min_c": 8.5,
           "temp_max_c": 10.8,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "35116": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.6,
-          "temp_max_c": 7.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.3,
+          "temp_max_c": 8,
+          "hours": "111111111000000000000000"
         },
         "35146": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 10.3,
+          "temp_min_c": 7.5,
           "temp_max_c": 10.9,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "35162": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6,
-          "temp_max_c": 6.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.8,
+          "hours": "111111111000000000000000"
         },
         "35176": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.8,
-          "temp_max_c": 5.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 9.6,
+          "hours": "111111111000000000000000"
         },
         "35201": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "35216": {
           "snow_max_cm": 14,
           "snowfall_cm": 0,
-          "temp_min_c": 10,
+          "temp_min_c": 5.4,
           "temp_max_c": 12,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "35231": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.2,
-          "temp_max_c": 3.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8,
+          "hours": "111111111000000000000000"
         },
         "35361": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.5,
-          "temp_max_c": 11.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.2,
+          "temp_max_c": 11.4,
+          "hours": "111111111000000000000000"
         },
         "35376": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0,
-          "temp_max_c": 0.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.5,
+          "hours": "111111111000000000000000"
         },
         "35426": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.8,
-          "temp_max_c": 2.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.4,
+          "hours": "111111111000000000000000"
         },
         "35456": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6.7,
-          "temp_max_c": 7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 13.2,
+          "hours": "111111111000000000000000"
         },
         "35486": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 10,
-          "temp_max_c": 11.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.9,
+          "temp_max_c": 13.1,
+          "hours": "111111111000000000000000"
         },
         "35552": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1,
-          "temp_max_c": 1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.3,
+          "hours": "111111111000000000000000"
         },
         "36056": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.2,
-          "temp_max_c": 1.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.9,
+          "hours": "111111111000000000000000"
         },
         "36127": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 2.6,
-          "temp_max_c": 3.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12.5,
+          "hours": "111111111000000000000000"
         },
         "36251": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -0.2,
-          "temp_max_c": 0,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.4,
+          "temp_max_c": 3,
+          "hours": "111111111000000000000000"
         },
         "36276": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.3,
-          "temp_max_c": 2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.9,
+          "hours": "111111111000000000000000"
         },
         "36342": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0.8,
-          "temp_max_c": 1.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.5,
+          "hours": "111111111000000000000000"
         },
         "36361": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0.4,
-          "temp_max_c": 1.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 3.7,
+          "hours": "111111111000000000000000"
         },
         "36426": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0.4,
-          "temp_max_c": 0.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.1,
+          "hours": "111111111000000000000000"
         },
         "36536": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": -1.1,
-          "temp_max_c": -0.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 3.9,
+          "hours": "111111111000000000000000"
         },
         "36562": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": -2.6,
-          "temp_max_c": 4.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10,
+          "hours": "111111111000000000000000"
         },
         "36581": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.9,
-          "temp_max_c": 5.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.9,
+          "hours": "111111111000000000000000"
         },
         "36641": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": -2.5,
-          "temp_max_c": -2.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 4,
+          "hours": "111111111000000000000000"
         },
         "36667": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0.3,
-          "temp_max_c": 1.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.5,
+          "hours": "111111111000000000000000"
         },
         "36716": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 2.4,
-          "temp_max_c": 3.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.6,
+          "temp_max_c": 8.8,
+          "hours": "111111111000000000000000"
         },
         "40201": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.4,
-          "temp_max_c": 6.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 3.7,
+          "temp_max_c": 9.1,
+          "hours": "111111111000000000000000"
         },
         "40336": {
           "snow_max_cm": null,
           "snowfall_cm": null,
-          "temp_min_c": 3.9,
-          "temp_max_c": 4.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.6,
+          "temp_max_c": 8.2,
+          "hours": "111111111000000000000000"
         },
         "41011": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 0.7,
-          "temp_max_c": 1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.8,
+          "hours": "111111111000000000000000"
         },
         "41116": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -2.8,
-          "temp_max_c": -2.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -3.5,
+          "temp_max_c": 8.5,
+          "hours": "111111111000000000000000"
         },
         "41166": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 10.2,
-          "temp_max_c": 10.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.3,
+          "temp_max_c": 11.8,
+          "hours": "111111111000000000000000"
         },
         "41277": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.4,
-          "temp_max_c": 6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 3.4,
+          "temp_max_c": 9.5,
+          "hours": "111111111000000000000000"
         },
         "42046": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": -0.3,
-          "temp_max_c": 0.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 6.3,
+          "hours": "111111111000000000000000"
         },
         "42091": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.9,
-          "temp_max_c": 3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 13,
+          "hours": "111111111000000000000000"
         },
         "42121": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9,
-          "temp_max_c": 9.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.3,
+          "temp_max_c": 9.7,
+          "hours": "111111111000000000000000"
         },
         "42251": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.4,
-          "temp_max_c": 7.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.2,
+          "temp_max_c": 11.3,
+          "hours": "111111111000000000000000"
         },
         "43056": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.9,
-          "temp_max_c": 7.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4,
+          "temp_max_c": 8.2,
+          "hours": "111111111000000000000000"
         },
         "43156": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 2.8,
-          "temp_max_c": 3.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.3,
+          "temp_max_c": 7.8,
+          "hours": "111111111000000000000000"
         },
         "43241": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.6,
-          "temp_max_c": 5.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 3.8,
+          "temp_max_c": 8,
+          "hours": "111111111000000000000000"
         },
         "44132": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.3,
-          "temp_max_c": 9.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 7.2,
+          "temp_max_c": 12.3,
+          "hours": "111111111000000000000000"
         },
         "45148": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 13.7,
-          "temp_max_c": 13.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.1,
+          "temp_max_c": 14.4,
+          "hours": "111111111000000000000000"
         },
         "45212": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 12.9,
+          "temp_min_c": 8.1,
           "temp_max_c": 13.8,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "46106": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 10.4,
-          "temp_max_c": 10.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.7,
+          "temp_max_c": 11.6,
+          "hours": "111111111000000000000000"
         },
         "48031": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 2.5,
-          "temp_max_c": 2.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.8,
+          "temp_max_c": 5.9,
+          "hours": "111111111000000000000000"
         },
         "48061": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0,
-          "temp_max_c": 0.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -2,
+          "temp_max_c": 5,
+          "hours": "111111111000000000000000"
         },
         "48066": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0.7,
+          "temp_min_c": -0.1,
           "temp_max_c": 1.3,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "48097": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "48141": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -0.6,
-          "temp_max_c": -0.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.7,
+          "temp_max_c": 2.6,
+          "hours": "111111111000000000000000"
         },
         "48156": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.7,
+          "temp_min_c": -0.2,
           "temp_max_c": 2.2,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "48191": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1,
-          "temp_max_c": 1.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.2,
+          "temp_max_c": 3.8,
+          "hours": "111111111000000000000000"
         },
         "48216": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -3.2,
-          "temp_max_c": -2.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -4,
+          "temp_max_c": 6.7,
+          "hours": "111111111000000000000000"
         },
         "48331": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -1.5,
-          "temp_max_c": 0.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -3,
+          "temp_max_c": 7.5,
+          "hours": "111111111000000000000000"
         },
         "48361": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0.9,
-          "temp_max_c": 1.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.5,
+          "temp_max_c": 3.8,
+          "hours": "111111111000000000000000"
         },
         "48491": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.1,
-          "temp_max_c": 1.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.6,
+          "temp_max_c": 3.1,
+          "hours": "111111111000000000000000"
         },
         "48531": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -4,
-          "temp_max_c": -3.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -5.6,
+          "temp_max_c": 0.1,
+          "hours": "111111111000000000000000"
         },
         "48767": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.4,
-          "temp_max_c": 1.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.7,
+          "temp_max_c": 2.4,
+          "hours": "111111111000000000000000"
         },
         "49142": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.8,
-          "temp_max_c": 5.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.8,
+          "temp_max_c": 6.7,
+          "hours": "111111111000000000000000"
         },
         "49251": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0,
-          "temp_max_c": 0.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.4,
+          "temp_max_c": 7.6,
+          "hours": "111111111000000000000000"
         },
         "50331": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7.5,
-          "temp_max_c": 8.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6.2,
+          "temp_max_c": 11.5,
+          "hours": "111111111000000000000000"
         },
         "51106": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.7,
-          "temp_max_c": 7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5,
+          "temp_max_c": 8.7,
+          "hours": "111111111000000000000000"
         },
         "52041": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.1,
-          "temp_max_c": 1.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 0.5,
+          "temp_max_c": 1.8,
+          "hours": "111111111000000000000000"
         },
         "52051": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0,
-          "temp_max_c": 0.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.3,
+          "temp_max_c": 1.3,
+          "hours": "111111111000000000000000"
         },
         "52081": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": -0.4,
-          "temp_max_c": 0.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -1.1,
+          "temp_max_c": 2,
+          "hours": "111111111000000000000000"
         },
         "52146": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0,
+          "temp_min_c": -1.1,
           "temp_max_c": 0.7,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "52221": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.1,
-          "temp_max_c": 1.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 0.5,
+          "temp_max_c": 4.2,
+          "hours": "111111111000000000000000"
         },
         "52381": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 2.1,
-          "temp_max_c": 2.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.4,
+          "temp_max_c": 5.4,
+          "hours": "111111111000000000000000"
         },
         "52571": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.5,
-          "temp_max_c": 6.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 9.6,
+          "hours": "111111111000000000000000"
         },
         "52586": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6,
-          "temp_max_c": 6.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.5,
+          "temp_max_c": 8.5,
+          "hours": "111111111000000000000000"
         },
         "53133": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.1,
-          "temp_max_c": 9.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 7.2,
+          "temp_max_c": 12.6,
+          "hours": "111111111000000000000000"
         },
         "54157": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 14.7,
-          "temp_max_c": 15.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 10.8,
+          "temp_max_c": 15.9,
+          "hours": "111111111000000000000000"
         },
         "54191": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.7,
-          "temp_max_c": 5.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.9,
+          "hours": "111111111000000000000000"
         },
         "54232": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7.2,
-          "temp_max_c": 7.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 9.6,
+          "hours": "111111111000000000000000"
         },
         "54236": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7,
-          "temp_max_c": 7.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.6,
+          "hours": "111111111000000000000000"
         },
         "54296": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.9,
-          "temp_max_c": 6.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 8.8,
+          "hours": "111111111000000000000000"
         },
         "54421": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.6,
-          "temp_max_c": 2.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 0.5,
+          "temp_max_c": 8.9,
+          "hours": "111111111000000000000000"
         },
         "54501": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.5,
-          "temp_max_c": 6.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6.3,
+          "temp_max_c": 8.5,
+          "hours": "111111111000000000000000"
         },
         "54541": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6,
-          "temp_max_c": 6.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 9.7,
+          "hours": "111111111000000000000000"
         },
         "54566": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 3,
-          "temp_max_c": 3.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.7,
+          "temp_max_c": 5.4,
+          "hours": "111111111000000000000000"
         },
         "54616": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.4,
-          "temp_max_c": 4.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 5.9,
+          "hours": "111111111000000000000000"
         },
         "54651": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.8,
-          "temp_max_c": 4.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.6,
+          "hours": "111111111000000000000000"
         },
         "54661": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 2.5,
-          "temp_max_c": 3.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7.9,
+          "hours": "111111111000000000000000"
         },
         "54676": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.1,
-          "temp_max_c": 3.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7.1,
+          "hours": "111111111000000000000000"
         },
         "54721": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.6,
-          "temp_max_c": 5.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.6,
+          "hours": "111111111000000000000000"
         },
         "54816": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 2.7,
-          "temp_max_c": 4.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.8,
+          "hours": "111111111000000000000000"
         },
         "54836": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 2.9,
-          "temp_max_c": 3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 6.8,
+          "hours": "111111111000000000000000"
         },
         "54841": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.9,
-          "temp_max_c": 2.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7.5,
+          "hours": "111111111000000000000000"
         },
         "55022": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 9.9,
-          "temp_max_c": 10.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.2,
+          "hours": "111111111000000000000000"
         },
         "55041": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.7,
-          "temp_max_c": 5.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12.1,
+          "hours": "111111111000000000000000"
         },
         "55056": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7.4,
-          "temp_max_c": 7.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 16.7,
+          "hours": "111111111000000000000000"
         },
         "55091": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.5,
-          "temp_max_c": 6.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6.2,
+          "temp_max_c": 12,
+          "hours": "111111111000000000000000"
         },
         "55102": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.9,
-          "temp_max_c": 6.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.7,
+          "temp_max_c": 11.5,
+          "hours": "111111111000000000000000"
         },
         "55141": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.4,
-          "temp_max_c": 7.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12,
+          "hours": "111111111000000000000000"
         },
         "55151": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.5,
-          "temp_max_c": 7.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.9,
+          "hours": "111111111000000000000000"
         },
         "55267": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "56036": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 12.5,
-          "temp_max_c": 13.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 12.1,
+          "temp_max_c": 13.5,
+          "hours": "111111111000000000000000"
         },
         "56052": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 11.1,
-          "temp_max_c": 12.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.8,
+          "hours": "111111111000000000000000"
         },
         "56146": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 12.5,
-          "temp_max_c": 12.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 15,
+          "hours": "111111111000000000000000"
         },
         "56227": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6.9,
-          "temp_max_c": 7.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.1,
+          "hours": "111111111000000000000000"
         },
         "56286": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.2,
-          "temp_max_c": 4.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.8,
+          "hours": "111111111000000000000000"
         },
         "56301": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6.4,
-          "temp_max_c": 6.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 13,
+          "hours": "111111111000000000000000"
         },
         "57066": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6,
-          "temp_max_c": 6.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.4,
+          "temp_max_c": 9.5,
+          "hours": "111111111000000000000000"
         },
         "57106": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "57121": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.6,
-          "temp_max_c": 2.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.4,
+          "temp_max_c": 5.4,
+          "hours": "111111111000000000000000"
         },
         "57176": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "57206": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 3.3,
-          "temp_max_c": 3.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.9,
+          "temp_max_c": 7.7,
+          "hours": "111111111000000000000000"
         },
         "57248": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.6,
-          "temp_max_c": 10.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 9.1,
+          "temp_max_c": 12.1,
+          "hours": "111111111000000000000000"
         },
         "57317": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 5.1,
-          "temp_max_c": 5.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.6,
+          "hours": "111111111000000000000000"
         },
         "60026": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "60051": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 3.6,
-          "temp_max_c": 4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 3.4,
+          "temp_max_c": 9.2,
+          "hours": "111111111000000000000000"
         },
         "60102": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 1.9,
-          "temp_max_c": 2.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.6,
+          "temp_max_c": 6.1,
+          "hours": "111111111000000000000000"
         },
         "60131": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.5,
-          "temp_max_c": 5.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.7,
+          "temp_max_c": 8.9,
+          "hours": "111111111000000000000000"
         },
         "60216": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 5.1,
-          "temp_max_c": 5.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.5,
+          "temp_max_c": 7.9,
+          "hours": "111111111000000000000000"
         },
         "61031": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "61111": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4.6,
-          "temp_max_c": 4.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7.8,
+          "hours": "111111111000000000000000"
         },
         "61206": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 3.4,
-          "temp_max_c": 3.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.6,
+          "temp_max_c": 4.1,
+          "hours": "111111111000000000000000"
         },
         "61286": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 7,
-          "temp_max_c": 7.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6.4,
+          "temp_max_c": 9.2,
+          "hours": "111111111000000000000000"
         },
         "62078": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.8,
-          "temp_max_c": 8.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.3,
+          "temp_max_c": 10.4,
+          "hours": "111111111000000000000000"
         },
         "63016": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 8.5,
-          "temp_max_c": 8.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.9,
+          "hours": "111111111000000000000000"
         },
         "63051": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.7,
-          "temp_max_c": 5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 4.2,
+          "temp_max_c": 6.9,
+          "hours": "111111111000000000000000"
         },
         "63071": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 6.6,
-          "temp_max_c": 6.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12.6,
+          "hours": "111111111000000000000000"
         },
         "63121": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 3.6,
-          "temp_max_c": 3.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 3.4,
+          "temp_max_c": 5.5,
+          "hours": "111111111000000000000000"
         },
         "63518": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.6,
-          "temp_max_c": 9.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 9.2,
+          "temp_max_c": 12.2,
+          "hours": "111111111000000000000000"
         },
         "64036": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.2,
-          "temp_max_c": 7.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 5.7,
+          "temp_max_c": 9.9,
+          "hours": "111111111000000000000000"
         },
         "65042": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.9,
-          "temp_max_c": 8.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.2,
+          "temp_max_c": 11.7,
+          "hours": "111111111000000000000000"
         },
         "66046": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0.2,
-          "temp_max_c": 0.5,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 0.1,
+          "temp_max_c": 5.7,
+          "hours": "111111111000000000000000"
         },
         "66091": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 0.1,
-          "temp_max_c": 0.2,
-          "hours": "110000000000000000000000"
+          "temp_min_c": -0.4,
+          "temp_max_c": 4.2,
+          "hours": "111111111000000000000000"
         },
         "66136": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 3,
-          "temp_max_c": 3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 1.9,
+          "temp_max_c": 5.3,
+          "hours": "111111111000000000000000"
         },
         "66186": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.7,
-          "temp_max_c": 4.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 4.2,
+          "hours": "111111111000000000000000"
         },
         "66408": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 6.5,
-          "temp_max_c": 6.9,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 6,
+          "temp_max_c": 8.6,
+          "hours": "111111111000000000000000"
         },
         "67016": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.2,
-          "temp_max_c": 2.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7.3,
+          "hours": "111111111000000000000000"
         },
         "67136": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "67151": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 1.5,
-          "temp_max_c": 3.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7,
+          "hours": "111111111000000000000000"
         },
         "67437": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.1,
-          "temp_max_c": 9.4,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.9,
+          "temp_max_c": 10.7,
+          "hours": "111111111000000000000000"
         },
         "68022": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 17,
+          "temp_min_c": 14.6,
           "temp_max_c": 17.4,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "68121": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7.9,
-          "temp_max_c": 9.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.8,
+          "hours": "111111111000000000000000"
         },
         "68132": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7.9,
-          "temp_max_c": 7.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.2,
+          "hours": "111111111000000000000000"
         },
         "68276": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 2.5,
-          "temp_max_c": 2.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 7.2,
+          "hours": "111111111000000000000000"
         },
         "68306": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 4,
-          "temp_max_c": 8.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 10.8,
+          "hours": "111111111000000000000000"
         },
         "68401": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 3.1,
-          "temp_max_c": 3.5,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 6.8,
+          "hours": "111111111000000000000000"
         },
         "68431": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 13.2,
-          "temp_max_c": 13.2,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.1,
+          "hours": "111111111000000000000000"
         },
         "69006": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7.9,
-          "temp_max_c": 8.1,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12.3,
+          "hours": "111111111000000000000000"
         },
         "69076": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 10.9,
-          "temp_max_c": 11,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 9.7,
+          "temp_max_c": 12.6,
+          "hours": "111111111000000000000000"
         },
         "69101": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 9.4,
-          "temp_max_c": 9.9,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 13.1,
+          "hours": "111111111000000000000000"
         },
         "69122": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 7.4,
-          "temp_max_c": 7.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.3,
+          "hours": "111111111000000000000000"
         },
         "69152": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": null,
           "temp_max_c": null,
-          "hours": "110000000000000000000000"
+          "hours": "111111111000000000000000"
         },
         "69246": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 4.7,
-          "temp_max_c": 4.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 2.6,
+          "temp_max_c": 6.4,
+          "hours": "111111111000000000000000"
         },
         "71106": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 8.4,
-          "temp_max_c": 8.6,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.1,
+          "temp_max_c": 12.3,
+          "hours": "111111111000000000000000"
         },
         "72086": {
           "snow_max_cm": null,
           "snowfall_cm": null,
-          "temp_min_c": 8,
-          "temp_max_c": 8.3,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 7.3,
+          "temp_max_c": 10.3,
+          "hours": "111111111000000000000000"
         },
         "73166": {
           "snow_max_cm": null,
           "snowfall_cm": null,
           "temp_min_c": 10.9,
-          "temp_max_c": 11.6,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.4,
+          "hours": "111111111000000000000000"
         },
         "74182": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.8,
-          "temp_max_c": 10.1,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 8.5,
+          "temp_max_c": 11.6,
+          "hours": "111111111000000000000000"
         },
         "81286": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 8.4,
-          "temp_max_c": 8.7,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 11.6,
+          "hours": "111111111000000000000000"
         },
         "81428": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 13.3,
-          "temp_max_c": 13.3,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.6,
+          "hours": "111111111000000000000000"
         },
         "82182": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 14.8,
-          "temp_max_c": 14.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 16.6,
+          "hours": "111111111000000000000000"
         },
         "83216": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 9.6,
-          "temp_max_c": 9.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 9,
+          "temp_max_c": 13.3,
+          "hours": "111111111000000000000000"
         },
         "84496": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 14.9,
-          "temp_max_c": 15.4,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 17.4,
+          "hours": "111111111000000000000000"
         },
         "85142": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 12.3,
-          "temp_max_c": 12.8,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 14.4,
+          "hours": "111111111000000000000000"
         },
         "86141": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 11.6,
-          "temp_max_c": 11.8,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 11.4,
+          "temp_max_c": 14.5,
+          "hours": "111111111000000000000000"
         },
         "86157": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
           "temp_min_c": 8.4,
-          "temp_max_c": 10,
-          "hours": "110000000000000000000000"
+          "temp_max_c": 12.7,
+          "hours": "111111111000000000000000"
         },
         "87376": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 13.7,
-          "temp_max_c": 13.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 11.2,
+          "temp_max_c": 14.8,
+          "hours": "111111111000000000000000"
         },
         "88317": {
           "snow_max_cm": 0,
           "snowfall_cm": 0,
-          "temp_min_c": 14.4,
-          "temp_max_c": 14.7,
-          "hours": "110000000000000000000000"
+          "temp_min_c": 13.9,
+          "temp_max_c": 16.3,
+          "hours": "111111111000000000000000"
         }
       }
     }
