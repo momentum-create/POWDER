@@ -1308,7 +1308,8 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     padding-right:max(10px,env(safe-area-inset-right));
     padding-bottom:max(16px,env(safe-area-inset-bottom));
   }
-  .view-top .tw-strip-note{display:none}
+  .view-top .tw-strip-note{display:block;font-size:8px;line-height:1.3;margin-bottom:6px}
+  .view-top .top-date-selector .date-label{font-size:10px;color:var(--text-dim);letter-spacing:2px;font-family:"Space Mono",monospace;margin-bottom:6px}
   /* §4.3 ヒーロー潰れ（701px 以上では付与しない — 本ブロック内のみ） */
   #view-top.view-top .top-hero{
     flex-shrink:0;
@@ -2321,13 +2322,16 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
       <span class="top-subtitle-inline">積雪とパウダー見通し</span>
     </div>
     <div class="date-selector top-date-selector" aria-label="表示する日">
+      <div class="date-label">対象日（左端が昨日）</div>
       <div class="date-btns-viewport">
-        <div class="date-btns date-btns-track" id="top-date-btns"></div>
+        <div class="date-btns date-btns-track" id="top-date-btns">
+          <button type="button" class="date-btn date-btn-prev active" data-offset="-1"><span class="date-num">昨日</span><span class="date-day">(読込中)</span><span class="date-snow">—</span></button>
+        </div>
       </div>
     </div>
     <section class="top-target-week-strip" aria-label="週間降雪見立て（表示中上位の中央値）">
       <p class="tw-strip-note" id="tw-strip-note">左端「昨日」は上位10の前日降雪（15–24時）中央値。他の日は予想降雪の中央値です。</p>
-      <div class="tw-strip-grid" id="tw-strip-grid"></div>
+      <div class="tw-strip-grid" id="tw-strip-grid"><div class="tw-strip-cell tw-strip-cell--prev tw-strip-cell--active" data-slot="prev" data-off="-1"><div class="tw-strip-date">昨日</div><div class="tw-strip-wd">—</div><div class="tw-strip-bar-wrap"><div class="tw-strip-bar" style="height:2px"></div></div><div class="tw-strip-val">—</div></div></div>
     </section>
     <p class="top-official-note" id="top-official-note">ゲレンデ公式の積雪・稼働情報は、当サイトの気象解析・ランキングの対象外です。取得できる施設は限られ更新もばらつくため、参考として一部のみ表示します。正確な情報は各ゲレンデ公式を優先してください。</p>
     <div class="top-toolbar">
@@ -2351,7 +2355,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     <div class="top-search-row filter-row">
       <input class="search-input" id="search-input-top" type="search" inputmode="search" placeholder="ゲレンデ・都道府県…" autocomplete="off" aria-label="ゲレンデ・都道府県で検索" />
     </div>
-    <p class="top-sub" id="top-sub">選択日のパウダースコア TOP10</p>
+    <p class="top-sub" id="top-sub">昨日の観測降雪（15–24時・24h）TOP10（全国）</p>
     <p class="top-updated" id="top-updated"></p>
   </section>
   <div class="top-ten-wrap">
@@ -2934,13 +2938,13 @@ function formatOperatingPeriod(open, close){
 }
 
 // ─── State ─────────────────────────────────────────────────────
-let targetDayOffset = 0;  // 出発前確認を優先し、開いたときは「今日」
+let targetDayOffset = -1;  // トップ初回は「昨日」の観測降雪を表示
 let activeRegion = "all";
 let topActiveRegion = "all";  // トップ画面用エリア絞り
 const REGION_LABELS = { all:"全国", hokkaido:"北海道", tohoku:"東北", niigata:"新潟", nagano:"長野", chubu:"中部", kanto:"関東", kansai:"関西", chugoku:"中国・四国" };
 let searchQuery = "";
 let sortMode = "powder";
-let topSortMode = "powder";
+let topSortMode = "observed";
 const SORT_MODES = ["powder","observed","snow","depth","wind","temp"];
 let selectedId = null;
 /** モバイル詳細: ランキング一発フォーカス(FocusView_FromRanking) / マップピン(FocusView_FromMap・012型) */
@@ -2971,6 +2975,7 @@ function setTargetDayOffset(offset){
   if(Number.isNaN(n) || n<-1 || n>6) return;
   if(n===targetDayOffset) return;
   targetDayOffset = n;
+  try{ localStorage.setItem("powder.targetDayOffset", String(n)); }catch(e){}
   if(n===-1){
     topSortMode = "observed";
     try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
@@ -3270,7 +3275,7 @@ function renderDateButtonsInto(containerId){
     prevFromAmedas = prevSnow!=null;
   }
   const prevMissing = prevSnow==null;
-  const prevSelectable = yesterdayDaySelectable();
+  const prevSelectable = containerId==="top-date-btns" ? true : yesterdayDaySelectable();
   const prevTitleAttr = prevFromAmedas ? ' title="近くのアメダス実測（前日・表示中の最大）"' : ' title="昨日の営業終了後降雪・積雪参考（アメダス/気象庁/Open-Meteo）"';
   const prevSnowLine = !prevMissing ? `❄${Number(prevSnow).toFixed(1)}cm` : "—";
   const prevDayName = dayNames[prevDate.getDay()];
@@ -3350,6 +3355,8 @@ function initTopDateButtons(){
       renderTop10();
     });
   }
+  renderDateButtonsInto("top-date-btns");
+  syncDateButtonsActive();
   syncTopToolbarAreaLabel();
 }
 
@@ -4182,7 +4189,7 @@ function renderTopWeeklyStrip(){
   const prevCal = new Date(dates[0]);
   prevCal.setDate(prevCal.getDate()-1);
   const prevWd = weekdayJpShort(prevCal);
-  const prevSelectable = yesterdayDaySelectable();
+  const prevSelectable = true;
   const medians = new Array(8).fill(null);
   let medPrevH24 = null;
   if(top10.length>0){
@@ -4253,8 +4260,15 @@ function setTopActiveRegion(reg){
 }
 function loadTopPrefsFromStorage(){
   try{
+    const day = localStorage.getItem("powder.targetDayOffset");
+    if(day!=null){
+      const n = parseInt(day,10);
+      if(!Number.isNaN(n) && n>=-1 && n<=6) targetDayOffset = n;
+    }
+    if(targetDayOffset===-1) topSortMode = "observed";
     const s = localStorage.getItem("powder.topSort");
     if(s && SORT_MODES.includes(s)) topSortMode = s;
+    if(targetDayOffset===-1) topSortMode = "observed";
     const reg = localStorage.getItem("powder.topRegion");
     if(reg && typeof reg==="string" && REGION_LABELS[reg]) topActiveRegion = reg;
   }catch(e){}
@@ -7082,6 +7096,8 @@ function showTopView(){
   document.body.classList.remove("map-view-active");
   document.getElementById("view-top").style.display="flex";
   document.getElementById("view-map").style.display="none";
+  renderDateButtonsInto("top-date-btns");
+  syncDateButtonsActive();
   renderTop10();
   renderList();
   document.getElementById("link-to-top").style.display="none";
@@ -7287,7 +7303,10 @@ document.getElementById("view-map").style.display="none";
     if(publishedIds&&Array.isArray(publishedIds.resort_ids)){
       resortSnowPublishedIds = new Set(publishedIds.resort_ids.map(function(n){ return Number(n); }).filter(function(n){ return Number.isFinite(n); }));
     }
-    if(jma||resortSnow||operating) renderList();
+    if(jma||resortSnow||operating){
+      renderList();
+      renderTop10();
+    }
   })
   .catch(function(){})
   .finally(function(){

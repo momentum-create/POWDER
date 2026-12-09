@@ -45,7 +45,7 @@ const pairs = [
   ["function snowOutlookHtml", "function snowOutlookHtml"],
   ["function observedSnowCm", "function observedSnowCm"],
   ['value="observed"', 'value="observed"'],
-  ["let targetDayOffset = 0;", "let targetDayOffset = 0;"],
+  ["let targetDayOffset = -1;", "let targetDayOffset = -1;"],
   ["AmedasNearby.renderFor(id, \"ja\")", "AmedasNearby.renderFor(id, \"en\")"],
   ["AmedasNearby.load()", "AmedasNearby.load()"],
   ["AmedasNearby.yesterdayMaxFor(", "AmedasNearby.yesterdayMaxFor("],

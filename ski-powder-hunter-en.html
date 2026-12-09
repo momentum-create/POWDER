@@ -1310,7 +1310,8 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     padding-right:max(10px,env(safe-area-inset-right));
     padding-bottom:max(16px,env(safe-area-inset-bottom));
   }
-  .view-top .tw-strip-note{display:none}
+  .view-top .tw-strip-note{display:block;font-size:8px;line-height:1.3;margin-bottom:6px}
+  .view-top .top-date-selector .date-label{font-size:10px;color:var(--text-dim);letter-spacing:2px;font-family:"Space Mono",monospace;margin-bottom:6px}
   #view-top.view-top .top-hero{
     flex-shrink:0;
     min-height:min-content;
@@ -2323,13 +2324,16 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
       <span class="top-subtitle-inline">Snow depth &amp; powder outlook</span>
     </div>
     <div class="date-selector top-date-selector" aria-label="Day to show">
+      <div class="date-label">Day (left = Yesterday)</div>
       <div class="date-btns-viewport">
-        <div class="date-btns date-btns-track" id="top-date-btns"></div>
+        <div class="date-btns date-btns-track" id="top-date-btns">
+          <button type="button" class="date-btn date-btn-prev active" data-offset="-1"><span class="date-num">Yesterday</span><span class="date-day">(loading)</span><span class="date-snow">—</span></button>
+        </div>
       </div>
     </div>
     <section class="top-target-week-strip" aria-label="Weekly snowfall outlook (median of ranked resorts)">
       <p class="tw-strip-note" id="tw-strip-note">Left: Yesterday median overnight snow (15–24h) for the top 10. Other days: median forecast snowfall.</p>
-      <div class="tw-strip-grid" id="tw-strip-grid"></div>
+      <div class="tw-strip-grid" id="tw-strip-grid"><div class="tw-strip-cell tw-strip-cell--prev tw-strip-cell--active" data-slot="prev" data-off="-1"><div class="tw-strip-date">Yesterday</div><div class="tw-strip-wd">—</div><div class="tw-strip-bar-wrap"><div class="tw-strip-bar" style="height:2px"></div></div><div class="tw-strip-val">—</div></div></div>
     </section>
     <p class="top-official-note" id="top-official-note">Official resort snow and operations are outside this site's weather analysis and rankings. We only show a limited subset when we can fetch it, and update times vary. Always prefer each resort's official site.</p>
     <div class="top-toolbar">
@@ -2353,7 +2357,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     <div class="top-search-row filter-row">
       <input class="search-input" id="search-input-top" type="search" inputmode="search" placeholder="Resort, romaji, prefecture…" autocomplete="off" aria-label="Search resorts by name or prefecture" />
     </div>
-    <p class="top-sub" id="top-sub">TOP 10 powder score for selected day</p>
+    <p class="top-sub" id="top-sub">Yesterday observed snow (15–24h · 24h) TOP10 (All Japan)</p>
     <p class="top-updated" id="top-updated"></p>
   </section>
   <div class="top-ten-wrap">
@@ -2976,7 +2980,7 @@ function formatOperatingPeriod(open, close){
 }
 
 // ─── State ─────────────────────────────────────────────────────
-let targetDayOffset = 0;  // prefer Today for pre-departure checks
+let targetDayOffset = -1;  // top page opens on Yesterday observed snow
 let activeRegion = "all";
 let topActiveRegion = "all";  // Top view area filter (EN)
 const REGION_LABELS_EN = {
@@ -2992,7 +2996,7 @@ const REGION_LABELS_EN = {
 };
 let searchQuery = "";
 let sortMode = "powder";
-let topSortMode = "powder";
+let topSortMode = "observed";
 const SORT_MODES = ["powder","observed","snow","depth","wind","temp"];
 let selectedId = null;
 let markers = {};
@@ -3022,6 +3026,7 @@ function setTargetDayOffset(offset){
   if(Number.isNaN(n) || n<-1 || n>6) return;
   if(n===targetDayOffset) return;
   targetDayOffset = n;
+  try{ localStorage.setItem("powder.targetDayOffset", String(n)); }catch(e){}
   if(n===-1){
     topSortMode = "observed";
     try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
@@ -3317,7 +3322,7 @@ function renderDateButtonsInto(containerId){
     prevFromAmedas = prevSnow!=null;
   }
   const prevMissing = prevSnow==null;
-  const prevSelectable = yesterdayDaySelectable();
+  const prevSelectable = containerId==="top-date-btns" ? true : yesterdayDaySelectable();
   const prevTitleAttr = prevFromAmedas ? ' title="Nearby AMeDAS observation (prior day, max of listed resorts)"' : ' title="Yesterday overnight snow & depth (AMeDAS/JMA/Open-Meteo)"';
   const prevSnowLine = !prevMissing ? `❄${Number(prevSnow).toFixed(1)}cm` : "—";
   const prevDayName = dayNames[prevDate.getDay()];
@@ -3397,6 +3402,8 @@ function initTopDateButtons(){
       renderTop10();
     });
   }
+  renderDateButtonsInto("top-date-btns");
+  syncDateButtonsActive();
   syncTopToolbarAreaLabel();
 }
 
@@ -4238,7 +4245,7 @@ function renderTopWeeklyStrip(){
   const prevCal = new Date(dates[0]);
   prevCal.setDate(prevCal.getDate()-1);
   const prevWd = dayNames[prevCal.getDay()];
-  const prevSelectable = yesterdayDaySelectable();
+  const prevSelectable = true;
   const medians = new Array(8).fill(null);
   let medPrevH24 = null;
   if(top10.length>0){
@@ -4309,8 +4316,15 @@ function setTopActiveRegion(reg){
 }
 function loadTopPrefsFromStorage(){
   try{
+    const day = localStorage.getItem("powder.targetDayOffset");
+    if(day!=null){
+      const n = parseInt(day,10);
+      if(!Number.isNaN(n) && n>=-1 && n<=6) targetDayOffset = n;
+    }
+    if(targetDayOffset===-1) topSortMode = "observed";
     const s = localStorage.getItem("powder.topSort");
     if(s && SORT_MODES.includes(s)) topSortMode = s;
+    if(targetDayOffset===-1) topSortMode = "observed";
     const reg = localStorage.getItem("powder.topRegion");
     if(reg && typeof reg==="string" && REGION_LABELS_EN[reg]) topActiveRegion = reg;
   }catch(e){}
@@ -7086,6 +7100,8 @@ function showTopView(){
   document.body.classList.remove("map-view-active");
   document.getElementById("view-top").style.display="flex";
   document.getElementById("view-map").style.display="none";
+  renderDateButtonsInto("top-date-btns");
+  syncDateButtonsActive();
   renderTop10();
   renderList();
   document.getElementById("link-to-top").style.display="none";
@@ -7293,6 +7309,7 @@ document.getElementById("view-map").style.display="none";
       resortSnowPublishedIds = new Set(publishedIds.resort_ids.map(function(n){ return Number(n); }).filter(function(n){ return Number.isFinite(n); }));
     }
     renderList();
+    renderTop10();
   })
   .catch(function(){})
   .finally(function(){
