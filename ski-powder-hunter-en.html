@@ -669,6 +669,8 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 .view-top .top-title{font-family:"DM Serif Display",serif;font-size:22px;font-weight:400;color:#fff;margin:0;line-height:1.2}
 .view-top .top-subtitle-inline{font-size:11px;color:var(--text-dim);font-weight:400}
 .top-target-week-strip{margin:6px 0 8px}
+.top-date-selector{margin:0 0 8px}
+.view-top .top-official-note{font-size:9px;line-height:1.4;color:var(--muted-caption);margin:0 0 8px;opacity:.95}
 .tw-strip-note{font-size:9px;line-height:1.35;color:var(--text-dim);opacity:.92;margin:0 0 8px}
 .tw-strip-grid{
   display:grid;
@@ -2320,10 +2322,16 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
       <h1 class="top-title">Powder Ranking</h1>
       <span class="top-subtitle-inline">Snow depth &amp; powder outlook</span>
     </div>
+    <div class="date-selector top-date-selector" aria-label="Day to show">
+      <div class="date-btns-viewport">
+        <div class="date-btns date-btns-track" id="top-date-btns"></div>
+      </div>
+    </div>
     <section class="top-target-week-strip" aria-label="Weekly snowfall outlook (median of ranked resorts)">
-      <p class="tw-strip-note" id="tw-strip-note">Weekly bars use the median forecast snowfall per day across resorts currently shown in the ranking (up to 10).</p>
+      <p class="tw-strip-note" id="tw-strip-note">Left: Yesterday median overnight snow (15–24h) for the top 10. Other days: median forecast snowfall.</p>
       <div class="tw-strip-grid" id="tw-strip-grid"></div>
     </section>
+    <p class="top-official-note" id="top-official-note">Official resort snow and operations are outside this site's weather analysis and rankings. We only show a limited subset when we can fetch it, and update times vary. Always prefer each resort's official site.</p>
     <div class="top-toolbar">
       <div class="top-toolbar-sort">
         <label for="top-sort-select" class="top-toolbar-label">Sort</label>
@@ -2473,7 +2481,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   <!-- Info banner（コンパクト＋折りたたみ） -->
   <div class="info-banner" id="info-banner">
     <strong>❄️ Powder score</strong> is a <strong>reference index</strong> from forecast snow, wind, and temp. It is <strong>not</strong> ski safety or go/no-go advice. Resort official info, <a href="https://www.jma.go.jp/jma/kishou/know/kurashi/snow.html" target="_blank" rel="noopener" style="color:var(--accent)">JMA</a>, and on-site judgment come first (beta, personal project).
-    <div class="info-banner-detail">Snowfall is elevation-adjusted. We fetch Open-Meteo per resort (lat, lng, elevation), so nearby resorts can differ by grid; when they do we show the nearby resort’s forecast and mark it “(nearby)”. Check JMA for warnings. Avalanche, backcountry, and off-piste are out of scope. Days 3–4 are indicative; beyond that, forecasts vary more.</div>
+    <div class="info-banner-detail">Snowfall is elevation-adjusted. We fetch Open-Meteo per resort (lat, lng, elevation), so nearby resorts can differ by grid; when they do we show the nearby resort’s forecast and mark it “(nearby)”. Official resort snow/operations are outside our analysis; only some resorts may appear as “Resort” reports. Check JMA for warnings. Avalanche, backcountry, and off-piste are out of scope. Days 3–4 are indicative; beyond that, forecasts vary more.</div>
     <div class="info-banner-toggle" id="info-banner-toggle">▼ More</div>
   </div>
 
@@ -3059,15 +3067,23 @@ function getRegionSnowfallForDay(dayOffset){
   });
   return hasAny ? Math.round(max) : null;
 }
-function getRegionPrevDaySnowForOffset(dayOffset){
-  const filtered = getFiltered();
+function resortsForDateRail(containerId){
+  if(containerId==="top-date-btns"){
+    return RESORTS.filter(function(r){ return topListFilter(r) && matchesSearchQuery(r); });
+  }
+  return getFiltered();
+}
+function getRegionPrevDaySnowForResorts(dayOffset, resorts){
   let max = 0;
   let hasAny = false;
-  filtered.forEach(function(r){
+  (resorts||[]).forEach(function(r){
     const pd = getPrevDayDisplayForResort(r.id, dayOffset, weatherCache[r.id], r);
     if(pd && pd.total!=null){ hasAny = true; if(pd.total>max) max = pd.total; }
   });
   return hasAny ? Math.round(max) : null;
+}
+function getRegionPrevDaySnowForOffset(dayOffset){
+  return getRegionPrevDaySnowForResorts(dayOffset, getFiltered());
 }
 function getPrevDayDisplayForResort(id, dayOffset, daily, resort){
   if(dayOffset===0){
@@ -3159,10 +3175,12 @@ function getTargetDayTitleEn(){
 }
 function yesterdayDaySelectable(){
   if(getRegionPrevDaySnowForOffset(0)!=null) return true;
-  const filtered = RESORTS.filter(function(r){ return weatherCache[r.id]&&weatherCache[r.id]!=="loading"; });
-  return filtered.some(function(r){
-    const pd = getPrevDayDisplayForResort(r.id, 0, weatherCache[r.id], r);
-    return pd && pd.total!=null;
+  return RESORTS.some(function(r){
+    const d = weatherCache[r.id];
+    if(!d || d==="loading") return false;
+    const pd = getPrevDayDisplayForResort(r.id, 0, d, r);
+    if(pd && pd.total!=null) return true;
+    return !!(d.snowfall_sum || Array.isArray(d.hourly_snowfall));
   });
 }
 
@@ -3247,6 +3265,7 @@ function scheduleEnsureDateStripVisible(){
     requestAnimationFrame(function(){
       ensureActiveDateChipVisible("date-btns");
       ensureActiveDateChipVisible("map-date-btns");
+      ensureActiveDateChipVisible("top-date-btns");
       updateDateScrollAffordance();
     });
   });
@@ -3263,6 +3282,7 @@ function initDateStripViewportLayout(){
       requestAnimationFrame(function(){
         ensureActiveDateChipVisible("date-btns");
         ensureActiveDateChipVisible("map-date-btns");
+        ensureActiveDateChipVisible("top-date-btns");
         updateDateScrollAffordance();
       });
     });
@@ -3286,12 +3306,14 @@ function renderDateButtonsInto(containerId){
   const dayNames = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const container = document.getElementById(containerId);
   if(!container) return;
+  const railResorts = resortsForDateRail(containerId);
   const prevDate = new Date(dates[0]); prevDate.setDate(prevDate.getDate() + targetDayOffset - 1);
-  let prevSnow = getRegionPrevDaySnowForOffset(targetDayOffset);
+  const prevSnowDayOff = targetDayOffset===-1 ? 0 : targetDayOffset;
+  let prevSnow = getRegionPrevDaySnowForResorts(prevSnowDayOff, railResorts);
   let prevFromAmedas = false;
   if(prevSnow==null && targetDayOffset===0 && typeof AmedasNearby!=="undefined"){
     // No JMA prior-day value: fill with the max nearby AMeDAS observation (within 15 km and 400 m of base)
-    prevSnow = AmedasNearby.yesterdayMaxFor(getFiltered().map(function(r){ return r.id; }));
+    prevSnow = AmedasNearby.yesterdayMaxFor(railResorts.map(function(r){ return r.id; }));
     prevFromAmedas = prevSnow!=null;
   }
   const prevMissing = prevSnow==null;
@@ -3347,6 +3369,11 @@ function syncDateButtonsActive(){
     const o = parseInt(b.dataset.offset,10);
     if(Number.isNaN(o)) return;
     b.classList.toggle("is-active", o===targetDayOffset);
+  });
+  document.querySelectorAll("#top-date-btns .date-btn").forEach(b=>{
+    const o = parseInt(b.dataset.offset,10);
+    if(Number.isNaN(o)) return;
+    b.classList.toggle("active", o===targetDayOffset);
   });
   document.querySelectorAll("#tw-strip-grid .tw-strip-cell").forEach(function(cell){
     const offRaw = cell.getAttribute("data-off");
@@ -4376,7 +4403,11 @@ function renderTop10(){
     renderTopWeeklyStrip();
     return;
   }
-  if(subEl) subEl.textContent = `Top 10 ${modeLabel.toLowerCase()} on ${dateStr} (${regionLabel})`;
+  if(subEl){
+    subEl.textContent = targetDayOffset===-1
+      ? `Yesterday observed snow (15–24h · 24h) TOP10 (${regionLabel})`
+      : `Top 10 ${modeLabel.toLowerCase()} on ${dateStr} (${regionLabel})`;
+  }
 
   // #region [Resort debug] renderTop10 stats (cap)
   if(renderTop10DebugCount < 6){
@@ -4468,6 +4499,8 @@ function renderTop10(){
     </div>`;
   }).join("");
   renderTopWeeklyStrip();
+  renderDateButtonsInto("top-date-btns");
+  syncDateButtonsActive();
 }
 
 // ─── Render list ───────────────────────────────────────────────
@@ -4516,6 +4549,7 @@ function refreshAllDateRails(){
   dateRailLayoutMode = mode;
   const primary = activeDateRailContainerId();
   renderDateButtonsInto(primary);
+  renderDateButtonsInto("top-date-btns");
   const idle = primary === "date-btns" ? "map-date-btns" : "date-btns";
   const idleEl = document.getElementById(idle);
   if(idleEl) idleEl.innerHTML = "";
@@ -6980,7 +7014,8 @@ if(topRegionModalBackdrop) topRegionModalBackdrop.addEventListener("click", clos
 if(btnTopRegionClose) btnTopRegionClose.addEventListener("click", closeTopRegionModal);
 
 // ─── View switch (トップ ⇔ マップ) ─────────────────────────────
-const GELENDE_SNOW_NOTE = "May be outdated. Confirm on the resort's official site.";
+const OFFICIAL_RESORT_SCOPE_NOTE = "Official resort snow/operations are outside this site's weather analysis and rankings. Coverage is limited and update times vary.";
+const GELENDE_SNOW_NOTE = OFFICIAL_RESORT_SCOPE_NOTE + " Confirm on each resort's official site.";
 const FEEDBACK_EMAIL = "your-email@example.com"; // TODO: set to your feedback inbox
 let topHeroSetEnabled = null;
 function initTopHeroVideoOnce(){
