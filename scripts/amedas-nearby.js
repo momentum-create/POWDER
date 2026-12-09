@@ -36,6 +36,12 @@
       : typeof self !== "undefined"
         ? self.AmedasWindows || null
         : null;
+  var Fusion =
+    typeof module === "object" && module.exports
+      ? require("./lib/amedas-fusion")
+      : typeof self !== "undefined"
+        ? self.AmedasFusion || null
+        : null;
 
   var state = { links: null, latest: null, recent: null, hourly: null, live: null };
 
@@ -446,12 +452,27 @@
    * 画面の「前日」表示に使う（気象庁の降水・気温からの推計が空のときの置き換え）。
    */
   function prevDay(resortId, data, nowMs) {
-    var info = buildInfo(resortId, data, nowMs);
-    if (!W || !info || !data.hourly) return null;
-    var r = W.prevDay(data.hourly, data.live, info.stationId, nowMs);
+    if (!W || !data || !data.hourly) return null;
+    var linksDoc = data.links && data.links.links ? data.links.links : null;
+    var cands =
+      Fusion && linksDoc ? Fusion.stationCandidates(String(resortId), linksDoc) : [];
+    var r = null;
+    var tier = null;
+    var primaryId = null;
+    if (cands.length > 0) {
+      r = Fusion.fusePrevDay(data.hourly, data.live, cands, nowMs, { prevDayFn: W.prevDay });
+      tier = classify(cands[0]);
+      primaryId = String(cands[0].station_id);
+    } else {
+      var info = buildInfo(resortId, data, nowMs);
+      if (!info) return null;
+      r = W.prevDay(data.hourly, data.live, info.stationId, nowMs);
+      tier = info.tier;
+      primaryId = info.stationId;
+    }
     if (!r) return null;
-    r.tier = info.tier;
-    r.stationId = info.stationId;
+    r.tier = tier;
+    r.stationId = primaryId;
     return r;
   }
 

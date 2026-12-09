@@ -502,7 +502,13 @@ function usableStationIds(linksDoc) {
   const ids = new Set();
   const links = linksDoc && linksDoc.links ? linksDoc.links : {};
   for (const l of Object.values(links)) {
-    if (l && l.usable === true && l.station_id != null) ids.add(String(l.station_id));
+    if (!l) continue;
+    if (l.usable === true && l.station_id != null) ids.add(String(l.station_id));
+    if (Array.isArray(l.alternates)) {
+      for (const alt of l.alternates) {
+        if (alt && alt.usable !== false && alt.station_id != null) ids.add(String(alt.station_id));
+      }
+    }
   }
   return Array.from(ids);
 }
@@ -569,8 +575,9 @@ function chooseStation(resort, stations, overrideId) {
   return { station: best.station, selectedBy: "nearest" };
 }
 
-function linkOne(resort, stations, overrideId) {
-  const { station, selectedBy } = chooseStation(resort, stations, overrideId);
+const FUSION_ALT_MAX = 2;
+
+function linkRecordForStation(resort, station, selectedBy) {
   const dist = haversineKm(resort.lat, resort.lng, station.lat, station.lng);
   const base = resort.elevation ? Number(resort.elevation.base) : NaN;
   const top = resort.elevation ? Number(resort.elevation.top) : NaN;
@@ -590,6 +597,29 @@ function linkOne(resort, stations, overrideId) {
     usable: dist <= MAX_USABLE_KM,
     selected_by: selectedBy,
   };
+}
+
+/** primary 以外で距離が近い積雪観測所（融合用・最大 FUSION_ALT_MAX 件） */
+function chooseAlternateStations(resort, stations, primaryId) {
+  const candidates = stations
+    .filter((s) => s.id !== primaryId && s.lat != null && s.lng != null)
+    .map((st) => ({
+      station: st,
+      dist: haversineKm(resort.lat, resort.lng, st.lat, st.lng),
+    }))
+    .filter((x) => x.dist <= MAX_USABLE_KM)
+    .sort((a, b) => a.dist - b.dist);
+  return candidates.slice(0, FUSION_ALT_MAX).map((x) => x.station);
+}
+
+function linkOne(resort, stations, overrideId) {
+  const { station, selectedBy } = chooseStation(resort, stations, overrideId);
+  const primary = linkRecordForStation(resort, station, selectedBy);
+  const alts = chooseAlternateStations(resort, stations, station.id).map((st) =>
+    linkRecordForStation(resort, st, "alternate")
+  );
+  if (alts.length > 0) primary.alternates = alts;
+  return primary;
 }
 
 function buildLinksDocument({ resorts, table, overrides, generatedAt }) {

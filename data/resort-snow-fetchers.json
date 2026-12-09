@@ -1,0 +1,37 @@
+{
+  "_comment": "A4: official-page snow depth. Run discover with --write or fetch-resort-snow-official.js",
+  "fetchers": {
+    "151": {
+      "url": "https://www.zao-ski.or.jp/snow",
+      "pattern": "積雪：<span>([0-9]{1,3})</span>cm",
+      "flags": "i",
+      "depth_group": 1,
+      "_name": "山形蔵王温泉スキー場",
+      "_sample_cm": 10
+    },
+    "160": {
+      "url": "https://www.zao-ski.or.jp/snow",
+      "pattern": "積雪：<span>([0-9]{1,3})</span>cm",
+      "flags": "i",
+      "depth_group": 1,
+      "_name": "蔵王猿倉スキー場",
+      "_sample_cm": 10
+    },
+    "172": {
+      "url": "https://www.zao-ski.or.jp/snow",
+      "pattern": "積雪：<span>([0-9]{1,3})</span>cm",
+      "flags": "i",
+      "depth_group": 1,
+      "_name": "蔵王温泉スキー場",
+      "_sample_cm": 10
+    },
+    "258": {
+      "url": "https://www.madarao.jp/snow/",
+      "pattern": "積雪(?:深|の深さ)?[：:\\s]*([0-9]{1,3})\\s*cm",
+      "flags": "i",
+      "depth_group": 1,
+      "_name": "斑尾高原スキー場",
+      "_sample_cm": 0
+    }
+  }
+}

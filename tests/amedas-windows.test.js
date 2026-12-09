@@ -157,6 +157,22 @@ test("usableStationIds は usable な観測点だけ重複なしで返す", () =
   assert.deepEqual(ids.sort(), ["5", "A"]);
 });
 
+test("usableStationIds は alternates の局も含める", () => {
+  const ids = lib.usableStationIds({
+    links: {
+      1: {
+        station_id: "A",
+        usable: true,
+        alternates: [
+          { station_id: "B", usable: true },
+          { station_id: "C", usable: false },
+        ],
+      },
+    },
+  });
+  assert.deepEqual(ids.sort(), ["A", "B"]);
+});
+
 function nearbyData(doc, live) {
   return {
     links: {
