@@ -2329,10 +2329,6 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
         </div>
       </div>
     </div>
-    <section class="top-target-week-strip" aria-label="週間降雪見立て（表示中上位の中央値）">
-      <p class="tw-strip-note" id="tw-strip-note">左端「昨日」は上位10の前日降雪（15–24時）中央値。他の日は予想降雪の中央値です。</p>
-      <div class="tw-strip-grid" id="tw-strip-grid"><div class="tw-strip-cell tw-strip-cell--prev tw-strip-cell--active" data-slot="prev" data-off="-1"><div class="tw-strip-date">昨日</div><div class="tw-strip-wd">—</div><div class="tw-strip-bar-wrap"><div class="tw-strip-bar" style="height:2px"></div></div><div class="tw-strip-val">—</div></div></div>
-    </section>
     <p class="top-official-note" id="top-official-note">ゲレンデ公式の積雪・稼働情報は、当サイトの気象解析・ランキングの対象外です。取得できる施設は限られ更新もばらつくため、参考として一部のみ表示します。正確な情報は各ゲレンデ公式を優先してください。</p>
     <div class="top-toolbar">
       <div class="top-toolbar-sort">
@@ -4354,17 +4350,15 @@ function renderTop10(){
   }
 
   const listEl = document.getElementById("top-ten-list");
-  if(!listEl){ renderTopWeeklyStrip(); return; }
+  if(!listEl){ return; }
   if(regionOnly.length===0){
     if(subEl) subEl.textContent = "このエリアに該当するゲレンデがありません";
     listEl.innerHTML = `<div class="no-results">このエリアに該当するゲレンデがありません。エリアを変えてお試しください。</div>`;
-    renderTopWeeklyStrip();
     return;
   }
   if(regionFiltered.length===0){
     if(subEl) subEl.textContent = "検索に一致するゲレンデがありません";
     listEl.innerHTML = `<div class="no-results">名前・都道府県のキーワードを変えてお試しください。</div>`;
-    renderTopWeeklyStrip();
     return;
   }
   if(subEl){
@@ -4402,13 +4396,11 @@ function renderTop10(){
           </div>
         </div>`;
       }).join("");
-      renderTopWeeklyStrip();
       return;
     }
     listEl.innerHTML = loading
       ? `<div class="loading-row"><div class="loading-spinner"></div>気象データ取得中…</div>`
       : `<div class="no-results">データ取得後に表示されます</div>`;
-    renderTopWeeklyStrip();
     return;
   }
   const yesterdayView = targetDayOffset===-1;
@@ -4443,7 +4435,6 @@ function renderTop10(){
       ${scoreHtml}
     </div>`;
   }).join("");
-  renderTopWeeklyStrip();
   renderDateButtonsInto("top-date-btns");
   syncDateButtonsActive();
 }
