@@ -2331,10 +2331,6 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
         </div>
       </div>
     </div>
-    <section class="top-target-week-strip" aria-label="Weekly snowfall outlook (median of ranked resorts)">
-      <p class="tw-strip-note" id="tw-strip-note">Left: Yesterday median overnight snow (15–24h) for the top 10. Other days: median forecast snowfall.</p>
-      <div class="tw-strip-grid" id="tw-strip-grid"><div class="tw-strip-cell tw-strip-cell--prev tw-strip-cell--active" data-slot="prev" data-off="-1"><div class="tw-strip-date">Yesterday</div><div class="tw-strip-wd">—</div><div class="tw-strip-bar-wrap"><div class="tw-strip-bar" style="height:2px"></div></div><div class="tw-strip-val">—</div></div></div>
-    </section>
     <p class="top-official-note" id="top-official-note">Official resort snow and operations are outside this site's weather analysis and rankings. We only show a limited subset when we can fetch it, and update times vary. Always prefer each resort's official site.</p>
     <div class="top-toolbar">
       <div class="top-toolbar-sort">
@@ -4410,11 +4406,10 @@ function renderTop10(){
   }
 
   const listEl = document.getElementById("top-ten-list");
-  if(!listEl){ renderTopWeeklyStrip(); return; }
+  if(!listEl){ return; }
   if(regionFiltered.length===0){
     if(subEl) subEl.textContent = "No resorts in this area.";
     listEl.innerHTML = `<div class="no-results">No resorts in this area. Try a different area.</div>`;
-    renderTopWeeklyStrip();
     return;
   }
   if(subEl){
@@ -4470,13 +4465,11 @@ function renderTop10(){
           </div>
         </div>`;
       }).join("");
-      renderTopWeeklyStrip();
       return;
     }
     listEl.innerHTML = loading
       ? `<div class="loading-row"><div class="loading-spinner"></div>Fetching weather…</div>`
       : `<div class="no-results">Will appear after weather data loads.</div>`;
-    renderTopWeeklyStrip();
     return;
   }
   const yesterdayView = targetDayOffset===-1;
@@ -4512,7 +4505,6 @@ function renderTop10(){
       ${scoreHtml}
     </div>`;
   }).join("");
-  renderTopWeeklyStrip();
   renderDateButtonsInto("top-date-btns");
   syncDateButtonsActive();
 }
