@@ -639,7 +639,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 /* No results */
 .no-results{padding:30px 20px;text-align:center;color:var(--text-dim);font-size:12px}
 
-/* Top page — コンパクトTOP + 週間ストリップ */
+/* Top page — コンパクトTOP */
 .view-top{min-height:calc(100vh - 52px);display:flex;flex-direction:column;padding:24px 16px 32px;max-width:720px;margin:0 auto;overflow-y:auto;overflow-x:hidden;width:100%;box-sizing:border-box}
 .view-top .top-hero{
   margin-bottom:0;
@@ -653,68 +653,13 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   flex-shrink:0;
   min-height:min-content;
 }
-/* 動画なし静的ヒーロー：min-height:0 は flex 子が潰れ週間帯が一覧と重なるため禁止 */
+/* 動画なし静的ヒーロー：min-height:0 は flex 子が潰れ一覧と重なるため禁止 */
 .view-top .top-hero.top-hero--static{min-height:min-content}
 .view-top .top-brand-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .view-top .top-title{font-family:"DM Serif Display",serif;font-size:22px;font-weight:400;color:#fff;margin:0;line-height:1.2}
 .view-top .top-subtitle-inline{font-size:11px;color:var(--text-dim);font-weight:400}
-.top-target-week-strip{margin:6px 0 8px}
 .top-date-selector{margin:0 0 8px}
 .view-top .top-official-note{font-size:9px;line-height:1.4;color:var(--muted-caption);margin:0 0 8px;opacity:.95}
-.tw-strip-note{font-size:9px;line-height:1.35;color:var(--text-dim);opacity:.92;margin:0 0 8px}
-.tw-strip-grid{
-  display:grid;
-  grid-template-columns:repeat(8,minmax(0,1fr));
-  gap:1px 2px;
-  min-width:0;
-}
-/* 週間8マス・狭幅: IMPLEMENTATION_ORDER_MOBILE_NARROW_VIEWPORT_TOP.md §4 案A（帯内横スクロール）は max-width:700px 内 */
-.tw-strip-cell{
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  text-align:center;
-  padding:4px 1px 5px;
-  border-radius:6px;
-  border:1px solid transparent;
-  background:rgba(255,255,255,.04);
-  cursor:pointer;
-  transition:border-color .15s,background .15s;
-  scroll-snap-align:start;
-}
-.tw-strip-cell[data-slot="prev"].tw-strip-cell--disabled,.tw-strip-cell.tw-strip-cell--prev.tw-strip-cell--disabled{cursor:default;opacity:.88}
-.tw-strip-cell[data-slot="prev"]:not(.tw-strip-cell--disabled),.tw-strip-cell.tw-strip-cell--prev:not(.tw-strip-cell--disabled){cursor:pointer;opacity:1}
-.tw-strip-cell--active{
-  border-color:rgba(77,217,196,.55);
-  background:rgba(77,217,196,.08);
-  box-shadow:0 0 0 1px rgba(77,217,196,.2);
-}
-/* 週間ストリップの曜日（1文字） */
-.tw-strip-date{
-  font-size:10px;font-weight:700;font-family:"Space Mono",monospace;color:#fff;line-height:1.15;
-  letter-spacing:-0.02em;white-space:nowrap;
-}
-.tw-strip-wd{
-  font-size:7px;font-weight:500;font-family:"Space Mono",monospace;color:var(--text-dim);
-  line-height:1.2;margin-top:2px;letter-spacing:.06em;
-}
-.tw-strip-bar-wrap{
-  margin-top:4px;
-  width:100%;
-  height:20px;
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-}
-.tw-strip-bar{
-  width:65%;
-  max-width:12px;
-  min-height:2px;
-  border-radius:2px 2px 0 0;
-  background:linear-gradient(to top,rgba(77,217,196,.2),rgba(77,217,196,.9));
-}
-.tw-strip-val{font-size:7px;color:var(--text-dim);margin-top:2px;font-family:"Space Mono",monospace;line-height:1}
 .top-toolbar{
   display:flex;
   align-items:center;
@@ -1308,7 +1253,6 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     padding-right:max(10px,env(safe-area-inset-right));
     padding-bottom:max(16px,env(safe-area-inset-bottom));
   }
-  .view-top .tw-strip-note{display:block;font-size:8px;line-height:1.3;margin-bottom:6px}
   .view-top .top-date-selector .date-label{font-size:10px;color:var(--text-dim);letter-spacing:2px;font-family:"Space Mono",monospace;margin-bottom:6px}
   /* §4.3 ヒーロー潰れ（701px 以上では付与しない — 本ブロック内のみ） */
   #view-top.view-top .top-hero{
@@ -1325,23 +1269,6 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     flex-direction:column;
     justify-content:flex-start;
   }
-  /* §4.1 案A: 週間帯はラッパー内のみ横スクロール（8列×最小40px+gap、320px幅でもページ横スクロールにしない） */
-  .view-top .top-target-week-strip{
-    overflow-x:auto;
-    -webkit-overflow-scrolling:touch;
-    scroll-snap-type:x mandatory;
-    margin-left:-4px;
-    margin-right:-4px;
-    padding-left:4px;
-    padding-right:4px;
-    max-width:100%;
-    box-sizing:border-box;
-  }
-  .view-top .tw-strip-grid{
-    min-width:calc(8 * 40px + 7 * 4px);
-    grid-template-columns:repeat(8,minmax(40px,1fr));
-  }
-  .view-top .tw-strip-cell{min-width:0}
   /* §5 ツールバー: 1行厳しい幅では「更新」を2行目へ */
   .view-top .top-toolbar{
     display:grid;
@@ -3329,13 +3256,6 @@ function syncDateButtonsActive(){
     if(Number.isNaN(o)) return;
     b.classList.toggle("active", o===targetDayOffset);
   });
-  document.querySelectorAll("#tw-strip-grid .tw-strip-cell").forEach(function(cell){
-    const offRaw = cell.getAttribute("data-off");
-    if(offRaw==null) return;
-    const off = parseInt(offRaw,10);
-    if(Number.isNaN(off)) return;
-    cell.classList.toggle("tw-strip-cell--active", off===targetDayOffset);
-  });
   scheduleEnsureDateStripVisible();
 }
 function initDateButtons(){
@@ -4094,146 +4014,13 @@ function topListFilter(r){
   if(topActiveRegion==="chugoku") return r.region==="chugoku"||r.region==="shikoku";
   return r.region===topActiveRegion;
 }
-// トップTOP10・週間帯は getFiltered と同じ検索条件（名前・都道府県の部分一致）
+// トップ TOP10 は getFiltered と同じ検索条件（名前・都道府県の部分一致）
 function matchesSearchQuery(r){
   const q = (searchQuery||"").trim();
   if(!q) return true;
   return r.name.includes(q) || r.pref.includes(q);
 }
 
-// ─── TOP 週間8マスストリップ（案A・中央値・表示中TOP10と同集合）IMPLEMENTATION_ORDER_MOBILE_TOP_VISUAL_IMPLEMENTATION.md §6
-function medianCm(values){
-  const v = values.filter(function(x){ return x!=null && !Number.isNaN(x); });
-  if(v.length===0) return null;
-  v.sort(function(a,b){ return a-b; });
-  const mid = Math.floor(v.length/2);
-  if(v.length%2===1) return v[mid];
-  return (v[mid-1]+v[mid])/2;
-}
-function computeTop10ResortsForStrip(){
-  const regionFiltered = RESORTS.filter(function(r){ return topListFilter(r) && matchesSearchQuery(r); });
-  const withData = regionFiltered.filter(function(r){
-    const d = weatherCache[r.id];
-    return d&&d!=="loading"&&d.snowfall_sum;
-  });
-  const sorted = withData.slice().sort(function(a,b){
-    const da = weatherCache[a.id], db = weatherCache[b.id];
-    if(topSortMode==="powder"){
-      const sa = da&&da!=="loading"?calcPowderScore(da,a,targetDayOffset):null;
-      const sb = db&&db!=="loading"?calcPowderScore(db,b,targetDayOffset):null;
-      if(sa&&sb) return sb.score-sa.score;
-      if(sa) return -1;
-      if(sb) return 1;
-      return 0;
-    } else if(topSortMode==="observed"){
-      const sa = observedSnowCm(a.id), sb = observedSnowCm(b.id);
-      if(sa==null&&sb==null) return 0;
-      if(sa!=null&&sb!=null) return sb-sa;
-      if(sa!=null) return -1;
-      if(sb!=null) return 1;
-      return 0;
-    } else if(topSortMode==="snow"){
-      const sa = da&&da!=="loading"?getSnowfallAdjusted(da,a,targetDayOffset):null;
-      const sb = db&&db!=="loading"?getSnowfallAdjusted(db,b,targetDayOffset):null;
-      if(sa==null&&sb==null) return 0;
-      if(sa!=null&&sb!=null) return sb-sa;
-      if(sa!=null) return -1;
-      if(sb!=null) return 1;
-      return 0;
-    } else if(topSortMode==="depth"){
-      const depthA=getDepthForRanking(a.id,jmaSnowCache[a.id],da,a);
-      const depthB=getDepthForRanking(b.id,jmaSnowCache[b.id],db,b);
-      if(depthA!=null&&depthB!=null) return depthB-depthA;
-      if(depthA!=null) return -1;
-      if(depthB!=null) return 1;
-      return 0;
-    } else if(topSortMode==="wind"){
-      const wa=da&&da!=="loading"?(da.wind_speed_10m_max?.[getDayIndex(da,targetDayOffset)]||999):null;
-      const wb=db&&db!=="loading"?(db.wind_speed_10m_max?.[getDayIndex(db,targetDayOffset)]||999):null;
-      if(wa!=null&&wb!=null) return wa-wb;
-      if(wa!=null) return -1;
-      if(wb!=null) return 1;
-      return 0;
-    } else if(topSortMode==="temp"){
-      const ta=da&&da!=="loading"?(da.temperature_2m_min?.[getDayIndex(da,targetDayOffset)]??999):null;
-      const tb=db&&db!=="loading"?(db.temperature_2m_min?.[getDayIndex(db,targetDayOffset)]??999):null;
-      if(ta!=null&&tb!=null) return ta-tb;
-      if(ta!=null) return -1;
-      if(tb!=null) return 1;
-      return 0;
-    }
-    return 0;
-  });
-  let top10 = sorted.slice(0,10);
-  if(top10.length===0){
-    const fallbackTop10 = regionFiltered.slice().sort(function(a,b){
-      const sb = Number.isFinite(b.powderScore) ? b.powderScore : -1;
-      const sa = Number.isFinite(a.powderScore) ? a.powderScore : -1;
-      return sb - sa;
-    }).slice(0,10);
-    if(fallbackTop10.length>0) top10 = fallbackTop10;
-  }
-  return top10;
-}
-function renderTopWeeklyStrip(){
-  const grid = document.getElementById("tw-strip-grid");
-  if(!grid) return;
-  const top10 = computeTop10ResortsForStrip();
-  const dayNamesShort = ["日","月","火","水","木","金","土"];
-  function weekdayJpShort(d){ return dayNamesShort[d.getDay()]; }
-  const dates = getDates();
-  const prevCal = new Date(dates[0]);
-  prevCal.setDate(prevCal.getDate()-1);
-  const prevWd = weekdayJpShort(prevCal);
-  const prevSelectable = true;
-  const medians = new Array(8).fill(null);
-  let medPrevH24 = null;
-  if(top10.length>0){
-    const col0 = [];
-    const col0h24 = [];
-    const cols = [[],[],[],[],[],[],[]];
-    top10.forEach(function(r){
-      const daily = weatherCache[r.id];
-      if(!daily||daily==="loading") return;
-      const p = getPrevDayDisplayForResort(r.id, 0, daily, r);
-      col0.push(prevDayCloseCm(p));
-      col0h24.push(prevDay24hCm(p));
-      for(let i=0;i<7;i++){
-        cols[i].push(getSnowfallAdjusted(daily,r,i));
-      }
-    });
-    medians[0] = medianCm(col0);
-    medPrevH24 = medianCm(col0h24);
-    for(let i=0;i<7;i++) medians[i+1] = medianCm(cols[i]);
-  }
-  let maxM = 0;
-  medians.forEach(function(m){ if(m!=null && m>maxM) maxM = m; });
-  if(maxM<=0) maxM = 1;
-  const slots = [{ slot:"prev", label:"昨日", wd:prevWd, off:prevSelectable?-1:null, med:medians[0], medH24:medPrevH24 }].concat(
-    dates.slice(0,7).map(function(d,i){
-      return { slot:"d"+i, label:(d.getMonth()+1)+"/"+d.getDate(), wd:weekdayJpShort(d), off:i, med:medians[i+1] };
-    })
-  );
-  grid.innerHTML = slots.map(function(s){
-    const active = s.off!==null && s.off===targetDayOffset;
-    const h = s.med!=null ? Math.round((s.med/maxM)*100) : 0;
-    const hClamped = Math.max(2, Math.min(100, isFinite(h)?h:0));
-    const valStr = s.med!=null ? (s.med>=10 ? s.med.toFixed(0) : s.med.toFixed(1)) : "—";
-    let stripTitle = "";
-    if(s.slot==="prev" && (s.med!=null || s.medH24!=null)){
-      stripTitle = ' title="TOP10中央値 15–24時 '+fmtSnowCmShort(s.med)+" / 24h "+fmtSnowCmShort(s.medH24)+'"';
-    }
-    const click = s.off===null ? "" : ' onclick="setTargetDayOffset('+s.off+')"';
-    const prevClass = s.slot==="prev" ? " tw-strip-cell--prev"+(s.off===null?" tw-strip-cell--disabled":"") : "";
-    const offAttr = s.off===null ? "" : ' data-off="'+s.off+'"';
-    return `<div class="tw-strip-cell${prevClass}${active?" tw-strip-cell--active":""}" data-slot="${s.slot}"${offAttr}${stripTitle} role="button" aria-disabled="${s.off===null?"true":"false"}"${click}>
-      <div class="tw-strip-date">${s.label}</div>
-      <div class="tw-strip-wd">${s.wd}</div>
-      <div class="tw-strip-bar-wrap"><div class="tw-strip-bar" style="height:${s.med!=null?hClamped+"%":"2px"}"></div></div>
-      <div class="tw-strip-val">${valStr}</div>
-    </div>`;
-  }).join("");
-}
 function syncTopToolbarAreaLabel(){
   const lab = document.getElementById("top-toolbar-area-label");
   if(lab) lab.textContent = REGION_LABELS[topActiveRegion]||"全国";
