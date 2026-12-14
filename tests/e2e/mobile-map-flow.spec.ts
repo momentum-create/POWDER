@@ -167,4 +167,10 @@ test.describe("desktop map JMA toggle", () => {
       await expect(panel.locator(`input[name="jma-snow-kind"][value="${value}"]`)).toBeChecked();
     }
   });
+
+  test("11) layers sheet markup hidden on desktop (no footer band)", async ({ page }) => {
+    await enterMap(page, JA);
+    await expect(page.locator("#map-layers-sheet")).toBeHidden();
+    await expect(page.locator(".map-layers-sheet__sources")).toBeHidden();
+  });
 });
