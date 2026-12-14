@@ -1233,6 +1233,11 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
   .sidebar{width:300px;min-width:280px}
   .map-overlay{left:320px;font-size:10px;padding:8px 10px}
 }
+/* レイヤーボトムシートはモバイル専用（701px+ では DOM を非表示） */
+@media (min-width:701px){
+  #map-layers-sheet.map-layers-sheet,
+  #map-layers-scrim.map-layers-scrim{display:none!important}
+}
 @media(max-width:700px){
   /* マップ画面はスマホではフルスクリーンに近い形で表示し、サイドバーは非表示 */
   #view-map .sidebar{display:none}
@@ -1493,10 +1498,6 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
     border-top:1px solid var(--border);
   }
   .map-layers-sheet__lang{font-size:12px;font-weight:700;color:var(--accent);text-decoration:none}
-  @media (min-width:701px){
-    #map-layers-sheet.map-layers-sheet,
-    #map-layers-scrim.map-layers-scrim{display:none!important}
-  }
   /* モバイル: 詳細オーバーレイ（地図を薄暗く・タップで閉じる） */
   #map-detail-scrim.map-detail-scrim{
     display:block!important;
