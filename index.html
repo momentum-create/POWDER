@@ -56,7 +56,9 @@ body{font-family:"Noto Sans JP",sans-serif;background:var(--navy);color:var(--te
 header{background:var(--navy);border-bottom:1px solid var(--border);padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top);min-height:calc(52px + env(safe-area-inset-top));display:flex;align-items:flex-end;justify-content:center;z-index:1000;flex-shrink:0}
 header .header-inner{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;gap:8px;min-width:0}
 .logo{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;overflow:hidden}
-.logo-main{font-family:"DM Serif Display",serif;font-size:20px;color:#fff;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.logo-main{font-family:"DM Serif Display",serif;font-size:20px;color:#fff;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+button.logo-main:hover{opacity:.82}
+button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .logo-tag{display:none}
 .header-right{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:nowrap}
 .live-badge{display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:10px;color:#7ecb8a;font-family:"Space Mono",monospace;white-space:nowrap}
@@ -2228,7 +2230,7 @@ header .header-inner{display:flex;align-items:center;justify-content:space-betwe
 <header>
   <div class="header-inner">
     <div class="logo">
-      <span class="logo-main">JapawSearch</span>
+      <button type="button" class="logo-main" id="logo-to-top" aria-label="トップに戻る">JapawSearch</button>
       <span class="logo-tag"></span>
     </div>
     <div class="header-right">
@@ -6926,6 +6928,12 @@ document.getElementById("link-to-top").addEventListener("click",(e)=>{
   e.preventDefault();
   showTopView();
 });
+const logoToTop = document.getElementById("logo-to-top");
+if(logoToTop){
+  logoToTop.addEventListener("click", function(){
+    showTopView();
+  });
+}
 function fitAllResortMarkersToView(){
   if(typeof map==="undefined"||!map) return;
   const visible = getCurrentMapVisibleIds();
