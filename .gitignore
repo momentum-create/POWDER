@@ -23,6 +23,7 @@ docs/*
 !docs/REDDIT-PUBLISH.md
 !docs/BUZZ-GUARD.md
 !docs/OPS-WEATHER.md
+!docs/wind-w0-report.md
 !docs/SECURITY-AUDIT-2026-06-30.md
 
 # 別プロジェクトの handoff が誤って置かれないよう
