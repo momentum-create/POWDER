@@ -276,6 +276,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .pw-card.selected::before{background:var(--accent)}
 .pw-card > *{position:relative;z-index:1}
 .pw-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pw-card-hourly-bands{margin-top:6px}
 .pw-card-details{margin-top:8px;border-top:1px solid var(--border);padding-top:2px}
 .pw-card-details__summary{font-size:11px;color:var(--text-dim);cursor:pointer;list-style:none;padding:6px 0;user-select:none}
 .pw-card-details>summary::-webkit-details-marker{display:none}
@@ -4400,8 +4401,8 @@ function renderList(){
       : `<span class="snow-depth-source"> (precip + temp est.)</span>`;
     const prevDayBanner = `<div class="pw-prev-day-jma-line" title="${String((jpdCard&&jpdCard.ruleTitle)||JMA_PREV_SNOW_RULE_TITLE_EN).replace(/"/g,"&quot;")}">Prev day (${prevDayLabel}) after closing ${prevSourceTag} <strong>${prevDayVal}</strong>${prevDaySrc}${prevEstNote}</div>`;
 
-    // Snow bars（today + next 6 days）
-    let barsHtml="";
+    let weeklyBarsHtml="";
+    let hourlyBandsHtml=prevDayBanner;
     let summaryHtml="";
     let stripHtml="";
     const dates = getDates();
@@ -4413,7 +4414,7 @@ function renderList(){
       const rowValues = [prevTop&&prevTop.total!=null ? prevTop.total : null, ...adjusted];
       const rowLabels = ["Prev", ...DLABELS];
       const maxS = Math.max(...rowValues.map(v=>v!=null?v:0),1);
-      barsHtml=prevDayBanner+`<div class="snow-bars-wrap"><div class="snow-bars-caption">Daily forecast snow (bar & number = cm)<span class="snow-depth-source"> | ${prevDayInline}</span><span class="snow-bars-today-hint">Today = ${todayStr} (page open date)</span></div><div class="snow-bars">`+
+      weeklyBarsHtml=`<div class="snow-bars-wrap"><div class="snow-bars-caption">Daily forecast snow (bar & number = cm)<span class="snow-depth-source"> | ${prevDayInline}</span><span class="snow-bars-today-hint">Today = ${todayStr} (page open date)</span></div><div class="snow-bars">`+
         rowValues.map((cm,i)=>{
           const isPrev = i===0;
           const dayOffset = i-1;
@@ -4490,7 +4491,7 @@ function renderList(){
         const dayStartIdx = prevLabels.length;
         const nextStartIdx = prevLabels.length + 5;
         const hourlyId = `hourly-${r.id}`;
-        barsHtml+=`<div class="hourly-snow-wrap" id="${hourlyId}"><div class="hourly-snow-caption">${DLABELS[targetDayOffset]} hourly (forecast) ${sumNote}${jmaPrevHint}${hourlyPrecipLegendHtml("en")}</div><div class="hourly-snow-bars">`+
+        hourlyBandsHtml+=`<div class="hourly-snow-wrap" id="${hourlyId}"><div class="hourly-snow-caption">${DLABELS[targetDayOffset]} hourly (forecast) ${sumNote}${jmaPrevHint}${hourlyPrecipLegendHtml("en")}</div><div class="hourly-snow-bars">`+
           allCm.map((cm,i)=>{
             const snowMm = allSnowMm[i]||0;
             const rainMm = allRainMm[i]||0;
@@ -4518,9 +4519,9 @@ function renderList(){
           }).join("")+`</div></div>`;
       }
     } else if(loading){
-      barsHtml=prevDayBanner+`<div class="loading-row"><div class="loading-spinner"></div>Fetching weather…</div>`;
+      hourlyBandsHtml+=`<div class="loading-row"><div class="loading-spinner"></div>Fetching weather…</div>`;
     } else {
-      barsHtml=prevDayBanner+`<div class="loading-row" style="opacity:.5">No data</div>`;
+      hourlyBandsHtml+=`<div class="loading-row" style="opacity:.5">No data</div>`;
     }
 
       // Focus day summary
@@ -4630,10 +4631,11 @@ function renderList(){
       ${weatherHtml}
       ${snowOutlookHtml(r.id, daily, r)}
       ${stripHtml}
+      <div class="pw-card-hourly-bands" onclick="event.stopPropagation()">${hourlyBandsHtml}</div>
       <details class="pw-card-details"${detailOpen} onclick="event.stopPropagation()">
-        <summary class="pw-card-details__summary">Charts · hourly · nearby AMeDAS</summary>
+        <summary class="pw-card-details__summary">Weekly chart · summary · nearby AMeDAS</summary>
         <div class="pw-card-details__body">
-          ${barsHtml}
+          ${weeklyBarsHtml}
           ${summaryHtml}
           ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : ""}
         </div>

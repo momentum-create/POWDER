@@ -277,6 +277,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .pw-card.selected::before{background:var(--accent)}
 .pw-card > *{position:relative;z-index:1}
 .pw-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pw-card-hourly-bands{margin-top:6px}
 .pw-card-details{margin-top:8px;border-top:1px solid var(--border);padding-top:2px}
 .pw-card-details__summary{font-size:11px;color:var(--text-dim);cursor:pointer;list-style:none;padding:6px 0;user-select:none}
 .pw-card-details>summary::-webkit-details-marker{display:none}
@@ -4327,8 +4328,9 @@ function renderList(){
       : `<span class="snow-depth-source">（降水・気温から推計）</span>`;
     const prevDayBanner = `<div class="pw-prev-day-jma-line" title="${String((jpdCard&&jpdCard.ruleTitle)||JMA_PREV_SNOW_RULE_TITLE_JA).replace(/"/g,"&quot;")}">前日（${prevDayLabel}）営業終了後${prevSourceTag} <strong>${prevDayVal}</strong>${prevDaySrc}${prevEstNote}</div>`;
 
-    // Snow bars（いまの日付を「今日」として、今日〜6日後の各日予想降雪）
-    let barsHtml="";
+    // 週間棒は details 内、時間帯別（5h区切り）はカード上に常時表示
+    let weeklyBarsHtml="";
+    let hourlyBandsHtml=prevDayBanner;
     let summaryHtml="";
     let stripHtml="";
     const dates = getDates();
@@ -4340,7 +4342,7 @@ function renderList(){
       const rowValues = [prevTop&&prevTop.total!=null ? prevTop.total : null, ...adjusted];
       const rowLabels = ["前日", ...DLABELS];
       const maxS = Math.max(...rowValues.map(v=>v!=null?v:0),1);
-      barsHtml=prevDayBanner+`<div class="snow-bars-wrap"><div class="snow-bars-caption">各日の予想降雪（棒・数字＝cm）<span class="snow-depth-source">｜${prevDayInline}</span><span class="snow-bars-today-hint">※今日＝${todayStr}（ページを開いた日）</span></div><div class="snow-bars">`+
+      weeklyBarsHtml=`<div class="snow-bars-wrap"><div class="snow-bars-caption">各日の予想降雪（棒・数字＝cm）<span class="snow-depth-source">｜${prevDayInline}</span><span class="snow-bars-today-hint">※今日＝${todayStr}（ページを開いた日）</span></div><div class="snow-bars">`+
         rowValues.map((cm,i)=>{
           const isPrev = i===0;
           const dayOffset = i-1;
@@ -4428,7 +4430,7 @@ function renderList(){
         const dayStartIdx = prevLabels.length;
         const nextStartIdx = prevLabels.length + 5;
         const hourlyId = `hourly-${r.id}`;
-        barsHtml+=`<div class="hourly-snow-wrap" id="${hourlyId}"><div class="hourly-snow-caption">${DLABELS[targetDayOffset]}の前後＋時間帯別（予報） ${sumNote}${jmaPrevHint}${hourlyPrecipLegendHtml("ja")}</div><div class="hourly-snow-bars">`+
+        hourlyBandsHtml+=`<div class="hourly-snow-wrap" id="${hourlyId}"><div class="hourly-snow-caption">${DLABELS[targetDayOffset]}の前後＋時間帯別（予報） ${sumNote}${jmaPrevHint}${hourlyPrecipLegendHtml("ja")}</div><div class="hourly-snow-bars">`+
           allCm.map((cm,i)=>{
             const snowMm = allSnowMm[i]||0;
             const rainMm = allRainMm[i]||0;
@@ -4455,9 +4457,9 @@ function renderList(){
           }).join("")+`</div></div>`;
       }
     } else if(loading){
-      barsHtml=prevDayBanner+`<div class="loading-row"><div class="loading-spinner"></div>気象データ取得中…</div>`;
+      hourlyBandsHtml+=`<div class="loading-row"><div class="loading-spinner"></div>気象データ取得中…</div>`;
     } else {
-      barsHtml=prevDayBanner+`<div class="loading-row" style="opacity:.5">データ未取得</div>`;
+      hourlyBandsHtml+=`<div class="loading-row" style="opacity:.5">データ未取得</div>`;
     }
 
       // フォーカス日のサマリー
@@ -4566,10 +4568,11 @@ function renderList(){
       ${weatherHtml}
       ${snowOutlookHtml(r.id, daily, r)}
       ${stripHtml}
+      <div class="pw-card-hourly-bands" onclick="event.stopPropagation()">${hourlyBandsHtml}</div>
       <details class="pw-card-details"${detailOpen} onclick="event.stopPropagation()">
-        <summary class="pw-card-details__summary">グラフ・時間帯・付近アメダス</summary>
+        <summary class="pw-card-details__summary">週間グラフ・サマリー・付近アメダス</summary>
         <div class="pw-card-details__body">
-          ${barsHtml}
+          ${weeklyBarsHtml}
           ${summaryHtml}
           ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : ""}
         </div>
