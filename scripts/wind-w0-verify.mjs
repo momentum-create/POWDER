@@ -171,17 +171,27 @@ if (fs.existsSync(weatherPath)) {
   let resortsN = 0;
   let with850 = 0;
   let withGust = 0;
+  let withWindBands = 0;
   for (const k of Object.keys(weather)) {
     const d = weather[k];
     if (!d) continue;
     resortsN++;
     if (d.wind_speed_850hPa_max?.some((v) => v != null)) with850++;
     if (d.wind_gusts_10m_max?.length) withGust++;
+    if (
+      Array.isArray(d.wind_bands) &&
+      d.wind_bands.length >= 2 &&
+      Array.isArray(d.wind_bands[0]) &&
+      d.wind_bands[0].length === 5
+    ) {
+      withWindBands++;
+    }
   }
   lines.push(`## weather.json 棚卸し（${resortsN} 件）`);
   lines.push(`- 850hPa日最大あり: ${with850}/${resortsN}`);
   lines.push(`- 突風日最大あり: ${withGust}/${resortsN}`);
-  lines.push("- 毎時 wind_speed_10m / gust: **未保存**（snow の hourly のみ）");
+  lines.push(`- wind_bands（今日・明日×5帯）あり: ${withWindBands}/${resortsN}`);
+  lines.push("- 生の毎時 wind_speed_10m / gust: **未保存**（帯集計のみ W1）");
   lines.push("");
   lines.push("### 本番 JSON と朝窓 API（best_match・明日 index=1）");
   lines.push("| id | 名 | 10m日最大 | 850日最大 | 本番山頂(補間) | API朝6–10平均 |");

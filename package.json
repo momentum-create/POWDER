@@ -13,7 +13,8 @@
     "build-amedas-links": "node scripts/build-amedas-links.js",
     "fetch-resort-snow-official": "node scripts/fetch-resort-snow-official.js",
     "discover-resort-snow-fetchers": "node scripts/discover-resort-snow-fetchers.js --write",
-    "test:amedas-snow": "node --test tests/amedas-snow.test.js tests/amedas-nearby.test.js tests/amedas-publish.test.js tests/amedas-windows.test.js tests/amedas-fusion.test.js tests/snow-outlook.test.js"
+    "test:amedas-snow": "node --test tests/amedas-snow.test.js tests/amedas-nearby.test.js tests/amedas-publish.test.js tests/amedas-windows.test.js tests/amedas-fusion.test.js tests/snow-outlook.test.js",
+    "test:quality": "node scripts/checks/check-jp-en-sync.js && npm run test:amedas-snow"
   },
   "dependencies": {
     "kuroshiro": "^1.2.0",

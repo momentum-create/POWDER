@@ -52,6 +52,39 @@ function processApiResponse(data) {
   }
   if (data.hourly?.snowfall) daily.hourly_snowfall = data.hourly.snowfall;
   if (data.hourly?.snow_depth) daily.hourly_snow_depth = data.hourly.snow_depth;
+
+  const ws10 = data.hourly?.wind_speed_10m;
+  const gust10 = data.hourly?.wind_gusts_10m;
+  if (Array.isArray(ws10) && ws10.length >= 48) {
+    const bandRanges = [
+      [0, 5],
+      [5, 10],
+      [10, 15],
+      [15, 20],
+      [20, 24],
+    ];
+    /** wind_bands[0]=target day offset 0 (today), [1]=offset 1 (tomorrow); each day has 5 bands (0–5,6–10,… h). */
+    daily.wind_bands = [];
+    for (let day = 0; day < 2; day++) {
+      const base = day * 24;
+      const dayBands = bandRanges.map(([from, to]) => {
+        let maxWs = null;
+        let maxGust = null;
+        for (let h = base + from; h < base + to && h < ws10.length; h++) {
+          const w = ws10[h];
+          const g = gust10?.[h];
+          if (w != null) maxWs = maxWs == null ? w : Math.max(maxWs, w);
+          if (g != null) maxGust = maxGust == null ? g : Math.max(maxGust, g);
+        }
+        return {
+          wind_speed_10m_max: maxWs != null ? Math.round(maxWs * 10) / 10 : null,
+          wind_gusts_10m_max: maxGust != null ? Math.round(maxGust * 10) / 10 : null,
+        };
+      });
+      daily.wind_bands.push(dayBands);
+    }
+  }
+
   return daily;
 }
 
@@ -61,7 +94,7 @@ function buildUrl(r) {
     `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lng}` +
     elev +
     `&daily=snowfall_sum,wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,precipitation_hours` +
-    `&hourly=wind_speed_850hPa,wind_direction_850hPa,snowfall,snow_depth` +
+    `&hourly=wind_speed_10m,wind_gusts_10m,wind_speed_850hPa,wind_direction_850hPa,snowfall,snow_depth` +
     `&forecast_days=7&timezone=Asia%2FTokyo`
   );
 }

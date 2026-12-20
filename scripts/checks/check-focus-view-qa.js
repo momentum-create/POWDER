@@ -128,7 +128,7 @@ async function measure(page) {
       tlScrollW: tl ? tl.scrollWidth : 0,
       tlClient: tl ? tl.clientWidth : 0,
       tabCount: tabs.length,
-      ariaSelectedAll: selected.length === 5 && selected.every((v) => v === "true" || v === "false"),
+      ariaSelectedAll: selected.length === 8 && selected.every((v) => v === "true" || v === "false"),
       dayChipsAria: chips ? chips.getAttribute("aria-label") : null,
       l2Hidden: l2 ? l2.hidden : null,
       glanceHidden: glance ? glance.hidden : null,
@@ -200,7 +200,7 @@ async function runCase(page, file, vp, caseId) {
   }
 
   if (caseId === 4) {
-    if (m0.tabCount !== 5) throw new Error(`${label}: tabCount=${m0.tabCount}`);
+    if (m0.tabCount !== 8) throw new Error(`${label}: tabCount=${m0.tabCount}`);
     if (!m0.ariaSelectedAll) throw new Error(`${label}: aria-selected incomplete`);
     if (m0.minFont < 11) throw new Error(`${label}: minFont=${m0.minFont}`);
     if (isJa && m0.dayChipsAria !== "対象日") throw new Error(`${label}: aria=${m0.dayChipsAria}`);

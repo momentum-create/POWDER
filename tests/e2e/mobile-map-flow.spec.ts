@@ -15,6 +15,8 @@ const JA: LocalePack = {
   closeSearch: /^閉じる$/,
   today: "今日",
   tomorrow: "明日",
+  yesterday: "昨日",
+  observedVerdict: /昨日の観測降雪/,
   listBtn: /^一覧$/,
 };
 
@@ -24,6 +26,8 @@ const EN: LocalePack = {
   closeSearch: /^Close$/,
   today: "Today",
   tomorrow: "Tmrw",
+  yesterday: "Yesterday",
+  observedVerdict: /Yesterday observed snow/,
   listBtn: /^List$/,
 };
 
@@ -97,6 +101,29 @@ test.describe("mobile map flows (JA)", () => {
     await expect(sheet).not.toHaveClass(/map-detail-sheet--open/);
   });
 
+  test("6b) yesterday on map rail → detail sheet → today reopens", async ({ page }) => {
+    await enterMap(page, pack);
+    const yesterday = page.locator("#map-date-btns .date-card[data-offset='-1']");
+    await expect(yesterday).toBeVisible();
+    await yesterday.click();
+    await expect(yesterday).toHaveClass(/is-active/);
+    await page.evaluate(() => {
+      // @ts-expect-error app globals
+      selectResort(1, { noMove: true });
+    });
+    const sheet = page.locator("#map-detail-sheet");
+    await expect(sheet).toHaveClass(/map-detail-sheet--open/);
+    const body = page.locator("#map-detail-sheet-body");
+    await expect(body).toContainText(pack.observedVerdict);
+    const todayChip = body.locator('.popup-day-tab[data-offset="0"]');
+    await expect(todayChip).toBeVisible();
+    await todayChip.click();
+    await expect(sheet).toHaveClass(/map-detail-sheet--open/);
+    await expect(body).not.toContainText(pack.observedVerdict);
+    await page.locator(".map-detail-sheet__close--floating").click();
+    await expect(sheet).not.toHaveClass(/map-detail-sheet--open/);
+  });
+
   test("6) back to ranking list", async ({ page }) => {
     await enterMap(page, pack);
     await page.getByRole("button", { name: pack.listBtn }).click();
@@ -107,6 +134,21 @@ test.describe("mobile map flows (JA)", () => {
 
 test.describe("mobile map flows (EN)", () => {
   const pack = EN;
+
+  test("7b) EN yesterday map rail smoke", async ({ page }) => {
+    await enterMap(page, pack);
+    const yesterday = page.locator("#map-date-btns .date-card[data-offset='-1']");
+    await yesterday.click();
+    await page.evaluate(() => {
+      // @ts-expect-error app globals
+      selectResort(1, { noMove: true });
+    });
+    const sheet = page.locator("#map-detail-sheet");
+    const body = page.locator("#map-detail-sheet-body");
+    await expect(body).toContainText(pack.observedVerdict);
+    await body.locator('.popup-day-tab[data-offset="0"]').click();
+    await expect(body).not.toContainText(pack.observedVerdict);
+  });
 
   test("7) EN equivalent journey", async ({ page }) => {
     await enterMap(page, pack);

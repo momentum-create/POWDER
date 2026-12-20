@@ -107,6 +107,10 @@ const pairs = [
   ["${dayChipsHtml}\n      ${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}", "${dayChipsHtml}\n      ${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}"],
   ["${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\"}", "${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\"}"],
   ["hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\")", "hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\")"],
+  ["function isYesterdayTarget(){ return targetDayOffset===-1; }", "function isYesterdayTarget(){ return targetDayOffset===-1; }"],
+  ["function reopenMapDetailIfOpen(){", "function reopenMapDetailIfOpen(){"],
+  ["if(dayOffset===-1) return null;", "if(dayOffset===-1) return null;"],
+  ["data-day-offset=\"${off}\"", "data-day-offset=\"${off}\""],
 ];
 
 // パウダースコア・降雪量の関数は、アメダス実測を参照してはいけない。

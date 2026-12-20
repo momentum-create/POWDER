@@ -4865,27 +4865,11 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     ? ["今日","明日","明後日","+3日","+4日","+5日","+6日"]
     : ["Today","Tomorrow","Day +2","Day +3","Day +4","Day +5","Day +6"];
 
-  if(targetDayOffset===-1){
-    const filteredY = getFiltered();
-    const idxY = filteredY.findIndex(rr => rr.id === id);
-    const nextIdY = idxY >= 0 && idxY < filteredY.length - 1 ? filteredY[idxY + 1].id : null;
-    const nextBtnY = nextIdY != null
-      ? `<button type="button" class="btn-next-sm" onclick="openFocusFromRanking(${nextIdY},{noMove:true})" aria-label="${escapeHtmlAttr(t.nextAria)}">${t.next}</button>`
-      : "";
-    const topBtnY = `<button type="button" class="btn-top-sm" onclick="showTopView()" aria-label="${escapeHtmlAttr(t.topAria)}">${t.top}</button>`;
-    const jpdFv = getPrevDayDisplayForResort(r.id,-1,daily,r);
-    const pairFv = formatPrevDaySnowPairText(jpdFv,isJa);
-    const srcFv = jpdFv&&jpdFv.sourceLabel ? ` · ${jpdFv.sourceLabel}` : "";
-    const verdictFv = isJa ? "昨日の観測降雪" : "Yesterday observed snow";
-    const dispNameY = (!isJa && typeof displayNameEn === "function") ? displayNameEn(r) : r.name;
-    const dispPrefY = (!isJa && typeof getPrefEn === "function") ? getPrefEn(r.pref) : r.pref;
-    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnY}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameY)}</h2><p class="l1-meta">${escapeHtml(dispPrefY)} · TOP ${r.elevation?.top??"—"}m</p></div>${nextBtnY}</div><div class="b-glance b-glance--caution" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict">${escapeHtml(verdictFv)}</p><p class="b-glance__detail">❄ ${escapeHtml(pairFv)}${escapeHtml(srcFv)}</p></div></div>${amedasNearbyHtml(id)}</div></div>`;
-  }
-
   const phasePopup = getHourlyPhaseArrays(daily, r);
   const snowArr = phasePopup.snowMm || daily.hourly_snowfall || [];
   const rainArr = phasePopup.rainMm || daily.hourly_rain || [];
-  if(!Array.isArray(snowArr) || snowArr.length < 24){
+  const yesterdayFv = isYesterdayTarget();
+  if(!yesterdayFv && (!Array.isArray(snowArr) || snowArr.length < 24)){
     return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><p class="l1-meta" style="margin:12px 0">${isJa ? "時間帯データがありません" : "No hourly data"}</p></div></div>`;
   }
   const dayIdx = getDayIndex(daily, targetDayOffset);
@@ -4893,7 +4877,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
   let daySnow = getSnowfallAdjusted(daily, r, targetDayOffset);
   if(daySnow == null) daySnow = 0;
   let rainLevel = 0;
-  if(Array.isArray(snowArr)){
+  if(Array.isArray(snowArr) && dayIdx != null && dayIdx >= 0){
     let snowMmDay = 0, rainMmDay = 0;
     const baseDay = dayIdx * 24;
     for(let i = baseDay; i < baseDay + 24 && i < snowArr.length; i++){
@@ -4916,6 +4900,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     calcPowderScore: calcPowderScore,
     getDayIndex: getDayIndex,
     targetDayOffset: targetDayOffset,
+    formatPrevDaySnowPairText: formatPrevDaySnowPairText,
   };
   const glanceState = (typeof FocusViewRanking !== "undefined")
     ? FocusViewRanking.computeGlanceState(targetDayOffset, daily, r, isJa, fvHelpers)
@@ -4927,16 +4912,31 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
 
   let dayChipsHtml = `<div class="day-chips-wrap"><div class="day-chips" id="focus-day-chips" role="tablist" aria-label="${escapeHtmlAttr(t.dayTab)}">`;
   const chipBase = new Date();
-  for(let i = 0; i < 5; i++){
-    const snowD = getSnowfallForDisplay(id, i);
+  const chipMonthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(let off = -1; off <= 6; off++){
+    const snowD = getSnowfallForDisplay(id, off);
     const snowCm = snowD.cm != null ? Math.round(snowD.cm) : null;
-    const isSel = i === targetDayOffset;
-    const d = new Date(chipBase.getFullYear(), chipBase.getMonth(), chipBase.getDate() + i);
-    const cal = isJa ? `${d.getMonth()+1}/${d.getDate()}` : `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]} ${d.getDate()}`;
+    const isSel = off === targetDayOffset;
+    const d = new Date(chipBase.getFullYear(), chipBase.getMonth(), chipBase.getDate() + off);
+    const cal = isJa ? `${d.getMonth()+1}/${d.getDate()}` : `${chipMonthNames[d.getMonth()]} ${d.getDate()}`;
+    const chipLabel = off===-1 ? (isJa?"昨日":"Yesterday") : popupDayLabels[off];
     const snowText = snowCm != null ? `${snowCm} cm` : "—";
-    dayChipsHtml += `<button type="button" role="tab" class="day-chip" aria-selected="${isSel ? "true" : "false"}" tabindex="${isSel ? "0" : "-1"}" data-day-offset="${i}"><span>${popupDayLabels[i]}</span><span class="day-chip__cal">${cal}</span><strong>${snowText}</strong></button>`;
+    dayChipsHtml += `<button type="button" role="tab" class="day-chip" aria-selected="${isSel ? "true" : "false"}" tabindex="${isSel ? "0" : "-1"}" data-day-offset="${off}"><span>${chipLabel}</span><span class="day-chip__cal">${cal}</span><strong>${snowText}</strong></button>`;
   }
   dayChipsHtml += "</div></div>";
+
+  if(isYesterdayTarget()){
+    const badgeObs = glanceState.showRain && glanceState.badgeText
+      ? `<span class="b-glance__badge" id="glance-badge">${escapeHtml(glanceState.badgeText)}</span>`
+      : `<span class="b-glance__badge" id="glance-badge" hidden></span>`;
+    const nextBtnObs = nextId != null
+      ? `<button type="button" class="btn-next-sm" onclick="openFocusFromRanking(${nextId},{noMove:true})" aria-label="${escapeHtmlAttr(t.nextAria)}">${t.next}</button>`
+      : "";
+    const topBtnObs = `<button type="button" class="btn-top-sm" onclick="showTopView()" aria-label="${escapeHtmlAttr(t.topAria)}">${t.top}</button>`;
+    const dispNameObs = (!isJa && typeof displayNameEn === "function") ? displayNameEn(r) : r.name;
+    const dispPrefObs = (!isJa && typeof getPrefEn === "function") ? getPrefEn(r.pref) : r.pref;
+    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${r.elevation?.top??"—"}m</p></div>${nextBtnObs}</div><div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
+  }
 
   const sw = ps.summitWind;
   const wDir = windDir(sw.summitDir);
@@ -4969,17 +4969,22 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
       segments.push({ snowMm: 0, rainMm: 0, missing: true });
     }
   }
-  const baseDay = dayIdx * 24;
-  seg(baseDay + 0, baseDay + 5);
-  seg(baseDay + 5, baseDay + 10);
-  seg(baseDay + 10, baseDay + 15);
-  seg(baseDay + 15, baseDay + 20);
-  seg(baseDay + 20, baseDay + 24);
-  if(dayIdx + 1 < Math.floor(snowArr.length / 24)){
-    const baseNext = (dayIdx + 1) * 24;
-    seg(baseNext, baseNext + 5);
-  } else {
-    segments.push({ snowMm: 0, rainMm: 0 });
+  if(dayIdx != null && dayIdx >= 0){
+    const baseDay = dayIdx * 24;
+    seg(baseDay + 0, baseDay + 5);
+    seg(baseDay + 5, baseDay + 10);
+    seg(baseDay + 10, baseDay + 15);
+    seg(baseDay + 15, baseDay + 20);
+    seg(baseDay + 20, baseDay + 24);
+    if(dayIdx + 1 < Math.floor(snowArr.length / 24)){
+      const baseNext = (dayIdx + 1) * 24;
+      seg(baseNext, baseNext + 5);
+    } else {
+      segments.push({ snowMm: 0, rainMm: 0 });
+    }
+  }
+  while(segments.length < 8){
+    segments.push({ snowMm: 0, rainMm: 0, missing: true });
   }
   let tlHtml = `<div class="tl-legend" aria-hidden="false">
     <span><i class="prev" aria-hidden="true"></i><span>${t.legPrev}</span></span>
@@ -5180,17 +5185,27 @@ function selectResort(id, opts){
         return `<div class="popup-hourly-bar" title="${bandPack.labels[i]}"><div class="popup-hourly-bar-bg"><div class="popup-hourly-fill" style="height:${h}px;${fill}"></div></div><div class="popup-hourly-label">${bandPack.labels[i]}</div></div>`;
       }).join("")+`</div>`;
     }
-  mobileTopHtml=`<div class="popup-day-summary"><div class="popup-day-summary-row">昨日の観測降雪 <strong>${pairY}</strong>${srcY}</div></div>${obsBands}${amedasNearbyHtml(id)}`;
+    let dayStripObsHtml = '<div class="popup-day-strip--scroll" role="tablist" aria-label="対象日">';
+    for(let off=-1;off<=6;off++){
+      const snowDSt = getSnowfallForDisplay(id, off);
+      const snowCmSt = snowDSt.cm!=null ? Math.round(snowDSt.cm) : null;
+      const isActiveSt = off===targetDayOffset;
+      const labelSt = off===-1 ? "昨日" : popupDayLabelsJa[off];
+      const snowTextSt = snowCmSt!=null && snowCmSt>0 ? `❄ ${snowCmSt}cm` : "—";
+      dayStripObsHtml+=`<button type="button" role="tab" class="popup-day-tab${isActiveSt?" is-active":""}" aria-selected="${isActiveSt}" data-offset="${off}" onclick="setTargetDayOffset(${off});openFocusFromMap(${id},{noMove:true});"><div class="popup-day-label">${labelSt}</div><div class="popup-day-snow">${snowTextSt}</div></button>`;
+    }
+    dayStripObsHtml+="</div>";
+  mobileTopHtml=`${dayStripObsHtml}<div class="popup-day-summary"><div class="popup-day-summary-row">昨日の観測降雪 <strong>${pairY}</strong>${srcY}</div></div>${obsBands}${amedasNearbyHtml(id)}`;
   } else if(isMobilePopup && hasData && ps && !isFocusFromRanking){
     // 1段横スクロール（dayOffset 0〜6）mock-005（マップピン経路・012 型）
     let dayStripHtml = '<div class="popup-day-strip--scroll" role="tablist" aria-label="対象日">';
-    for(let i=0;i<7;i++){
-      const snowD = getSnowfallForDisplay(id, i);
+    for(let off=-1;off<=6;off++){
+      const snowD = getSnowfallForDisplay(id, off);
       const snowCm = snowD.cm!=null ? Math.round(snowD.cm) : null;
-      const isActive = i===targetDayOffset;
-      const label = popupDayLabelsJa[i];
+      const isActive = off===targetDayOffset;
+      const label = off===-1 ? "昨日" : popupDayLabelsJa[off];
       const snowText = snowCm!=null && snowCm>0 ? `❄ ${snowCm}cm` : "—";
-      dayStripHtml+=`<button type="button" role="tab" class="popup-day-tab${isActive?" is-active":""}" aria-selected="${isActive}" data-offset="${i}" onclick="setTargetDayOffset(${i});openFocusFromMap(${id},{noMove:true});"><div class="popup-day-label">${label}</div><div class="popup-day-snow">${snowText}</div></button>`;
+      dayStripHtml+=`<button type="button" role="tab" class="popup-day-tab${isActive?" is-active":""}" aria-selected="${isActive}" data-offset="${off}" onclick="setTargetDayOffset(${off});openFocusFromMap(${id},{noMove:true});"><div class="popup-day-label">${label}</div><div class="popup-day-snow">${snowText}</div></button>`;
     }
     dayStripHtml+="</div>";
 

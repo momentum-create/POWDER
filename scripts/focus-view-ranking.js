@@ -62,6 +62,32 @@
    */
   function computeGlanceState(dayOffset, daily, r, isJa, helpers) {
     var h = helpers || {};
+    if (dayOffset === -1) {
+      var getPrevObs = h.getPrevDayDisplayForResort;
+      var fmtPair = h.formatPrevDaySnowPairText;
+      var jpdObs =
+        typeof getPrevObs === "function"
+          ? getPrevObs(r.id, -1, daily, r)
+          : null;
+      var pairObs =
+        typeof fmtPair === "function"
+          ? fmtPair(jpdObs, isJa)
+          : jpdObs && jpdObs.total != null
+            ? jpdObs.total.toFixed(1) + " cm"
+            : "—";
+      var srcObs =
+        jpdObs && jpdObs.sourceLabel
+          ? " · " + escapeAttr(jpdObs.sourceLabel)
+          : "";
+      return {
+        level: "caution",
+        verdict: isJa ? "昨日の観測降雪" : "Yesterday observed snow",
+        detailHtml: "❄ " + escapeAttr(pairObs) + srcObs,
+        showRain: false,
+        badgeText: "",
+        rainLevel: 0,
+      };
+    }
     var getSnowfallForDisplay = h.getSnowfallForDisplay;
     var getSnowfallAdjusted = h.getSnowfallAdjusted;
     var getPrevDayDisplayForResort = h.getPrevDayDisplayForResort;
@@ -203,6 +229,16 @@
     var tabs = tablistEl.querySelectorAll('[role="tab"]');
     if (!tabs.length) return;
 
+    function offsetForTab(tab, fallbackIndex) {
+      if (!tab) return fallbackIndex;
+      var raw = tab.getAttribute("data-day-offset");
+      if (raw != null && raw !== "") {
+        var n = parseInt(raw, 10);
+        if (!isNaN(n)) return n;
+      }
+      return fallbackIndex;
+    }
+
     function selectTab(index, focus, fireCallback) {
       if (index < 0 || index >= tabs.length) return;
       tabs.forEach(function (tab, i) {
@@ -210,7 +246,9 @@
         tab.setAttribute("aria-selected", selected ? "true" : "false");
         tab.tabIndex = selected ? 0 : -1;
       });
-      if (fireCallback !== false && typeof onSelectDay === "function") onSelectDay(index);
+      if (fireCallback !== false && typeof onSelectDay === "function") {
+        onSelectDay(offsetForTab(tabs[index], index));
+      }
       if (focus) tabs[index].focus();
     }
 
@@ -237,8 +275,19 @@
     });
 
     var selectedIdx = 0;
+    var globalOff =
+      typeof global.targetDayOffset !== "undefined" ? global.targetDayOffset : null;
+    var matched = false;
     tabs.forEach(function (tab, i) {
-      if (tab.getAttribute("aria-selected") === "true") selectedIdx = i;
+      if (
+        globalOff != null &&
+        offsetForTab(tab, i) === globalOff
+      ) {
+        selectedIdx = i;
+        matched = true;
+      } else if (!matched && tab.getAttribute("aria-selected") === "true") {
+        selectedIdx = i;
+      }
     });
     selectTab(selectedIdx, false, false);
   }
