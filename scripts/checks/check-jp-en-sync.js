@@ -104,9 +104,9 @@ const pairs = [
   ["function refreshMarkerIcons", "function refreshMarkerIcons"],
   ["refreshMarkers({scope:\"selection\"})", "refreshMarkers({scope:\"selection\"})"],
   ["snowOutlookHtml(id, daily, r) + hourlyHtml", "snowOutlookHtml(id, daily, r) + hourlyHtml"],
-  ["${dayChipsHtml}\n      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}", "${dayChipsHtml}\n      ${targetDayOffset===0 ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}"],
-  ["${targetDayOffset===0 ? amedasNearbyHtml(id) : \"\"}", "${targetDayOffset===0 ? amedasNearbyHtml(id) : \"\"}"],
-  ["hourlyHtml + (targetDayOffset===0 ? amedasNearbyHtml(id) : \"\")", "hourlyHtml + (targetDayOffset===0 ? amedasNearbyHtml(id) : \"\")"],
+  ["${dayChipsHtml}\n      ${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}", "${dayChipsHtml}\n      ${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(r.id) : \"\"}\n      ${l2Html}"],
+  ["${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\"}", "${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\"}"],
+  ["hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\")", "hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : \"\")"],
 ];
 
 // パウダースコア・降雪量の関数は、アメダス実測を参照してはいけない。
