@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "note": "今日・明日の予報降雪レンジ係数。calibrate-snow-forecast-range.mjs で更新可能。",
+    "target_coverage": 0.8,
+    "calibrated_at": "2026-12-22T21:28:09.510Z",
+    "sample_date": "2026-12-22",
+    "pairs": 81
+  },
+  "lead_0_1": {
+    "low_factor": 0.2,
+    "high_factor": 2.86
+  },
+  "lead_2": {
+    "light_cm": 3,
+    "moderate_cm": 12
+  },
+  "lead_3plus": {
+    "light_cm": 3,
+    "moderate_cm": 12
+  }
+}
