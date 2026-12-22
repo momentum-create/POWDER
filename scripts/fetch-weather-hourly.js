@@ -12,6 +12,12 @@ const path = require("path");
 const htmlPath = path.join(__dirname, "..", "index.html");
 const outPath = path.join(__dirname, "..", "data", "weather.json");
 const snowMetaPath = path.join(__dirname, "..", "data", "resort-snow-metadata.json");
+const {
+  resortsMapFromMetadataDoc,
+  snowLat,
+  snowLng,
+  snowReprElevM: snowReprElevMFromMeta,
+} = require("./lib/resort-snow-metadata.js");
 
 // 1 リクエストあたりの最大待機 (ms)。これを超えたら諦めて次に進む。
 const FETCH_TIMEOUT_MS = 8000;
@@ -91,28 +97,22 @@ function processApiResponse(data) {
   return daily;
 }
 
-function loadSnowReprElevM() {
+function loadSnowMetadataMap() {
   try {
     const doc = JSON.parse(fs.readFileSync(snowMetaPath, "utf8"));
-    return doc.resorts || doc || {};
+    return resortsMapFromMetadataDoc(doc);
   } catch (_) {
     return {};
   }
 }
 
-function snowReprElevM(resort, metaById) {
-  const m = metaById[resort.id] || metaById[String(resort.id)];
-  if (m && typeof m.snow_repr_elev_m === "number" && Number.isFinite(m.snow_repr_elev_m)) {
-    return m.snow_repr_elev_m;
-  }
-  return resort.elevation?.top != null ? resort.elevation.top : null;
-}
-
 function buildUrl(r, metaById) {
-  const elevM = snowReprElevM(r, metaById);
+  const elevM = snowReprElevMFromMeta(r, metaById);
   const elev = elevM != null ? `&elevation=${elevM}` : "";
+  const lat = snowLat(r, metaById);
+  const lng = snowLng(r, metaById);
   return (
-    `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lng}` +
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
     elev +
     `&daily=snowfall_sum,wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,precipitation_hours` +
     `&hourly=wind_speed_10m,wind_gusts_10m,wind_speed_850hPa,wind_direction_850hPa,snowfall,snow_depth` +
@@ -201,7 +201,7 @@ async function main() {
   const resorts = extractResorts(html);
   if (!fs.existsSync(path.dirname(outPath))) fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
-  const metaById = loadSnowReprElevM();
+  const metaById = loadSnowMetadataMap();
   const metaCount = Object.keys(metaById).length;
   if (metaCount > 0) {
     console.error("Using resort-snow-metadata for elevation:", metaCount, "entries");

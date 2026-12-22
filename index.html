@@ -3373,6 +3373,17 @@ function resortSnowReprElevM(resort){
   const top = resort.elevation?.top;
   return typeof top === "number" && Number.isFinite(top) ? top : 0;
 }
+function resortSnowTopDisplayM(resort){
+  if(!resort) return null;
+  const repr = resortSnowReprElevM(resort);
+  if(typeof repr === "number" && repr > 0) return Math.round(repr);
+  const top = resort.elevation?.top;
+  return typeof top === "number" && Number.isFinite(top) ? top : null;
+}
+function formatTopElevLabel(resort){
+  const m = resortSnowTopDisplayM(resort);
+  return m != null ? m : "—";
+}
 function usePublishedSnow(resortId){
   return resortSnowPublishedIds.has(Number(resortId));
 }
@@ -3475,7 +3486,7 @@ async function processQueue(){
 function calcSummitWind(daily, resort, dayOffset){
   const surfaceWind = daily.wind_speed_10m_max?.[dayOffset]||0;
   const surfaceDir  = daily.wind_direction_10m_dominant?.[dayOffset]??null;
-  const summitElev  = resort.elevation?.top||500;
+  const summitElev  = resortSnowReprElevM(resort)||500;
 
   let summitWind, summitDir;
   const wind850    = daily.wind_speed_850hPa_max?.[dayOffset]??null;
@@ -3798,13 +3809,13 @@ function getSnowfallForDisplay(resortId, dayOffset){
     const st = (jma.station_name||"")+(jma.snowfall_24h_observed_at?" · "+jma.snowfall_24h_observed_at:"");
     return { cm: jma.snowfall_24h_cm, fromNearby: false, nearbyKm: null, nearbyElevDiff: null, source: "jma_observed", sourceTitle: st };
   }
-  const selfTop = r.elevation?.top??0;
+  const selfTop = resortSnowReprElevM(r)||r.elevation?.top??0;
   let best = { cm, fromNearby: false, nearbyKm: null, nearbyElevDiff: null, score: Infinity, source, sourceTitle: null };
   RESORTS.forEach(o=>{
     if(o.id===resortId) return;
     const km = haversineKm(r.lat, r.lng, o.lat, o.lng);
     if(km>NEARBY_FALLBACK_KM) return;
-    const elevDiff = Math.abs(selfTop-(o.elevation?.top??0));
+    const elevDiff = Math.abs(selfTop-(resortSnowReprElevM(o)||o.elevation?.top??0));
     if(elevDiff>NEARBY_FALLBACK_MAX_ELEV_DIFF_M) return;
     const score = km + elevDiff*NEARBY_ELEV_PENALTY;
     const od = weatherCache[o.id];
@@ -4350,7 +4361,7 @@ function renderTop10(){
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
         <div class="top-card-name">${r.name}${inSeason?"":' <span class="badge-closed">営業期間外</span>'}</div>
-        <div class="top-card-pref">${r.pref} · TOP ${r.elevation?.top||"-"}m</div>
+        <div class="top-card-pref">${r.pref} · TOP ${formatTopElevLabel(r)}m</div>
         ${metaHtml}
       </div>
       ${scoreHtml}
@@ -4731,7 +4742,7 @@ function renderList(){
       <div class="pw-card-header">
         <div>
           <div class="pw-name">${r.name}${inSeason?"":' <span class="badge-closed">営業期間外</span>'}</div>
-          <div class="pw-pref">${r.pref} · TOP ${r.elevation.top}m</div>
+          <div class="pw-pref">${r.pref} · TOP ${formatTopElevLabel(r)}m</div>
         </div>
         ${scoreBadge}
       </div>
@@ -5044,7 +5055,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     const topBtnObs = `<button type="button" class="btn-top-sm" onclick="showTopView()" aria-label="${escapeHtmlAttr(t.topAria)}">${t.top}</button>`;
     const dispNameObs = (!isJa && typeof displayNameEn === "function") ? displayNameEn(r) : r.name;
     const dispPrefObs = (!isJa && typeof getPrefEn === "function") ? getPrefEn(r.pref) : r.pref;
-    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${r.elevation?.top??"—"}m</p></div>${nextBtnObs}</div><div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
+    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${formatTopElevLabel(r)}m</p></div>${nextBtnObs}</div><div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
   }
 
   const sw = ps.summitWind;
@@ -5156,7 +5167,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
         <div class="l1-head__main">
           <h2 class="l1-title">${escapeHtml(dispName)}</h2>
           ${signSub}
-          <p class="l1-meta">${escapeHtml(dispPref)} · TOP ${r.elevation && r.elevation.top != null ? r.elevation.top : "—"}m</p>
+          <p class="l1-meta">${escapeHtml(dispPref)} · TOP ${formatTopElevLabel(r)}m</p>
         </div>
         ${nextBtn}
       </div>
@@ -5257,7 +5268,7 @@ function selectResort(id, opts){
   const hasData=daily&&daily!=="loading"&&daily.snowfall_sum;
   let ps=hasData?calcPowderScore(daily,r,targetDayOffset):null;
   if(hasData&&isYesterdayTarget()&&!ps){
-    ps={score:-1,summitWind:{surface:0,summit:0,surfaceDir:null,summitDir:null,elev:r.elevation?.top||500,has850:false}};
+    ps={score:-1,summitWind:{surface:0,summit:0,surfaceDir:null,summitDir:null,elev:resortSnowReprElevM(r)||500,has850:false}};
   }
 
   let mobileTopHtml="";
@@ -5271,7 +5282,7 @@ function selectResort(id, opts){
         const lang = (document.documentElement.getAttribute("lang") || "ja").toLowerCase();
         const isJa = lang.indexOf("ja") === 0;
         const waitMsg = daily === "loading" ? (isJa ? "データ取得中…" : "Loading…") : (isJa ? "データ未取得" : "No data yet");
-        mobileTopHtml = `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${isJa ? "閉じる" : "Close"}">×</button></div><div class="sheet"><div class="l1-head"><button type="button" class="btn-top-sm" onclick="showTopView()" aria-label="${isJa ? "ランキングに戻る" : "Back to ranking"}">${isJa ? "← トップ" : "← Top"}</button><div class="l1-head__main"><h1 class="l1-title">${escapeHtml(isJa ? r.name : displayNameEn(r))}</h1><p class="l1-meta">${escapeHtml(isJa ? r.pref : getPrefEn(r.pref))} · TOP ${r.elevation?.top ?? "-"}m</p></div></div><p class="l1-meta" style="margin:12px 0">${waitMsg}</p></div></div>`;
+        mobileTopHtml = `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${isJa ? "閉じる" : "Close"}">×</button></div><div class="sheet"><div class="l1-head"><button type="button" class="btn-top-sm" onclick="showTopView()" aria-label="${isJa ? "ランキングに戻る" : "Back to ranking"}">${isJa ? "← トップ" : "← Top"}</button><div class="l1-head__main"><h1 class="l1-title">${escapeHtml(isJa ? r.name : displayNameEn(r))}</h1><p class="l1-meta">${escapeHtml(isJa ? r.pref : getPrefEn(r.pref))} · TOP ${formatTopElevLabel(r)}m</p></div></div><p class="l1-meta" style="margin:12px 0">${waitMsg}</p></div></div>`;
       }
       useFocusRankingShell = true;
     }catch(err){
@@ -5453,7 +5464,7 @@ function selectResort(id, opts){
   const prevId = currentIndex > 0 ? filtered[currentIndex - 1].id : null;
   const nextId = currentIndex >= 0 && currentIndex < filtered.length - 1 ? filtered[currentIndex + 1].id : null;
   const popupNavHtml = `<div class="popup-nav">${prevId!=null?`<button type="button" class="popup-nav-btn" onclick="openFocusFromMap(${prevId},{noMove:true})">← 前</button>`:""}${nextId!=null?`<button type="button" class="popup-nav-btn" onclick="openFocusFromMap(${nextId},{noMove:true})">次 →</button>`:""}</div>`;
-  const resortHeadInner = `<div class="popup-name">${r.name}</div><div class="popup-pref">${r.pref} · TOP ${r.elevation?.top ?? "-"}m</div>`;
+  const resortHeadInner = `<div class="popup-name">${r.name}</div><div class="popup-pref">${r.pref} · TOP ${formatTopElevLabel(r)}m</div>`;
   let contentHtml=(isMobilePopup?"":`<button type="button" class="popup-close-btn" onclick="closeResortPopup()">×</button>`)+(useFocusRankingShell?"":popupNavHtml);
   if(isMobilePopup && mobileTopHtml){
     if(useFocusRankingShell) contentHtml += mobileTopHtml;
@@ -7332,7 +7343,9 @@ document.getElementById("view-map").style.display="none";
     if(liftTimes&&typeof liftTimes==="object"){ liftTimesCache=liftTimes; }
     if(operating&&typeof operating==="object"){ operatingCache=operating; }
     if(resortGuides&&typeof resortGuides==="object"&&resortGuides.guides){ RESORT_GUIDES=resortGuides; }
-    if(snowMeta&&typeof snowMeta==="object"){ resortSnowMetadata=snowMeta; }
+    if(snowMeta&&typeof snowMeta==="object"){
+      resortSnowMetadata = snowMeta.resorts && typeof snowMeta.resorts==="object" ? snowMeta.resorts : snowMeta;
+    }
     if(meshLut&&typeof meshLut==="object"){ jmaMeshLut=meshLut; }
     if(publishedIds&&Array.isArray(publishedIds.resort_ids)){
       resortSnowPublishedIds = new Set(publishedIds.resort_ids.map(function(n){ return Number(n); }).filter(function(n){ return Number.isFinite(n); }));
