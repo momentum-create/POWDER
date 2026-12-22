@@ -772,6 +772,8 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-card-pref{font-size:11px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-top:2px}
 .view-top .top-card-meta{font-size:14px;color:var(--text-dim);margin-top:8px;display:flex;gap:12px;flex-wrap:wrap}
 .view-top .top-card-meta--yesterday{font-size:13px;line-height:1.45}
+.view-top .top-card-meta-primary{font-size:15px;font-weight:700;color:#fff;line-height:1.35}
+.view-top .top-card-meta-sub{font-size:11px;color:var(--text-dim);margin-top:4px;line-height:1.4}
 .view-top .top-card-score--muted{opacity:.55}
 .view-top .top-card-score{text-align:right;flex-shrink:0}
 .view-top .top-card-score-num{font-family:"Space Mono",monospace;font-size:26px;font-weight:700;line-height:1}
@@ -2873,7 +2875,7 @@ function formatOperatingPeriod(open, close){
 }
 
 // ─── State ─────────────────────────────────────────────────────
-let targetDayOffset = -1;  // トップ初回は「昨日」の観測降雪を表示
+let targetDayOffset = 0;
 let activeRegion = "all";
 let topActiveRegion = "all";  // トップ画面用エリア絞り
 const REGION_LABELS = { all:"全国", hokkaido:"北海道", tohoku:"東北", niigata:"新潟", nagano:"長野", chubu:"中部", kanto:"関東", kansai:"関西", chugoku:"中国・四国" };
@@ -2906,6 +2908,42 @@ const GSI_RELIEF_STORAGE_KEY = "powder_gsi_relief_v1";
 
 // ─── Dates ─────────────────────────────────────────────────────
 function isYesterdayTarget(){ return targetDayOffset===-1; }
+/** 04時未満=昨日、4–19時=今日、20時以降=明日 */
+function defaultTargetDayOffset(){
+  const h = new Date().getHours();
+  if(h >= 20) return 1;
+  if(h >= 4) return 0;
+  return -1;
+}
+function observedSortAllowedForDay(dayOff){
+  const n = dayOff!=null ? dayOff : targetDayOffset;
+  return n===-1 || n===0;
+}
+function ensureTopSortMatchesDay(){
+  if(targetDayOffset===-1){
+    if(topSortMode!=="observed"){
+      topSortMode = "observed";
+      sortMode = "observed";
+      try{
+        localStorage.setItem("powder.topSort", topSortMode);
+        localStorage.setItem("powder.sort", sortMode);
+      }catch(e){}
+    }
+    return;
+  }
+  if(!observedSortAllowedForDay() && topSortMode==="observed"){
+    topSortMode = "snow";
+    try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
+    const topSortEl = document.getElementById("top-sort-select");
+    if(topSortEl) topSortEl.value = "snow";
+  }
+}
+function syncTopSortSelectDisabled(){
+  const topSortEl = document.getElementById("top-sort-select");
+  if(!topSortEl) return;
+  const obsOpt = topSortEl.querySelector('option[value="observed"]');
+  if(obsOpt) obsOpt.disabled = !observedSortAllowedForDay();
+}
 function reopenMapDetailIfOpen(){
   if(selectedId==null || !isMapViewVisible()) return;
   const sheet = document.getElementById("map-detail-sheet");
@@ -2931,7 +2969,10 @@ function setTargetDayOffset(offset){
     if(topSortEl) topSortEl.value = "observed";
     const sortEl = document.getElementById("sort-select");
     if(sortEl) sortEl.value = "observed";
+  } else {
+    ensureTopSortMatchesDay();
   }
+  syncTopSortSelectDisabled();
   refreshAllDateRails();
   syncDateButtonsActive();
   if(!shouldDeferTop10Render()) renderTop10();
@@ -3058,6 +3099,7 @@ function snowOutlookHtml(id, daily, resort){
 }
 
 function observedSnowCm(id){
+  if(targetDayOffset>=1) return null;
   if(targetDayOffset===-1){
     const daily = weatherCache[id];
     const r = RESORT_MAP[id];
@@ -3220,8 +3262,7 @@ function renderDateButtonsInto(containerId){
   if(!container) return;
   const railResorts = resortsForDateRail(containerId);
   const prevDate = new Date(dates[0]); prevDate.setDate(prevDate.getDate() - 1);
-  const prevSnowDayOff = targetDayOffset===-1 ? 0 : targetDayOffset;
-  let prevSnow = getRegionPrevDaySnowForResorts(prevSnowDayOff, railResorts);
+  let prevSnow = getRegionPrevDaySnowForResorts(0, railResorts);
   let prevFromAmedas = false;
   if(prevSnow==null && (targetDayOffset===0 || targetDayOffset===-1) && typeof AmedasNearby!=="undefined"){
     // 気象庁の前日値が無いとき、近くのアメダス実測（距離15km・標高差400m以内）の最大で補う
@@ -3230,7 +3271,7 @@ function renderDateButtonsInto(containerId){
   }
   const prevMissing = prevSnow==null;
   const prevSelectable = containerId==="top-date-btns" ? true : yesterdayDaySelectable();
-  const prevTitleAttr = prevFromAmedas ? ' title="近くのアメダス実測（前日・表示中の最大）"' : ' title="昨日の営業終了後降雪・積雪参考（アメダス/気象庁/Open-Meteo）"';
+  const prevTitleAttr = prevFromAmedas ? ' title="近くのアメダス実測（前日・エリア内最大）"' : ' title="昨日の営業終了後降雪・全国（エリア内）最大（アメダス/気象庁/Open-Meteo）"';
   const prevSnowLine = !prevMissing ? `❄${Number(prevSnow).toFixed(1)}cm` : "—";
   const prevDayName = dayNames[prevDate.getDay()];
   const prevActive = targetDayOffset===-1;
@@ -3298,7 +3339,12 @@ function initTopDateButtons(){
     topSortEl.value = topSortMode;
     topSortEl.addEventListener("change",e=>{
       topSortMode = e.target.value;
+      if(!observedSortAllowedForDay() && topSortMode==="observed"){
+        topSortMode = "snow";
+        topSortEl.value = "snow";
+      }
       try{ localStorage.setItem("powder.topSort", topSortMode); }catch(err){}
+      syncTopSortSelectDisabled();
       renderTop10();
     });
   }
@@ -4087,27 +4133,96 @@ function setTopActiveRegion(reg){
 }
 function loadTopPrefsFromStorage(){
   try{
+    let storedDay = false;
     const day = localStorage.getItem("powder.targetDayOffset");
     if(day!=null){
       const n = parseInt(day,10);
-      if(!Number.isNaN(n) && n>=-1 && n<=6) targetDayOffset = n;
+      if(!Number.isNaN(n) && n>=-1 && n<=6){ targetDayOffset = n; storedDay = true; }
     }
+    if(!storedDay) targetDayOffset = defaultTargetDayOffset();
     if(targetDayOffset===-1) topSortMode = "observed";
     const s = localStorage.getItem("powder.topSort");
     if(s && SORT_MODES.includes(s)) topSortMode = s;
     if(targetDayOffset===-1) topSortMode = "observed";
+    ensureTopSortMatchesDay();
     const mapSort = localStorage.getItem("powder.sort");
     if(mapSort && SORT_MODES.includes(mapSort)) sortMode = mapSort;
     if(targetDayOffset===-1) sortMode = "observed";
     const reg = localStorage.getItem("powder.topRegion");
     if(reg && typeof reg==="string" && REGION_LABELS[reg]) topActiveRegion = reg;
   }catch(e){}
+  syncTopSortSelectDisabled();
+}
+
+/** TOP10カード：並び替え軸の主表示と右カラム用 */
+function buildTopCardSortDisplay(r, daily, ps, yesterdayView){
+  if(yesterdayView){
+    const pdY = getPrevDayDisplayForResort(r.id, 0, daily, r);
+    const pairTxt = pdY ? formatPrevDaySnowPairText(pdY, false) : "—";
+    return { scoreNum: "—", scoreLabel: "観測", metaPrimary: pairTxt, metaSub: "昨日15時〜の実測", context: "" };
+  }
+  const mode = topSortMode;
+  if(mode==="observed"){
+    const cm = observedSnowCm(r.id);
+    const waiting = cm==null;
+    return {
+      scoreNum: waiting ? "—" : cm.toFixed(1),
+      scoreLabel: waiting ? "観測待ち" : "cm",
+      metaPrimary: waiting ? "観測待ち" : `${cm.toFixed(1)}cm`,
+      metaSub: "営業終了後（実測）",
+      context: "",
+    };
+  }
+  if(mode==="snow"){
+    const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
+    const cm = snowD.cm!=null ? Math.round(snowD.cm) : null;
+    const lbl = targetDayOffset>=1 ? "予報降雪" : "降雪（予報）";
+    return { scoreNum: cm!=null?String(cm):"—", scoreLabel: "cm", metaPrimary: cm!=null?`${cm}cm`:"—", metaSub: lbl, context: topCardWindContextLine(daily, r, ps) };
+  }
+  if(mode==="depth"){
+    const d = getDepthForRanking(r.id, jmaSnowCache[r.id], daily, r);
+    return { scoreNum: d!=null?String(d):"—", scoreLabel: "cm", metaPrimary: d!=null?`${d}cm`:"—", metaSub: "積雪深", context: topCardWindContextLine(daily, r, ps) };
+  }
+  if(mode==="wind"){
+    const idx = daily ? getDayIndex(daily, targetDayOffset) : null;
+    const w = idx!=null && daily ? daily.wind_speed_10m_max?.[idx] : null;
+    const n = w!=null ? Math.round(w) : null;
+    return { scoreNum: n!=null?String(n):"—", scoreLabel: "km/h", metaPrimary: n!=null?`最大風 ${n}km/h`:"—", metaSub: "日最大（10m）", context: "" };
+  }
+  if(mode==="temp"){
+    const idx = daily ? getDayIndex(daily, targetDayOffset) : null;
+    const t = idx!=null && daily ? daily.temperature_2m_min?.[idx] : null;
+    const n = t!=null ? Math.round(t) : null;
+    return { scoreNum: n!=null?String(n):"—", scoreLabel: "°C", metaPrimary: n!=null?`最低 ${n}°C`:"—", metaSub: "気温", context: topCardWindContextLine(daily, r, ps) };
+  }
+  return {
+    scoreNum: ps?String(ps.score):"—",
+    scoreLabel: ps?scoreGrade(ps.score):"—",
+    metaPrimary: ps?`スコア ${ps.score}`:"—",
+    metaSub: "パウダースコア",
+    context: topCardWindContextLine(daily, r, ps),
+  };
+}
+function topCardWindContextLine(daily, r, ps){
+  if(!daily || daily==="loading") return "";
+  const idx = getDayIndex(daily, targetDayOffset);
+  if(idx==null) return "";
+  const w = daily.wind_speed_10m_max?.[idx];
+  const summit = ps && ps.summitWind ? ps.summitWind.summit : null;
+  if(topSortMode==="wind") return summit!=null ? `山頂推定 ~${summit}km/h` : "";
+  if(w==null && summit==null) return "";
+  const parts = [];
+  if(w!=null) parts.push(`最大風 ${Math.round(w)}km/h`);
+  if(summit!=null) parts.push(`山頂~${summit}km/h`);
+  return parts.join(" · ");
 }
 
 // ─── Top 10 ranking (トップ用) ─────────────────────────────────
 // マップと同一: 取得済みの全ゲレンデからパウダースコアでTOP10を算出（注目40件に限定しない）
 function renderTop10(){
   if(shouldDeferTop10Render()) return;
+  ensureTopSortMatchesDay();
+  syncTopSortSelectDisabled();
   const regionOnly = RESORTS.filter(topListFilter);
   const regionFiltered = regionOnly.filter(matchesSearchQuery);
   const withData = regionFiltered.filter(r=>{
@@ -4126,10 +4241,9 @@ function renderTop10(){
     } else if(topSortMode==="observed"){
       const sa = observedSnowCm(a.id), sb = observedSnowCm(b.id);
       if(sa==null&&sb==null) return 0;
-      if(sa!=null&&sb!=null) return sb-sa;
-      if(sa!=null) return -1;
-      if(sb!=null) return 1;
-      return 0;
+      if(sa==null) return 1;
+      if(sb==null) return -1;
+      return sb-sa;
     } else if(topSortMode==="snow"){
       const sa = da&&da!=="loading"?getSnowfallAdjusted(da,a,targetDayOffset):null;
       const sb = db&&db!=="loading"?getSnowfallAdjusted(db,b,targetDayOffset):null;
@@ -4198,9 +4312,13 @@ function renderTop10(){
     return;
   }
   if(subEl){
-    subEl.textContent = targetDayOffset===-1
-      ? `昨日の観測降雪（15–24時・24h）TOP10（${regionLabel}）`
-      : `${dateStr}の${modeLabel} TOP10（${regionLabel}）`;
+    if(targetDayOffset===-1){
+      subEl.textContent = `昨日の観測降雪（15–24時・24h）TOP10（${regionLabel}）`;
+    } else if(topSortMode==="observed" && targetDayOffset===0){
+      subEl.textContent = `${dateStr}の観測降雪（営業終了後）TOP10（${regionLabel}）`;
+    } else {
+      subEl.textContent = `${dateStr}の${modeLabel} TOP10（${regionLabel}）`;
+    }
   }
   if(top10.length===0){
     listEl.innerHTML = loading
@@ -4215,22 +4333,19 @@ function renderTop10(){
     const ps = yesterdayView ? null : calcPowderScore(daily,r,targetDayOffset);
     const rank = i+1;
     const rankClass = rank===1?"top-1":rank===2?"top-2":rank===3?"top-3":"";
-    const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
-    const snowCm = snowD.cm!=null ? Math.round(snowD.cm) : null;
     const pdY = yesterdayView ? getPrevDayDisplayForResort(r.id, 0, daily, r) : null;
-  const pairTxt = pdY ? formatPrevDaySnowPairText(pdY, false) : "—";
-  const srcLbl = pdY && pdY.sourceLabel ? " · "+pdY.sourceLabel : "";
-  const nearLbl = pdY && pdY.sourceNearby ? "（付近）" : "";
-    const tempMin = !yesterdayView && daily ? Math.round(daily.temperature_2m_min[getDayIndex(daily,targetDayOffset)]??0) : 0;
-    const sw = ps ? ps.summitWind : { summit: 0, summitDir: null, surface: 0 };
-    const wDir = windDir(sw.summitDir);
+    const srcLbl = pdY && pdY.sourceLabel ? " · "+pdY.sourceLabel : "";
+    const nearLbl = pdY && pdY.sourceNearby ? "（付近）" : "";
+    const disp = buildTopCardSortDisplay(r, daily, ps, yesterdayView);
     const inSeason = isResortInSeason(r);
     const metaHtml = yesterdayView
-      ? `<div class="top-card-meta top-card-meta--yesterday">❄ ${pairTxt}${nearLbl}${srcLbl}</div>`
-      : `<div class="top-card-meta">❄️ ${snowCm!=null?snowCm+"cm":"—"} · 💨 山頂~${sw.summit}km/h${wDir?" "+wDir:""} · 🌡️ ${tempMin}°C</div>`;
+      ? `<div class="top-card-meta top-card-meta--yesterday"><div class="top-card-meta-primary">❄ ${disp.metaPrimary}${nearLbl}${srcLbl}</div><div class="top-card-meta-sub">${disp.metaSub}</div></div>`
+      : `<div class="top-card-meta"><div class="top-card-meta-primary">${disp.metaPrimary}</div><div class="top-card-meta-sub">${disp.metaSub}${disp.context?` · ${disp.context}`:""}</div></div>`;
     const scoreHtml = yesterdayView
       ? `<div class="top-card-score top-card-score--muted" title="昨日表示では観測降雪順が基準です"><div class="top-card-score-num">—</div><div class="top-card-score-label">観測</div></div>`
-      : `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${ps?ps.score:"—"}</div><div class="top-card-score-label">${ps?scoreGrade(ps.score):"—"}</div></div>`;
+      : topSortMode==="powder"
+        ? `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`
+        : `<div class="top-card-score"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`;
     return `<div class="top-card ${inSeason?"":"operating-closed"}" onclick="showMapView(${r.id})">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
