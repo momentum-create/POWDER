@@ -38,6 +38,9 @@ const pairs = [
   // 近くのアメダス実測（Stage 2）。表示専用で、JA/EN が同じ場所に出ること。
   ["scripts/amedas-nearby.js", "scripts/amedas-nearby.js"],
   ["scripts/snow-outlook.js", "scripts/snow-outlook.js"],
+  ["scripts/lib/wind-bands-display.js", "scripts/lib/wind-bands-display.js"],
+  ["WindBandsDisplay.sublineForListBar", "WindBandsDisplay.sublineForListBar"],
+  ["WindBandsDisplay.captionMorningNote", "WindBandsDisplay.captionMorningNote"],
   ["function precipBarFillStyle", "function precipBarFillStyle"],
   ["function hourlyPrecipLegendHtml", "function hourlyPrecipLegendHtml"],
   ["hourlyPrecipLegendHtml(\"ja\")", "hourlyPrecipLegendHtml(\"en\")"],
