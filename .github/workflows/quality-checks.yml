@@ -36,6 +36,9 @@ jobs:
       - name: Wind bands display unit test
         run: npm run test:wind-bands
 
+      - name: TOP10 render guard and snow units
+        run: npm run test:decision
+
   e2e-smoke:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest

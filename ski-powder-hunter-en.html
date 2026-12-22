@@ -4332,7 +4332,7 @@ function renderTop10(){
       : `<div class="top-card-meta">❄️ ${snowCm!=null?snowCm+"cm":"—"} · 💨 Summit ~${sw.summit}km/h${wDir?" "+wDir:""} · 🌡️ ${tempMin}°C</div>`;
     const scoreHtml = yesterdayView
       ? `<div class="top-card-score top-card-score--muted" title="Yesterday view sorts by observed overnight snow"><div class="top-card-score-num">—</div><div class="top-card-score-label">Obs</div></div>`
-      : `<div class="top-card-score ${scoreClass(ps.score)}"><div class="top-card-score-num">${ps.score}</div><div class="top-card-score-label">${scoreGrade(ps.score)}</div></div>`;
+      : `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${ps?ps.score:"—"}</div><div class="top-card-score-label">${ps?scoreGrade(ps.score):"—"}</div></div>`;
     return `<div class="top-card ${inSeason?"":"operating-closed"}" onclick="showMapView(${r.id})">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">

@@ -4260,7 +4260,7 @@ function renderTop10(){
       : `<div class="top-card-meta">❄️ ${snowCm!=null?snowCm+"cm":"—"} · 💨 山頂~${sw.summit}km/h${wDir?" "+wDir:""} · 🌡️ ${tempMin}°C</div>`;
     const scoreHtml = yesterdayView
       ? `<div class="top-card-score top-card-score--muted" title="昨日表示では観測降雪順が基準です"><div class="top-card-score-num">—</div><div class="top-card-score-label">観測</div></div>`
-      : `<div class="top-card-score ${scoreClass(ps.score)}"><div class="top-card-score-num">${ps.score}</div><div class="top-card-score-label">${scoreGrade(ps.score)}</div></div>`;
+      : `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${ps?ps.score:"—"}</div><div class="top-card-score-label">${ps?scoreGrade(ps.score):"—"}</div></div>`;
     return `<div class="top-card ${inSeason?"":"operating-closed"}" onclick="showMapView(${r.id})">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
