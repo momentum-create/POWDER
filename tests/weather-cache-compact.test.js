@@ -1,0 +1,43 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  compactResortDaily,
+  compactWeatherCache,
+  attachSharedHourlyTime,
+  countResortEntries,
+  getModelSnowDepthM,
+} = require("../scripts/lib/weather-cache-compact.js");
+
+describe("weather-cache-compact", () => {
+  it("stores only snow_depth_now_m and drops hourly_snow_depth array", () => {
+    const depth = new Array(168).fill(0.42);
+    depth[0] = 1.234567;
+    const out = compactResortDaily({
+      hourly_snowfall: [0.111, 0.222],
+      hourly_snow_depth: depth,
+    });
+    assert.equal(out.snow_depth_now_m, 1.235);
+    assert.equal(out.hourly_snow_depth, undefined);
+    assert.deepEqual(out.hourly_snowfall, [0.11, 0.22]);
+  });
+
+  it("hoists identical hourly_time to _hourly_time", () => {
+    const t = ["2026-01-01T00:00", "2026-01-01T01:00"];
+    const doc = compactWeatherCache({
+      1: { time: ["2026-01-01"], hourly_time: t, hourly_snowfall: [1, 2] },
+      2: { time: ["2026-01-01"], hourly_time: t, hourly_snowfall: [3, 4] },
+    });
+    assert.equal(doc._v, 1);
+    assert.deepEqual(doc._hourly_time, t);
+    assert.equal(doc["1"].hourly_time, undefined);
+    assert.equal(countResortEntries(doc), 2);
+    const seeded = attachSharedHourlyTime(doc["1"], doc._hourly_time);
+    assert.deepEqual(seeded.hourly_time, t);
+  });
+
+  it("getModelSnowDepthM reads compact or legacy", () => {
+    assert.equal(getModelSnowDepthM({ snow_depth_now_m: 0.55 }), 0.55);
+    assert.equal(getModelSnowDepthM({ hourly_snow_depth: [0.12, 0.9] }), 0.12);
+    assert.equal(getModelSnowDepthM({}), null);
+  });
+});

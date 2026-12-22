@@ -18,6 +18,7 @@ const {
   snowLng,
   snowReprElevM: snowReprElevMFromMeta,
 } = require("./lib/resort-snow-metadata.js");
+const { compactWeatherCache } = require("./lib/weather-cache-compact.js");
 
 // 1 リクエストあたりの最大待機 (ms)。これを超えたら諦めて次に進む。
 const FETCH_TIMEOUT_MS = 8000;
@@ -218,7 +219,8 @@ async function main() {
   }
   const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
 
-  fs.writeFileSync(outPath, JSON.stringify(cache), "utf8");
+  const compacted = compactWeatherCache(cache);
+  fs.writeFileSync(outPath, JSON.stringify(compacted), "utf8");
   const ok = Object.values(cache).filter((v) => v).length;
   const fresh = ok - keptPrevious;
   console.error(

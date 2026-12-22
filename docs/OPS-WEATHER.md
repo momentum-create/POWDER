@@ -36,5 +36,6 @@ node scripts/fetch-jma-snow-tile-times.js
 ## Reddit トラフィック時
 
 - 天気: 事前ビルドの `weather.json` を優先（Buzz Guard）
+- **2.6** `fetch-weather-hourly.js` は書き込み前に `weather-cache-compact` で積雪深を `snow_depth_now_m` に縮約し、全地点で同一なら `hourly_time` を `_hourly_time` にホイストする
 - 降雪タイル: サーバー配信の `timeStr` を優先（クライアントプローブ最小化）
 - 詳細: [BUZZ-GUARD.md](BUZZ-GUARD.md)

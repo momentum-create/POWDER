@@ -146,6 +146,7 @@
         if (!data || typeof data !== "object") throw new Error("invalid json");
         var entries = 0;
         for (var k in data) {
+          if (!/^\d+$/.test(k)) continue;
           if (Object.prototype.hasOwnProperty.call(data, k) && data[k]) entries++;
         }
         state.weatherJsonOk = entries >= 400;

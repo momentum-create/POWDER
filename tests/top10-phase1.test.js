@@ -35,6 +35,14 @@ test("phase2.1: JA/EN load measurement-display helper", () => {
   }
 });
 
+test("phase2.6: JA/EN load weather-cache-compact and seed skips meta keys", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/weather-cache-compact\.js/);
+    assert.match(html, /_hourly_time/);
+  }
+});
+
 test("phase1: yesterday chip snow uses offset 0 only", () => {
   const html = read("index.html");
   assert.match(html, /getRegionPrevDaySnowForResorts\(0, railResorts\)/);

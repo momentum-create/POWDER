@@ -173,6 +173,7 @@ if (fs.existsSync(weatherPath)) {
   let withGust = 0;
   let withWindBands = 0;
   for (const k of Object.keys(weather)) {
+    if (!/^\d+$/.test(k)) continue;
     const d = weather[k];
     if (!d) continue;
     resortsN++;
