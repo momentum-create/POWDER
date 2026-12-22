@@ -58,10 +58,32 @@ test("phase3.0: decision card spec exists and TOP is not wired", () => {
   }
 });
 
-test("phase2.8: JA/EN elevationFactor skips double scale when repr elev set", () => {
-  const pat = /const repr = resortSnowReprElevM\(resort\);\s*\n\s*if\(repr>0\) return 1;/;
+test("phase3.2: JA/EN forecast snow scale via ResortSnowMetadata", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
-    assert.match(read(f), pat);
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/resort-snow-metadata\.js/);
+    assert.match(html, /ResortSnowMetadata\.forecastSnowElevationFactor/);
+  }
+});
+
+test("phase3.3–3.8: JA/EN target day, favorites, morning wind libs", () => {
+  const libs = [
+    "target-day.js",
+    "safe-dom.js",
+    "decision-morning-wind.js",
+    "observed-overnight-display.js",
+    "top-favorites-compare.js",
+  ];
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    for (const lib of libs) {
+      assert.match(html, new RegExp(`scripts/lib/${lib.replace(".", "\\.")}`));
+    }
+    assert.match(html, /powder\.targetDateIso/);
+    assert.match(html, /TargetDay\.reconcileStoredTargetOffset/);
+    assert.match(html, /top-favorites-compare/);
+    assert.match(html, /function renderFavoritesCompare/);
+    assert.match(html, /function toggleFavoriteResort/);
   }
 });
 

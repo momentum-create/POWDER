@@ -10,16 +10,19 @@
   var SnowForecastDisplay = null;
   var MeasurementDisplay = null;
   var WindCautionDisplay = null;
+  var ObservedOvernightDisplay = null;
   if (typeof module === "object" && module.exports) {
     try {
       SnowForecastDisplay = require("./snow-forecast-display.js");
       MeasurementDisplay = require("./measurement-display.js");
       WindCautionDisplay = require("./wind-caution-display.js");
+      ObservedOvernightDisplay = require("./observed-overnight-display.js");
     } catch (_) {}
   } else {
     SnowForecastDisplay = root.SnowForecastDisplay;
     MeasurementDisplay = root.MeasurementDisplay;
     WindCautionDisplay = root.WindCautionDisplay;
+    ObservedOvernightDisplay = root.ObservedOvernightDisplay;
   }
 
   function isEligibleDayOffset(dayOffset) {
@@ -85,7 +88,9 @@
 
     var lines = [];
     var nightCm = input.observedNightCm;
-    if (dayOffset === 1) {
+    if (ObservedOvernightDisplay && ObservedOvernightDisplay.overnightCmForCard) {
+      nightCm = ObservedOvernightDisplay.overnightCmForCard(dayOffset, nightCm);
+    } else if (dayOffset === 1) {
       nightCm = null;
     }
     if (dayOffset === 0) {

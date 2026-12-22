@@ -26,6 +26,20 @@ function main() {
     console.error("check-decision-card-spec: do not call buildDecisionCardModel from index.html yet");
     process.exit(1);
   }
+  const libs = [
+    "scripts/lib/target-day.js",
+    "scripts/lib/safe-dom.js",
+    "scripts/lib/decision-morning-wind.js",
+    "scripts/lib/observed-overnight-display.js",
+    "scripts/lib/top-favorites-compare.js",
+    "scripts/lib/jma-vpfd-wind.js",
+  ];
+  for (const rel of libs) {
+    if (!fs.existsSync(path.join(root, rel))) {
+      console.error("check-decision-card-spec: missing", rel);
+      process.exit(1);
+    }
+  }
   console.log("check-decision-card-spec: OK (spec + lib, TOP not wired)");
 }
 
