@@ -10,6 +10,7 @@ const fs = require("fs");
 const path = require("path");
 
 const htmlPath = path.join(__dirname, "..", "index.html");
+const { extractResortsFromHtml } = require("./lib/extract-resorts.js");
 const outPath = path.join(__dirname, "..", "data", "weather.json");
 const snowMetaPath = path.join(__dirname, "..", "data", "resort-snow-metadata.json");
 const {
@@ -26,24 +27,6 @@ const FETCH_TIMEOUT_MS = 8000;
 const CONCURRENCY = 8;
 const MAX_FETCH_RETRIES = 2;
 const RETRY_DELAY_MS = 400;
-
-function extractResorts(html) {
-  const startMarker = "const RESORTS = ";
-  const startIdx = html.indexOf(startMarker);
-  if (startIdx === -1) throw new Error("RESORTS not found");
-  let pos = startIdx + startMarker.length;
-  if (html[pos] !== "[") throw new Error("Expected [");
-  let depth = 1;
-  const begin = pos;
-  pos++;
-  while (pos < html.length && depth > 0) {
-    const ch = html[pos];
-    if (ch === "[" || ch === "{") depth++;
-    else if (ch === "]" || ch === "}") depth--;
-    pos++;
-  }
-  return JSON.parse(html.slice(begin, pos));
-}
 
 function processApiResponse(data) {
   const daily = data.daily || null;
@@ -199,7 +182,7 @@ async function runPool(resorts, metaById) {
 
 async function main() {
   const html = fs.readFileSync(htmlPath, "utf8");
-  const resorts = extractResorts(html);
+  const resorts = extractResortsFromHtml(html);
   if (!fs.existsSync(path.dirname(outPath))) fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
   const metaById = loadSnowMetadataMap();

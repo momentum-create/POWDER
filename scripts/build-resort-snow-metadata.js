@@ -1,6 +1,7 @@
 ﻿/**
  * Open-Meteo elevation + 手動オーバーライドで snow_repr_elev_m を data/resort-snow-metadata.json に書く。
  * 登録 top が地表 DEM より 100m+ 低い場合は max(top, terrain) を採用。
+ * 個別補正: data/resort-elevation-overrides.json（id キー）。再生成は npm run build-resort-snow-metadata。
  */
 "use strict";
 
@@ -11,6 +12,7 @@ const root = path.join(__dirname, "..");
 const htmlPath = path.join(root, "index.html");
 const overridesPath = path.join(root, "data", "resort-elevation-overrides.json");
 const outPath = path.join(root, "data", "resort-snow-metadata.json");
+const { extractResortsFromHtml } = require("./lib/extract-resorts.js");
 
 const MANUAL = {
   栂池高原スキー場: { top: 1704, base: 950, source: "snowline.jp" },
@@ -20,21 +22,6 @@ const MANUAL = {
   奥志賀高原スキー場: { top: 1600, base: 1200, source: "manual-estimate" },
   草津温泉スキー場: { top: 1200, base: 700, source: "manual-estimate" },
 };
-
-function extractResorts(html) {
-  const startMarker = "const RESORTS = ";
-  const startIdx = html.indexOf(startMarker);
-  let pos = startIdx + startMarker.length;
-  let depth = 1;
-  pos++;
-  while (pos < html.length && depth > 0) {
-    const ch = html[pos];
-    if (ch === "[" || ch === "{") depth++;
-    else if (ch === "]" || ch === "}") depth--;
-    pos++;
-  }
-  return JSON.parse(html.slice(startIdx + startMarker.length, pos));
-}
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -52,7 +39,7 @@ async function fetchElevBatch(chunk) {
 }
 
 async function main() {
-  const resorts = extractResorts(fs.readFileSync(htmlPath, "utf8"));
+  const resorts = extractResortsFromHtml(fs.readFileSync(htmlPath, "utf8"));
   const manualByName = MANUAL;
   let fileOverrides = {};
   if (fs.existsSync(overridesPath)) {

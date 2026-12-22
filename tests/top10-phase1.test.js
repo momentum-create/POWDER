@@ -35,6 +35,13 @@ test("phase2.1: JA/EN load measurement-display helper", () => {
   }
 });
 
+test("phase2.8: JA/EN elevationFactor skips double scale when repr elev set", () => {
+  const pat = /const repr = resortSnowReprElevM\(resort\);\s*\n\s*if\(repr>0\) return 1;/;
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    assert.match(read(f), pat);
+  }
+});
+
 test("phase2.6: JA/EN load weather-cache-compact and seed skips meta keys", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);

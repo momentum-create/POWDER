@@ -3675,13 +3675,15 @@ function windDirQuality(deg, region){
 // ─── 標高補正（A: 山頂付近は降雪多めに換算）────────────────────
 const ELEVATION_SNOW_FACTORS_DEFAULT = { base_m: 500, factor_per_m: 0.00025, max: 1.5 };
 function elevationFactor(resort){
-  const top = resortSnowReprElevM(resort);
-  if(top==null||top===undefined||top===0) return 1;
   const cfg = elevationSnowFactors || {};
-  const def = cfg.default || ELEVATION_SNOW_FACTORS_DEFAULT;
-  const regionCfg = (cfg.by_region && resort.region && cfg.by_region[resort.region]) ? cfg.by_region[resort.region] : {};
   const resortCfg = (cfg.by_resort_id && cfg.by_resort_id[String(resort.id)]) ? cfg.by_resort_id[String(resort.id)] : {};
   if(resortCfg.factor != null) return resortCfg.factor;
+  const repr = resortSnowReprElevM(resort);
+  if(repr>0) return 1;
+  const top = resort.elevation?.top;
+  if(top==null||top===0) return 1;
+  const def = cfg.default || ELEVATION_SNOW_FACTORS_DEFAULT;
+  const regionCfg = (cfg.by_region && resort.region && cfg.by_region[resort.region]) ? cfg.by_region[resort.region] : {};
   const base_m = regionCfg.base_m ?? def.base_m ?? 500;
   const factor_per_m = regionCfg.factor_per_m ?? def.factor_per_m ?? 0.00025;
   const max = regionCfg.max ?? def.max ?? 1.5;
