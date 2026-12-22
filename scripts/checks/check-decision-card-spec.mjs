@@ -33,6 +33,7 @@ function main() {
     "scripts/lib/observed-overnight-display.js",
     "scripts/lib/top-favorites-compare.js",
     "scripts/lib/jma-vpfd-wind.js",
+    "scripts/lib/dialog-a11y.js",
   ];
   for (const rel of libs) {
     if (!fs.existsSync(path.join(root, rel))) {

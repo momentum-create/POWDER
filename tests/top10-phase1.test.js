@@ -95,6 +95,18 @@ test("phase2.6: JA/EN load weather-cache-compact and seed skips meta keys", () =
   }
 });
 
+test("phase4.1: JA/EN dialog a11y and TOP card keyboard", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/dialog-a11y\.js/);
+    assert.match(html, /DialogA11y\.notifyOpen/);
+    assert.match(html, /DialogA11y\.notifyClose/);
+    assert.match(html, /function topCardActivate/);
+    assert.match(html, /btn-top-area" aria-haspopup="dialog"[^>]*aria-expanded="false"/);
+    assert.match(html, /role="button" tabindex="0" onclick="topCardActivate/);
+  }
+});
+
 test("phase1: yesterday chip snow uses offset 0 only", () => {
   const html = read("index.html");
   assert.match(html, /getRegionPrevDaySnowForResorts\(0, railResorts\)/);
