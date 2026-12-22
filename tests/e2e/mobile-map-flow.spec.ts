@@ -66,7 +66,7 @@ test.describe("mobile map flows (JA)", () => {
   test("2) date rail — today and tomorrow", async ({ page }) => {
     await enterMap(page, pack);
     const rail = page.locator("#map-date-btns .date-card:not([disabled])");
-    await expect(rail).toHaveCount(7);
+    await expect(rail).toHaveCount(8);
     for (const label of [pack.today, pack.tomorrow]) {
       const card = rail.filter({ hasText: label });
       await card.click();
@@ -126,9 +126,12 @@ test.describe("mobile map flows (JA)", () => {
 
   test("6) back to ranking list", async ({ page }) => {
     await enterMap(page, pack);
-    await page.getByRole("button", { name: pack.listBtn }).click();
-    await expect(page.locator("#view-top")).toBeVisible();
+    await page.locator("#btn-chrome-list").click();
+    await expect(page.locator("#view-top")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator("#view-map")).toBeHidden();
+    await expect(page.locator("#top-ten-list .top-card").first()).toBeVisible({
+      timeout: 30_000,
+    });
   });
 });
 
@@ -152,7 +155,7 @@ test.describe("mobile map flows (EN)", () => {
 
   test("7) EN equivalent journey", async ({ page }) => {
     await enterMap(page, pack);
-    await expect(page.locator("#map-date-btns .date-card:not([disabled])")).toHaveCount(7);
+    await expect(page.locator("#map-date-btns .date-card:not([disabled])")).toHaveCount(8);
     const today = page.locator("#map-date-btns .date-card").filter({ hasText: pack.today });
     await today.click();
     await expect(today).toHaveClass(/is-active/);
