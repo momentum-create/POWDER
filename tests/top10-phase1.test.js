@@ -35,6 +35,18 @@ test("phase2.1: JA/EN load measurement-display helper", () => {
   }
 });
 
+test("phase3.1: JA/EN VPFD prefetch suspends nested renderTop10", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/top-render-guard\.js/);
+    assert.match(html, /scripts\/lib\/jma-vpfd-prefetch\.js/);
+    assert.match(html, /TopRenderGuard\.enterRender\(\)/);
+    assert.match(html, /TopRenderGuard\.leaveRender\(\)/);
+    assert.match(html, /JmaVpfdPrefetch\.afterTop10Paint\(top10, getResortJmaClass10Code\)/);
+    assert.match(html, /TopRenderGuard\.isSuspended\(\)/);
+  }
+});
+
 test("phase3.0: decision card spec exists and TOP is not wired", () => {
   const spec = read("docs/DECISION-CARD-SPEC.md");
   assert.match(spec, /629528ac/);
