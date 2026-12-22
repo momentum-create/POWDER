@@ -16,6 +16,8 @@ const outPath = path.join(__dirname, "..", "data", "weather.json");
 const FETCH_TIMEOUT_MS = 8000;
 // 同時並列度。Open-Meteo 無料枠の許容内 (実測 ~600 req/min) で安全圏。
 const CONCURRENCY = 8;
+const MAX_FETCH_RETRIES = 2;
+const RETRY_DELAY_MS = 400;
 
 function extractResorts(html) {
   const startMarker = "const RESORTS = ";
@@ -99,15 +101,53 @@ function buildUrl(r) {
   );
 }
 
-async function fetchOne(r) {
+function loadPreviousCache() {
+  try {
+    return JSON.parse(fs.readFileSync(outPath, "utf8"));
+  } catch (_) {
+    return {};
+  }
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchOne(r, attempt = 1) {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
     const res = await fetch(buildUrl(r), { signal: ac.signal });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error(
+        `fetch fail resort=${r.id} status=${res.status} attempt=${attempt}`,
+      );
+      if (attempt < MAX_FETCH_RETRIES) {
+        await sleep(RETRY_DELAY_MS * attempt);
+        return fetchOne(r, attempt + 1);
+      }
+      return null;
+    }
     const data = await res.json();
+    if (data?.error) {
+      console.error(
+        `fetch fail resort=${r.id} api=${data.reason || data.error} attempt=${attempt}`,
+      );
+      if (attempt < MAX_FETCH_RETRIES) {
+        await sleep(RETRY_DELAY_MS * attempt);
+        return fetchOne(r, attempt + 1);
+      }
+      return null;
+    }
     return processApiResponse(data);
-  } catch (_) {
+  } catch (err) {
+    console.error(
+      `fetch fail resort=${r.id} err=${err?.name || err} attempt=${attempt}`,
+    );
+    if (attempt < MAX_FETCH_RETRIES) {
+      await sleep(RETRY_DELAY_MS * attempt);
+      return fetchOne(r, attempt + 1);
+    }
     return null;
   } finally {
     clearTimeout(timer);
@@ -142,13 +182,38 @@ async function main() {
   const resorts = extractResorts(html);
   if (!fs.existsSync(path.dirname(outPath))) fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
+  const previous = loadPreviousCache();
   const startedAt = Date.now();
   const cache = await runPool(resorts);
+  let keptPrevious = 0;
+  for (const r of resorts) {
+    if (!cache[r.id] && previous[r.id]) {
+      cache[r.id] = previous[r.id];
+      keptPrevious++;
+    }
+  }
   const elapsedSec = Math.round((Date.now() - startedAt) / 1000);
 
   fs.writeFileSync(outPath, JSON.stringify(cache), "utf8");
-  const ok = Object.keys(cache).filter((k) => cache[k]).length;
-  console.error("Wrote", outPath, ok, "/", resorts.length, "resorts in", elapsedSec, "s");
+  const ok = Object.values(cache).filter((v) => v).length;
+  const fresh = ok - keptPrevious;
+  console.error(
+    "Wrote",
+    outPath,
+    ok,
+    "/",
+    resorts.length,
+    "resorts in",
+    elapsedSec,
+    "s",
+    "(fresh",
+    fresh,
+    "kept_previous",
+    keptPrevious + ")",
+  );
+  if (ok < resorts.length) {
+    console.error("WARN: incomplete weather cache", ok, "of", resorts.length);
+  }
 }
 
 main().catch((e) => {
