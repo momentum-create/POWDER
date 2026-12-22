@@ -29,6 +29,12 @@ test("phase1: observed sort gated to yesterday and today", () => {
   assert.match(html, /if\(targetDayOffset>=1\) return null;/);
 });
 
+test("phase2.1: JA/EN load measurement-display helper", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    assert.match(read(f), /scripts\/lib\/measurement-display\.js/);
+  }
+});
+
 test("phase1: yesterday chip snow uses offset 0 only", () => {
   const html = read("index.html");
   assert.match(html, /getRegionPrevDaySnowForResorts\(0, railResorts\)/);

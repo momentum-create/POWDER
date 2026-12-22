@@ -37,7 +37,9 @@
     var isWet = totalWater >= 0.1 && rainRatio > 0.3;
     var isRainDominant = rainRatio > 0.7;
     var state;
-    if (missing || totalWater < 0.1) {
+    if (missing) {
+      state = isJa ? "データなし" : "no data";
+    } else if (totalWater < 0.1) {
       state = isJa ? "降雪なし" : "no precipitation";
     } else if (isRainDominant) {
       state = isJa ? "雨" : "rain";
