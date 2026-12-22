@@ -772,16 +772,6 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-card-pref{font-size:11px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-top:2px}
 .view-top .top-card-meta{font-size:14px;color:var(--text-dim);margin-top:8px;display:flex;gap:12px;flex-wrap:wrap}
 .view-top .top-card-meta--yesterday{font-size:13px;line-height:1.45}
-.view-top .top-card-decision{margin-top:8px;font-size:12px;line-height:1.4;color:var(--text-dim)}
-.view-top .top-card-decision__head{color:var(--accent2);font-weight:700;font-size:11px;margin-bottom:2px}
-.view-top .top-card-decision__row--snow{color:var(--text);font-weight:600}
-.view-top .top-card-decision__row--wind{font-size:11px}
-.view-top .top-card-decision__foot{font-size:10px;opacity:.85;margin-top:4px}
-.view-top .top-card-decision__foot a{color:var(--accent);text-decoration:none}
-.view-top .top-favorites-compare{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
-.view-top .top-fav-chip{font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--navy2);color:var(--text);cursor:pointer}
-.view-top .top-fav-btn{margin-left:6px;font-size:12px;opacity:.7;background:none;border:none;cursor:pointer;color:var(--accent)}
-.view-top .top-card-stale-hint{font-size:10px;color:var(--accent2);margin-left:6px}
 .view-top .top-card-score--muted{opacity:.55}
 .view-top .top-card-score{text-align:right;flex-shrink:0}
 .view-top .top-card-score-num{font-family:"Space Mono",monospace;font-size:26px;font-weight:700;line-height:1}
@@ -2303,7 +2293,6 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     <p class="top-updated" id="top-updated"></p>
   </section>
   <div class="top-ten-wrap">
-    <div class="top-favorites-compare" id="top-favorites-compare" hidden></div>
     <div class="top-ten-list" id="top-ten-list"></div>
   </div>
   <div class="top-cta-wrap">
@@ -2531,9 +2520,6 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 <script src="scripts/amedas-windows.js"></script>
 <script src="scripts/amedas-nearby.js"></script>
 <script src="scripts/snow-outlook.js"></script>
-<script src="scripts/lib/target-day.js"></script>
-<script src="scripts/lib/decision-display.js"></script>
-<script src="scripts/lib/jma-vpfd-wind.js"></script>
 <script src="scripts/lib/wind-bands-display.js"></script>
 <script>
 // ─── Data ─────────────────────────────────────────────────────
@@ -2579,16 +2565,8 @@ const INITIAL_FETCH_IDS = [19, 324, 300, 203]; // ニセコHANAZONO, かぐら, 
 const weatherCache = {};   // id -> {daily:{time,snowfall_sum,wind_speed_10m_max,...}}
 function seedWeatherCacheFromJson(obj){
   if(!obj||typeof obj!=="object") return 0;
-  if(obj._meta){
-    weatherCacheMeta=obj._meta;
-    if(obj._meta.fetched_at){
-      const fd=new Date(obj._meta.fetched_at);
-      if(!isNaN(fd.getTime())) lastDataUpdated=fd;
-    }
-  }
   let n=0;
   for(const key of Object.keys(obj)){
-    if(key==="_meta"||key.charAt(0)==="_") continue;
     const entry=obj[key];
     if(entry==null||entry==="loading") continue;
     const id=Number(key);
@@ -2617,9 +2595,6 @@ const weatherJsonLoadPromise=fetch("data/weather.json").then(function(r){
 let jmaSnowCache = {};     // id -> { depth_cm, station_name, observed_at }（気象庁・日1回取得の積雪）
 let jmaMeshSnowCache = {}; // resortId -> { cm, at }（JMAメッシュ推定・将来拡張）
 let resortSnowMetadata = {}; // id -> { snow_lat, snow_lng, snow_repr_elev_m }
-let resortJmaClass10 = {};
-let jmaVpfdCache = {};
-let weatherCacheMeta = null;
 let resortSnowPublishedIds = new Set();
 let jmaMeshLut = null;
 let jmaMeshRefreshInFlight = false;
@@ -2898,7 +2873,7 @@ function formatOperatingPeriod(open, close){
 }
 
 // ─── State ─────────────────────────────────────────────────────
-let targetDayOffset = 0;  // 初回は時刻で TargetDay.defaultTargetDayOffset
+let targetDayOffset = -1;  // トップ初回は「昨日」の観測降雪を表示
 let activeRegion = "all";
 let topActiveRegion = "all";  // トップ画面用エリア絞り
 const REGION_LABELS = { all:"全国", hokkaido:"北海道", tohoku:"東北", niigata:"新潟", nagano:"長野", chubu:"中部", kanto:"関東", kansai:"関西", chugoku:"中国・四国" };
@@ -2944,13 +2919,7 @@ function setTargetDayOffset(offset){
   if(Number.isNaN(n) || n<-1 || n>6) return;
   if(n===targetDayOffset) return;
   targetDayOffset = n;
-  try{
-    localStorage.setItem("powder.targetDayOffset", String(n));
-    if(typeof TargetDay!=="undefined"){
-      const base=TargetDay.jstDayStartMs(Date.now());
-      localStorage.setItem("powder.targetDateIso", TargetDay.offsetToIso(base, n));
-    }
-  }catch(e){}
+  try{ localStorage.setItem("powder.targetDayOffset", String(n)); }catch(e){}
   if(n===-1){
     topSortMode = "observed";
     sortMode = "observed";
@@ -3060,10 +3029,10 @@ function getPrevDayDisplayForResort(id, dayOffset, daily, resort, _yesterdayAlia
   const snowArr = phase.snowMm||daily.hourly_snowfall;
   const sum = function(arr,a,b){ let s=0; for(let i=a;i<b&&i<arr.length;i++) s+=(arr[i]||0); return s; };
   const basePrev = (dayIdx-1)*24;
-  const h15 = sum(snowArr, basePrev+15, basePrev+18);
-  const h18 = sum(snowArr, basePrev+18, basePrev+24);
-  const totalClose = sum(snowArr, basePrev+15, basePrev+24);
-  const total24h = sum(snowArr, basePrev+0, basePrev+24);
+  const h15 = sum(snowArr, basePrev+15, basePrev+18)/10;
+  const h18 = sum(snowArr, basePrev+18, basePrev+24)/10;
+  const totalClose = sum(snowArr, basePrev+15, basePrev+24)/10;
+  const total24h = sum(snowArr, basePrev+0, basePrev+24)/10;
   const d = getDates()[dayOffset-1];
   const jst = d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}` : null;
   return { total:totalClose, totalClose, total24h, h15_18:h15, h18_24:h18, h12_18:h15, jst, sourceLabel:"D-1予測", sourceNearby:false, sourceKind:"forecast", ruleTitle:"Open-Meteo予測の前日(D-1)。0–24時と15–24時を別表示。" };
@@ -3576,9 +3545,6 @@ function jmaObsInPriorityBand(jma){
 // APIが past_days=1 で8日分返す場合: index 0=前日, 1=今日,…。UIの dayOffset 0=今日 → dayIndex 1
 function getDayIndex(daily, dayOffset){
   if(dayOffset===-1) return null;
-  if(typeof TargetDay!=="undefined"){
-    return TargetDay.getDayIndex(daily, dayOffset, TargetDay.jstDayStartMs(Date.now()));
-  }
   if(!daily||!daily.snowfall_sum) return dayOffset;
   return dayOffset + (daily.snowfall_sum.length > 7 ? 1 : 0);
 }
@@ -3587,7 +3553,7 @@ function getSnowfallAdjusted(daily, resort, dayOffset){
   if(!daily||!daily.snowfall_sum) return null;
   const idx = getDayIndex(daily, dayOffset);
   const raw = daily.snowfall_sum[idx]||0;
-  return raw;
+  return raw * elevationFactor(resort);
 }
 function classifyPhase(tempC, snowMm, totalMm){
   if(totalMm<=0) return { snowMmEff: 0, rainMmEff: 0, phase: "none" };
@@ -3638,12 +3604,6 @@ function getHourlyPhaseArrays(daily, resort){
   }
   return { snowMm, rainMm, tempC };
 }
-/** Open-Meteo hourly snowfall is cm. Timeline segments use snowCm or legacy snowMm (also cm). */
-function segmentSnowCm(seg){
-  if(!seg) return 0;
-  if(seg.snowCm!=null && Number.isFinite(seg.snowCm)) return seg.snowCm;
-  return Number(seg.snowMm)||0;
-}
 function getLast24hModelSnowCm(daily, resort){
   const t = daily?.hourly_time;
   const s = daily?.hourly_snowfall;
@@ -3662,7 +3622,7 @@ function getLast24hModelSnowCm(daily, resort){
   const to = Math.min(idxNow+1, s.length);
   let sum=0;
   for(let i=from;i<to;i++) sum += (s[i]||0);
-  const cm = sum * elevationFactor(resort);
+  const cm = (sum/10) * elevationFactor(resort);
   return cm;
 }
 // 表示用：自データが無い/0で近くに降雪予報がある場合は付近の値を標高補正して参照（2kmで24cm vs 0cm のような差を緩和）
@@ -4121,24 +4081,10 @@ function setTopActiveRegion(reg){
 }
 function loadTopPrefsFromStorage(){
   try{
-    let storedDay = false;
-    if(typeof TargetDay!=="undefined"){
-      const iso = localStorage.getItem("powder.targetDateIso");
-      if(iso){
-        const base = TargetDay.jstDayStartMs(Date.now());
-        const off = TargetDay.isoToOffset(base, iso);
-        if(off!=null && off>=-1 && off<=6){ targetDayOffset = off; storedDay = true; }
-      }
-    }
-    if(!storedDay){
-      const day = localStorage.getItem("powder.targetDayOffset");
-      if(day!=null){
-        const n = parseInt(day,10);
-        if(!Number.isNaN(n) && n>=-1 && n<=6) targetDayOffset = n;
-        else if(typeof TargetDay!=="undefined") targetDayOffset = TargetDay.defaultTargetDayOffset(Date.now());
-      }else if(typeof TargetDay!=="undefined"){
-        targetDayOffset = TargetDay.defaultTargetDayOffset(Date.now());
-      }
+    const day = localStorage.getItem("powder.targetDayOffset");
+    if(day!=null){
+      const n = parseInt(day,10);
+      if(!Number.isNaN(n) && n>=-1 && n<=6) targetDayOffset = n;
     }
     if(targetDayOffset===-1) topSortMode = "observed";
     const s = localStorage.getItem("powder.topSort");
@@ -4150,152 +4096,6 @@ function loadTopPrefsFromStorage(){
     const reg = localStorage.getItem("powder.topRegion");
     if(reg && typeof reg==="string" && REGION_LABELS[reg]) topActiveRegion = reg;
   }catch(e){}
-}
-
-function getResortJmaClass10(id){
-  const m = resortJmaClass10[String(id)];
-  return m && m.class10 ? m : null;
-}
-function fetchJmaVpfd(class10){
-  if(!class10) return Promise.resolve(null);
-  if(jmaVpfdCache[class10]) return Promise.resolve(jmaVpfdCache[class10]);
-  return fetch("https://www.jma.go.jp/bosai/jmatile/data/wdist/VPFD/"+class10+".json")
-    .then(function(r){ return r.ok?r.json():null; })
-    .then(function(j){ if(j) jmaVpfdCache[class10]=j; return j; })
-    .catch(function(){ return null; });
-}
-function windBandsMorningDayKm(daily, dayOffset){
-  if(!daily||!Array.isArray(daily.wind_bands)||!daily.wind_bands[dayOffset]) return {morning:null,daytime:null};
-  const bands = daily.wind_bands[dayOffset];
-  const morning = bands[1] && bands[1].wind_speed_10m_max!=null ? bands[1].wind_speed_10m_max : null;
-  let daytime = null;
-  for(let i=2;i<=4;i++){
-    const w = bands[i] && bands[i].wind_speed_10m_max;
-    if(w!=null) daytime = daytime==null?w:Math.max(daytime,w);
-  }
-  return {morning, daytime};
-}
-function jmaMorningDayWindForResort(resortId, dayOffset){
-  const info = getResortJmaClass10(resortId);
-  if(!info || !jmaVpfdCache[info.class10] || typeof JmaVpfdWind==="undefined") return null;
-  const parsed = JmaVpfdWind.parseVpfd(jmaVpfdCache[info.class10]);
-  if(!parsed) return null;
-  const iso = typeof TargetDay!=="undefined"
-    ? TargetDay.offsetToIso(TargetDay.jstDayStartMs(Date.now()), dayOffset)
-    : null;
-  if(!iso) return null;
-  const w = JmaVpfdWind.morningDaytimeKmh(parsed, iso);
-  return { morning: w.morning, daytime: w.daytime, areaName: info.areaName };
-}
-function rainDominanceForDay(daily, resort, dayOffset){
-  const phase = getHourlyPhaseArrays(daily, resort);
-  if(!phase.rainMm || !phase.snowMm) return null;
-  const idx = getDayIndex(daily, dayOffset);
-  if(idx==null) return null;
-  const base = idx*24;
-  let rain=0, snow=0;
-  for(let h=base;h<base+24&&h<phase.rainMm.length;h++){
-    rain += phase.rainMm[h]||0;
-    snow += phase.snowMm[h]||0;
-  }
-  const t = rain+snow;
-  if(t<0.3) return null;
-  const ratio = rain/t;
-  if(ratio>0.7) return "dominant";
-  if(ratio>0.3) return "wet";
-  return null;
-}
-function buildTopCardDecision(r, daily, yesterdayView){
-  const isJa = true;
-  const DD = typeof DecisionDisplay!=="undefined" ? DecisionDisplay : null;
-  const off = targetDayOffset;
-  const obsCm = !yesterdayView && off>=0 && off<=1 ? observedSnowCm(r.id) : null;
-  const snowD = getSnowfallForDisplay(r.id, off);
-  const modelCm = snowD.cm;
-  const pdY = yesterdayView ? getPrevDayDisplayForResort(r.id, 0, daily, r) : null;
-  let overnightLine = "";
-  if(yesterdayView && pdY){
-    overnightLine = "夜の新雪 "+formatPrevDaySnowPairText(pdY, false)+(pdY.sourceNearby?"（付近）":"")+(pdY.sourceLabel?" · "+pdY.sourceLabel:"");
-  }else if(obsCm!=null){
-    overnightLine = "夜の新雪 "+obsCm+"cm · 実測（営業終了後）";
-  }
-  let daytimeLine = "";
-  if(!yesterdayView && modelCm!=null && DD){
-    daytimeLine = (off===0?"日中 ":"予測 ")+DD.formatSnowByLead(off, modelCm, true)+(obsCm!=null?" · モデル残り":(off<=1?" · 予測":""));
-  }
-  let morning=null, daytime=null, areaName=null;
-  const jmaW = !yesterdayView && off>=0 && off<=1 ? jmaMorningDayWindForResort(r.id, off) : null;
-  if(jmaW){ morning=jmaW.morning; daytime=jmaW.daytime; areaName=jmaW.areaName; }
-  else if(daily && !yesterdayView && off>=0 && off<=1){
-    const wb = windBandsMorningDayKm(daily, off);
-    morning=wb.morning; daytime=wb.daytime;
-  }
-  const windLine = DD && (morning!=null||daytime!=null) ? DD.formatWindBandLine(morning, daytime, true) : "";
-  const headline = DD ? DD.windCautionHeadline(morning, daytime, true) : "";
-  const rainRisk = daily && !yesterdayView ? rainDominanceForDay(daily, r, off) : null;
-  let tempRainLine = "";
-  if(daily && !yesterdayView){
-    const tmin = daily.temperature_2m_min && getDayIndex(daily,off)!=null ? Math.round(daily.temperature_2m_min[getDayIndex(daily,off)]??0) : null;
-    tempRainLine = rainRisk==="dominant" ? "雨混じり注意" : (rainRisk==="wet" ? "湿った雪の可能性" : "雨なし")+(tmin!=null?" · 最低 "+tmin+"℃":"");
-  }
-  if(areaName && windLine) tempRainLine = (tempRainLine?tempRainLine+" · ":"")+"気象庁·"+areaName;
-  let foot = "";
-  if(r.url) foot += '<a href="'+String(r.url).replace(/"/g,"%22")+'" target="_blank" rel="noopener">公式</a>';
-  foot += (foot?" · ":"")+'<a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener">警報</a>';
-  foot += ' · <a href="https://www.jartic.or.jp/" target="_blank" rel="noopener">道路</a>';
-  if(daily && daily.fetched_at){
-    const ft=new Date(daily.fetched_at);
-    if(!isNaN(ft.getTime())) foot += (foot?" · ":"")+"予報 "+ft.getHours().toString().padStart(2,"0")+":"+ft.getMinutes().toString().padStart(2,"0")+"取得";
-  }else if(weatherCacheMeta && weatherCacheMeta.fetched_at){
-    const ft=new Date(weatherCacheMeta.fetched_at);
-    if(!isNaN(ft.getTime())) foot += (foot?" · ":"")+"予報 "+ft.getHours().toString().padStart(2,"0")+":"+ft.getMinutes().toString().padStart(2,"0")+"取得";
-  }
-  if(typeof TargetDay!=="undefined" && daily && TargetDay.isWeatherStaleForToday(daily)){
-    foot += " · 日付要確認";
-  }
-  return DD ? DD.topCardDecisionHtml({ headline, overnightLine, daytimeLine, windLine, tempRainLine, footerLine: foot, isJa }) : "";
-}
-const FAVORITES_LS_KEY = "powder.favorites";
-function loadFavoriteIds(){
-  try{
-    const a = JSON.parse(localStorage.getItem(FAVORITES_LS_KEY)||"[]");
-    return Array.isArray(a) ? a.map(Number).filter(Number.isFinite).slice(0,3) : [];
-  }catch(e){ return []; }
-}
-function toggleFavoriteResort(id, ev){
-  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
-  const ids = loadFavoriteIds();
-  const i = ids.indexOf(id);
-  if(i>=0) ids.splice(i,1);
-  else{ ids.push(id); if(ids.length>3) ids.shift(); }
-  try{ localStorage.setItem(FAVORITES_LS_KEY, JSON.stringify(ids)); }catch(e){}
-  renderFavoritesCompare();
-  if(!shouldDeferTop10Render()) renderTop10();
-}
-function renderFavoritesCompare(){
-  const el = document.getElementById("top-favorites-compare");
-  if(!el) return;
-  const ids = loadFavoriteIds().filter(function(id){ return RESORT_MAP[id]; });
-  if(ids.length<2){ el.hidden = true; el.innerHTML = ""; return; }
-  el.hidden = false;
-  el.innerHTML = '<div class="top-card-decision__foot" style="margin:0 0 4px">お気に入り比較（最大3）</div>'+
-    ids.map(function(id){
-      const r = RESORT_MAP[id];
-      const obs = observedSnowCm(id);
-      const snow = obs!=null ? obs+"cm" : "—";
-      return '<button type="button" class="top-fav-chip" onclick="showMapView('+id+')">'+r.name+" · "+snow+"</button>";
-    }).join("");
-}
-function prefetchJmaVpfdForResorts(resorts){
-  const codes = new Set();
-  resorts.forEach(function(r){
-    const c = getResortJmaClass10(r.id);
-    if(c && c.class10) codes.add(c.class10);
-  });
-  if(!codes.size) return Promise.resolve();
-  return Promise.all([...codes].map(fetchJmaVpfd)).then(function(){
-    if(!shouldDeferTop10Render()) renderTop10();
-  });
 }
 
 // ─── Top 10 ranking (トップ用) ─────────────────────────────────
@@ -4376,12 +4176,7 @@ function renderTop10(){
     const t = lastDataUpdated || new Date();
     const hh = t.getHours().toString().padStart(2,"0");
     const mm = t.getMinutes().toString().padStart(2,"0");
-    let staleHint = "";
-    const sampleDaily = withData[0] && weatherCache[withData[0].id];
-    if(typeof TargetDay!=="undefined" && sampleDaily && TargetDay.isWeatherStaleForToday(sampleDaily)){
-      staleHint = " · 予報日がずれている可能性";
-    }
-    updEl.textContent = `最終更新: ${hh}:${mm} 時点${staleHint}`;
+    updEl.textContent = `最終更新: ${hh}:${mm} 時点`;
   }
 
   const listEl = document.getElementById("top-ten-list");
@@ -4441,36 +4236,37 @@ function renderTop10(){
   const yesterdayView = targetDayOffset===-1;
   listEl.innerHTML = top10.map((r,i)=>{
     const daily = weatherCache[r.id];
-    const ps = yesterdayView ? null : calcPowderScore(daily,r,targetDayOffset);
+    const ps = calcPowderScore(daily,r,targetDayOffset);
     const rank = i+1;
     const rankClass = rank===1?"top-1":rank===2?"top-2":rank===3?"top-3":"";
-    const decisionHtml = buildTopCardDecision(r, daily, yesterdayView);
-    const obsCm = !yesterdayView && (targetDayOffset===0||targetDayOffset===1) ? observedSnowCm(r.id) : null;
-    const jmaW = !yesterdayView ? jmaMorningDayWindForResort(r.id, targetDayOffset) : null;
-    const wb = daily && !yesterdayView ? windBandsMorningDayKm(daily, targetDayOffset) : null;
-    const windDay = (jmaW && jmaW.daytime!=null) ? jmaW.daytime : (wb ? wb.daytime : null);
-    const rainRisk = daily && !yesterdayView ? rainDominanceForDay(daily, r, targetDayOffset) : null;
-    const verdict = (typeof DecisionDisplay!=="undefined")
-      ? DecisionDisplay.glanceVerdictFromInputs({ score: ps?ps.score:null, overnightCm: obsCm, windDayKmh: windDay, rainRisk, isJa: true })
-      : (ps ? scoreGrade(ps.score) : "観測");
+    const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
+    const snowCm = snowD.cm!=null ? Math.round(snowD.cm) : null;
+    const pdY = yesterdayView ? getPrevDayDisplayForResort(r.id, 0, daily, r) : null;
+  const pairTxt = pdY ? formatPrevDaySnowPairText(pdY, false) : "—";
+  const srcLbl = pdY && pdY.sourceLabel ? " · "+pdY.sourceLabel : "";
+  const nearLbl = pdY && pdY.sourceNearby ? "（付近）" : "";
+    const tempMin = Math.round(daily.temperature_2m_min[getDayIndex(daily,targetDayOffset)]??0);
+    const sw = ps.summitWind;
+    const wDir = windDir(sw.summitDir);
     const inSeason = isResortInSeason(r);
+    const metaHtml = yesterdayView
+      ? `<div class="top-card-meta top-card-meta--yesterday">❄ ${pairTxt}${nearLbl}${srcLbl}</div>`
+      : `<div class="top-card-meta">❄️ ${snowCm!=null?snowCm+"cm":"—"} · 💨 山頂~${sw.summit}km/h${wDir?" "+wDir:""} · 🌡️ ${tempMin}°C</div>`;
     const scoreHtml = yesterdayView
       ? `<div class="top-card-score top-card-score--muted" title="昨日表示では観測降雪順が基準です"><div class="top-card-score-num">—</div><div class="top-card-score-label">観測</div></div>`
-      : `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${ps?ps.score:"—"}</div><div class="top-card-score-label">${verdict}</div></div>`;
+      : `<div class="top-card-score ${scoreClass(ps.score)}"><div class="top-card-score-num">${ps.score}</div><div class="top-card-score-label">${scoreGrade(ps.score)}</div></div>`;
     return `<div class="top-card ${inSeason?"":"operating-closed"}" onclick="showMapView(${r.id})">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
-        <div class="top-card-name">${r.name}${loadFavoriteIds().includes(r.id)?" ★":""}<button type="button" class="top-fav-btn" title="お気に入り（比較用・最大3）" onclick="toggleFavoriteResort(${r.id}, event)">☆</button>${inSeason?"":' <span class="badge-closed">営業期間外</span>'}</div>
+        <div class="top-card-name">${r.name}${inSeason?"":' <span class="badge-closed">営業期間外</span>'}</div>
         <div class="top-card-pref">${r.pref} · TOP ${r.elevation?.top||"-"}m</div>
-        ${decisionHtml}
+        ${metaHtml}
       </div>
       ${scoreHtml}
     </div>`;
   }).join("");
   renderDateButtonsInto("top-date-btns");
   syncDateButtonsActive();
-  prefetchJmaVpfdForResorts(top10);
-  renderFavoritesCompare();
 }
 
 // ─── Render list ───────────────────────────────────────────────
@@ -4640,7 +4436,7 @@ function renderList(){
         let prevRainMm = [];
         let prevMissing = [];
         if(bandPack){
-          prevSnowMm = [ bandPack.a||0, bandPack.b||0 ];
+          prevSnowMm = [ (bandPack.a||0)*10, (bandPack.b||0)*10 ];
           prevRainMm = [ 0, 0 ];
           prevSegsCm = [ bandPack.a, bandPack.b ];
           prevLabels = bandPack.labels;
@@ -4661,10 +4457,10 @@ function renderList(){
         const totalMm = segsSnowMm.reduce((a,b)=>a+b,0);
         let segsCm;
         if(totalMm>0 && dailySnowCm!=null && dailySnowCm>=0){
-          const scale = dailySnowCm/totalMm;
-          segsCm = segsSnowMm.map(cm=> cm*scale );
+          const scale = (dailySnowCm*10)/totalMm;
+          segsCm = segsSnowMm.map(mm=> (mm*scale)/10 );
         } else {
-          segsCm = segsSnowMm.map(cm=>cm);
+          segsCm = segsSnowMm.map(mm=>mm/10);
         }
         const labels = ["0-5時","6-10時","11-15時","16-20時","21-24時"];
         // 翌日 0-5時・5-10時（ナイター後の続きなど）
@@ -4677,7 +4473,7 @@ function renderList(){
           const nextRainHours = rainArr.slice((dayIdx+1)*24,(dayIdx+1)*24+5);
           nextSnowMm = [ seg(nextSnowHours,0,5) ];
           nextRainMm = [ seg(nextRainHours,0,5) ];
-          nextSegsCm = nextSnowMm.map(cm=>cm);
+          nextSegsCm = nextSnowMm.map(mm=>mm/10);
           nextLabels = ["翌日0-5"];
         }
         const totalDisplay = segsCm.reduce((a,b)=>a+b,0);
@@ -4691,7 +4487,7 @@ function renderList(){
         const allRainMm = [...prevRainMm,...segsRainMm,...nextRainMm];
         const allMissing = [...prevMissing, ...new Array(segsCm.length).fill(false), ...new Array(nextSegsCm.length).fill(false)];
         // 高さ基準は雪cmと雨相当の大きい方（雨だけの時間帯も潰さない）
-        const scaleBase = Math.max(0.1, ...allCm.map((cm,i)=> Math.max(cm||0, (allSnowMm[i]||0)+(allRainMm[i]||0)/10)));
+        const scaleBase = Math.max(0.1, ...allCm.map((cm,i)=> Math.max(cm||0, ((allSnowMm[i]||0)+(allRainMm[i]||0))/10)));
         const dayStartIdx = prevLabels.length;
         const nextStartIdx = prevLabels.length + 5;
         const hourlyId = `hourly-${r.id}`;
@@ -4747,11 +4543,11 @@ function renderList(){
             const prevStart = Math.max(0,(dayIdx-1)*24+14);
             const prevEnd = Math.max(prevStart,dayIdx*24+6);
             const prevNightMm = sumRange(snowArr,prevStart,prevEnd);
-            const prevNightCm = prevNightMm;
+            const prevNightCm = prevNightMm/10;
             const dayBase = dayIdx*24;
             const daySnowMm = sumRange(snowArr,dayBase,dayBase+24);
             const dayRainMm = sumRange(rainArr,dayBase,dayBase+24);
-            const daySnowCmFromHourly = daySnowMm;
+            const daySnowCmFromHourly = daySnowMm/10;
             const daySnowCm = getSnowfallAdjusted(daily,r,targetDayOffset);
             const useDaySnowCm = daySnowCm!=null ? daySnowCm : daySnowCmFromHourly;
             const totalMm = daySnowMm+dayRainMm;
@@ -5170,18 +4966,18 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
 
   const segments = [];
   const seg = (from, to) => {
-    let snowCm = 0, rainMm = 0;
+    let snowMm = 0, rainMm = 0;
     for(let i = from; i < to && i < snowArr.length; i++){
-      snowCm += snowArr[i] || 0;
+      snowMm += snowArr[i] || 0;
       rainMm += rainArr[i] || 0;
     }
-    segments.push({ snowCm, rainMm });
+    segments.push({ snowMm, rainMm });
   };
   {
     const bandPack = typeof SnowOutlook!=="undefined" ? SnowOutlook.prevBands(jpdPop, isJa?"ja":"en", targetDayOffset) : null;
     if(bandPack){
-      segments.push({ snowCm: bandPack.a||0, rainMm: 0, missing: !!bandPack.missing[0] });
-      segments.push({ snowCm: bandPack.b||0, rainMm: 0, missing: !!bandPack.missing[1] });
+      segments.push({ snowMm: (bandPack.a||0) * 10, rainMm: 0, missing: !!bandPack.missing[0] });
+      segments.push({ snowMm: (bandPack.b||0) * 10, rainMm: 0, missing: !!bandPack.missing[1] });
     } else {
       segments.push({ snowMm: 0, rainMm: 0, missing: true });
       segments.push({ snowMm: 0, rainMm: 0, missing: true });
@@ -5210,14 +5006,14 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     <span><i class="next" aria-hidden="true"></i><span>${t.legNext}</span></span>
   </div><div class="tl-scroll" role="list" aria-label="${escapeHtmlAttr(t.tlList)}">`;
   segments.forEach((s, idx) => {
-    const snowCm = segmentSnowCm(s);
-    const totalWater = snowCm + (s.rainMm||0);
+    const snowCm = s.snowMm / 10;
+    const totalWater = s.snowMm + s.rainMm;
     const rainRatio = totalWater > 0 ? s.rainMm / totalWater : 0;
     let icon = "";
     if(totalWater >= 0.1){
       if(rainRatio > 0.7) icon = "🌧";
       else if(rainRatio > 0.3) icon = "❄🌧";
-      else if(snowCm > 0) icon = "❄";
+      else if(s.snowMm > 0) icon = "❄";
     }
     const missing = !!s.missing;
     const band = idx <= 1 ? "band-prev" : (idx >= segments.length - 1 ? "band-next" : "band-day");
@@ -5482,21 +5278,21 @@ function selectResort(id, opts){
     if(Array.isArray(snowArr)){
       const segments=[];
       const seg=(labelKey,from,to)=>{
-        let snowCm=0,rainMm=0;
+        let snowMm=0,rainMm=0;
         for(let i=from;i<to && i<snowArr.length;i++){
-          snowCm+=snowArr[i]||0;
+          snowMm+=snowArr[i]||0;
           rainMm+=rainArr[i]||0;
         }
-        segments.push({labelKey,snowCm,rainMm});
+        segments.push({labelKey,snowMm,rainMm});
       };
       {
         const bandPack = typeof SnowOutlook!=="undefined" ? SnowOutlook.prevBands(jpdPop, "ja", targetDayOffset) : null;
         if(bandPack){
-          segments.push({labelKey:bandPack.labels[0],snowCm:bandPack.a||0,rainMm:0,missing:!!bandPack.missing[0]});
-          segments.push({labelKey:bandPack.labels[1],snowCm:bandPack.b||0,rainMm:0,missing:!!bandPack.missing[1]});
+          segments.push({labelKey:bandPack.labels[0],snowMm:(bandPack.a||0)*10,rainMm:0,missing:!!bandPack.missing[0]});
+          segments.push({labelKey:bandPack.labels[1],snowMm:(bandPack.b||0)*10,rainMm:0,missing:!!bandPack.missing[1]});
         } else {
-          segments.push({labelKey:"前日15–18時（アメダス）",snowCm:0,rainMm:0,missing:true});
-          segments.push({labelKey:"前日18–24時（アメダス）",snowCm:0,rainMm:0,missing:true});
+          segments.push({labelKey:"前日15–18時（アメダス）",snowMm:0,rainMm:0,missing:true});
+          segments.push({labelKey:"前日18–24時（アメダス）",snowMm:0,rainMm:0,missing:true});
         }
       }
       const baseDay=dayIdx*24;
@@ -5509,20 +5305,20 @@ function selectResort(id, opts){
         const baseNext=(dayIdx+1)*24;
         seg("翌朝0-5",baseNext,baseNext+5);
       } else {
-        segments.push({labelKey:"翌朝0-5",snowCm:0,rainMm:0});
+        segments.push({labelKey:"翌朝0-5",snowMm:0,rainMm:0});
       }
-      const maxCm = Math.max(0.1, ...segments.map(s=> Math.max(segmentSnowCm(s), segmentSnowCm(s)+(s.rainMm||0)/10)));
+      const maxCm = Math.max(0.1, ...segments.map(s=> Math.max((s.snowMm||0)/10, ((s.snowMm||0)+(s.rainMm||0))/10)));
       const windNotePop = (typeof WindBandsDisplay!=="undefined") ? WindBandsDisplay.captionMorningNote(daily,targetDayOffset,true) : "";
       hourlyHtml = (windNotePop?`<div class="hourly-snow-caption" style="margin-bottom:4px">${windNotePop}</div>`:"")+`<div class="popup-hourly-strip">${hourlyPrecipLegendHtml("ja")}`;
       segments.forEach((s,segIdx)=>{
-        const snowCm=segmentSnowCm(s);
-        const rainCm=(s.rainMm||0)/10;
-        const totalWater=snowCm+(s.rainMm||0);
+        const snowCm=s.snowMm/10;
+        const rainCm=s.rainMm/10;
+        const totalWater=s.snowMm+s.rainMm;
         const missing = !!s.missing;
         const isObsSeg = /（アメダス）|（気象庁）/.test(String(s.labelKey));
-        const displayCm = Math.max(snowCm||0, snowCm+(s.rainMm||0)/10);
+        const displayCm = Math.max(snowCm||0, totalWater/10);
         const h = maxCm>0 ? Math.max(totalWater>=0.1?4:2, Math.round((displayCm||0.1)/maxCm*16)) : 2;
-        const fillStyle = precipBarFillStyle(snowCm, s.rainMm, { observation: isObsSeg });
+        const fillStyle = precipBarFillStyle(s.snowMm, s.rainMm, { observation: isObsSeg });
         const titleStr = isObsSeg
           ? (missing ? `${s.labelKey}: —（観測欠測）` : `${s.labelKey}: ${snowCm.toFixed(1)}cm`)
           : `${s.labelKey}: 雪${snowCm.toFixed(1)}cm / 雨${rainCm.toFixed(1)}cm`;
@@ -7429,10 +7225,9 @@ document.getElementById("view-map").style.display="none";
     fetch("data/resort-guides.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
     fetch("data/resort-snow-metadata.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
     fetch("data/jma-mesh-lut.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
-    fetch("data/resort-snow-published-ids.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
-    fetch("data/resort-jma-class10.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; })
+    fetch("data/resort-snow-published-ids.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; })
   ]).then(function(arr){
-    var jma=arr[1], resortSnow=arr[2], liftTimes=arr[3], operating=arr[4], prevHourly=arr[5], elevFactors=arr[6], resortGuides=arr[7], snowMeta=arr[8], meshLut=arr[9], publishedIds=arr[10], jmaClass10=arr[11];
+    var jma=arr[1], resortSnow=arr[2], liftTimes=arr[3], operating=arr[4], prevHourly=arr[5], elevFactors=arr[6], resortGuides=arr[7], snowMeta=arr[8], meshLut=arr[9], publishedIds=arr[10];
     if(jma&&typeof jma==="object"){ jmaSnowCache=jma; }
     if(prevHourly&&typeof prevHourly==="object"){ mergeJmaPrevDayHourlyPayload(prevHourly); }
     if(elevFactors&&typeof elevFactors==="object"){ elevationSnowFactors=elevFactors; }
@@ -7440,12 +7235,7 @@ document.getElementById("view-map").style.display="none";
     if(liftTimes&&typeof liftTimes==="object"){ liftTimesCache=liftTimes; }
     if(operating&&typeof operating==="object"){ operatingCache=operating; }
     if(resortGuides&&typeof resortGuides==="object"&&resortGuides.guides){ RESORT_GUIDES=resortGuides; }
-    if(snowMeta&&typeof snowMeta==="object"){
-      resortSnowMetadata = snowMeta.resorts && typeof snowMeta.resorts==="object" ? snowMeta.resorts : snowMeta;
-    }
-    if(jmaClass10&&typeof jmaClass10==="object"&&jmaClass10.resorts){
-      resortJmaClass10 = jmaClass10.resorts;
-    }
+    if(snowMeta&&typeof snowMeta==="object"){ resortSnowMetadata=snowMeta; }
     if(meshLut&&typeof meshLut==="object"){ jmaMeshLut=meshLut; }
     if(publishedIds&&Array.isArray(publishedIds.resort_ids)){
       resortSnowPublishedIds = new Set(publishedIds.resort_ids.map(function(n){ return Number(n); }).filter(function(n){ return Number.isFinite(n); }));

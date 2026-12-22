@@ -28,13 +28,10 @@ node scripts/fetch-jma-snow-tile-times.js
 
 ## 障害時の確認
 
-1. Actions の失敗ログ（Open-Meteo / 気象庁 CSV / JMA タイルの HTTP）。`fetch-weather-hourly.js` は失敗時に `resort=id status=…` を stderr に出し、成功分だけ更新・失敗分は前回の `weather.json` を維持する。
-2. `data/weather.json` の `_meta.fetched_at` と各リゾートの `fetched_at`、および `hourly_rain` / `hourly_temp_2m` の有無（雨注意・鮮度表示用）
-3. `data/resort-snow-metadata.json`（`npm run build:resort-metadata`）と `data/resort-jma-class10.json`（`npm run build:resort-jma-class10`）
-4. `data/weather.json` の最終コミット時刻（古いとクライアントは制限付き API 直叩きに寄る）
-5. `data/jma-snow-tile-times.json` の `generated_at`（古いとクライアントが JMA タイルを再プローブ）
-6. 本番の `Cache-Control`（Vercel `vercel.json` / `_headers`）と Service Worker `sw.js`（10 分 TTL）
-7. 予測精度の日次ログ: `npm run score:snow-forecast` → `data/snow-forecast-accuracy.json`
+1. Actions の失敗ログ（Open-Meteo / 気象庁 CSV / JMA タイルの HTTP）
+2. `data/weather.json` の最終コミット時刻（古いとクライアントは制限付き API 直叩きに寄る）
+3. `data/jma-snow-tile-times.json` の `generated_at`（古いとクライアントが JMA タイルを再プローブ）
+4. 本番の `Cache-Control`（Vercel `vercel.json` / `_headers`）と Service Worker `sw.js`（10 分 TTL）
 
 ## Reddit トラフィック時
 
