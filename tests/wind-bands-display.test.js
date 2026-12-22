@@ -43,3 +43,17 @@ test("bandForSegmentIndex maps today 6-10 to offset 0 band 1", () => {
   assert.equal(next.wind_speed_10m_max, 9);
   assert.equal(W.bandForSegmentIndex(daily, 2, W.DAY_BAND_START, 7), null);
 });
+
+test("wind_bands index follows stale 8-day snowfall_sum shift", () => {
+  const W = loadWindBands();
+  const daily = {
+    snowfall_sum: [0, 0, 0, 0, 0, 0, 0, 0],
+    wind_bands: [
+      [{ wind_speed_10m_max: 3, wind_gusts_10m_max: 4 }, null, null, null, null],
+      [{ wind_speed_10m_max: 18, wind_gusts_10m_max: 22 }, null, null, null, null],
+    ],
+  };
+  assert.equal(W.windBandStoreIndex(daily, 0), 1);
+  assert.equal(W.bandAt(daily, 0, 0).wind_speed_10m_max, 18);
+  assert.equal(W.windBandStoreIndex(daily, 1), null);
+});

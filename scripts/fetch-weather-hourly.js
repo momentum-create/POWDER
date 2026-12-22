@@ -11,6 +11,7 @@ const path = require("path");
 
 const htmlPath = path.join(__dirname, "..", "index.html");
 const outPath = path.join(__dirname, "..", "data", "weather.json");
+const snowMetaPath = path.join(__dirname, "..", "data", "resort-snow-metadata.json");
 
 // 1 リクエストあたりの最大待機 (ms)。これを超えたら諦めて次に進む。
 const FETCH_TIMEOUT_MS = 8000;
@@ -90,8 +91,26 @@ function processApiResponse(data) {
   return daily;
 }
 
-function buildUrl(r) {
-  const elev = r.elevation?.top != null ? `&elevation=${r.elevation.top}` : "";
+function loadSnowReprElevM() {
+  try {
+    const doc = JSON.parse(fs.readFileSync(snowMetaPath, "utf8"));
+    return doc.resorts || doc || {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function snowReprElevM(resort, metaById) {
+  const m = metaById[resort.id] || metaById[String(resort.id)];
+  if (m && typeof m.snow_repr_elev_m === "number" && Number.isFinite(m.snow_repr_elev_m)) {
+    return m.snow_repr_elev_m;
+  }
+  return resort.elevation?.top != null ? resort.elevation.top : null;
+}
+
+function buildUrl(r, metaById) {
+  const elevM = snowReprElevM(r, metaById);
+  const elev = elevM != null ? `&elevation=${elevM}` : "";
   return (
     `https://api.open-meteo.com/v1/forecast?latitude=${r.lat}&longitude=${r.lng}` +
     elev +
@@ -113,18 +132,18 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchOne(r, attempt = 1) {
+async function fetchOne(r, metaById, attempt = 1) {
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(buildUrl(r), { signal: ac.signal });
+    const res = await fetch(buildUrl(r, metaById), { signal: ac.signal });
     if (!res.ok) {
       console.error(
         `fetch fail resort=${r.id} status=${res.status} attempt=${attempt}`,
       );
       if (attempt < MAX_FETCH_RETRIES) {
         await sleep(RETRY_DELAY_MS * attempt);
-        return fetchOne(r, attempt + 1);
+        return fetchOne(r, metaById, attempt + 1);
       }
       return null;
     }
@@ -135,7 +154,7 @@ async function fetchOne(r, attempt = 1) {
       );
       if (attempt < MAX_FETCH_RETRIES) {
         await sleep(RETRY_DELAY_MS * attempt);
-        return fetchOne(r, attempt + 1);
+        return fetchOne(r, metaById, attempt + 1);
       }
       return null;
     }
@@ -146,7 +165,7 @@ async function fetchOne(r, attempt = 1) {
     );
     if (attempt < MAX_FETCH_RETRIES) {
       await sleep(RETRY_DELAY_MS * attempt);
-      return fetchOne(r, attempt + 1);
+      return fetchOne(r, metaById, attempt + 1);
     }
     return null;
   } finally {
@@ -154,7 +173,7 @@ async function fetchOne(r, attempt = 1) {
   }
 }
 
-async function runPool(resorts) {
+async function runPool(resorts, metaById) {
   const cache = {};
   let nextIdx = 0;
   let completed = 0;
@@ -164,7 +183,7 @@ async function runPool(resorts) {
       const i = nextIdx++;
       if (i >= resorts.length) return;
       const r = resorts[i];
-      cache[r.id] = await fetchOne(r);
+      cache[r.id] = await fetchOne(r, metaById);
       completed++;
       if (completed % 50 === 0 || completed === resorts.length) {
         console.error(`Progress: ${completed}/${resorts.length}`);
@@ -182,9 +201,14 @@ async function main() {
   const resorts = extractResorts(html);
   if (!fs.existsSync(path.dirname(outPath))) fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
+  const metaById = loadSnowReprElevM();
+  const metaCount = Object.keys(metaById).length;
+  if (metaCount > 0) {
+    console.error("Using resort-snow-metadata for elevation:", metaCount, "entries");
+  }
   const previous = loadPreviousCache();
   const startedAt = Date.now();
-  const cache = await runPool(resorts);
+  const cache = await runPool(resorts, metaById);
   let keptPrevious = 0;
   for (const r of resorts) {
     if (!cache[r.id] && previous[r.id]) {

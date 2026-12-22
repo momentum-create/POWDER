@@ -8,11 +8,31 @@
   /** 棒配列における「当日5帯」の先頭インデックス（前日観測2本の後） */
   var DAY_BAND_START = 2;
 
+  /**
+   * wind_bands[0..1] align with daily.snowfall_sum row 0..1, which shift +1 when the
+   * cache has 8 days (yesterday row prepended). Match getDayIndex offset logic.
+   */
+  function windBandStoreIndex(daily, dayOffset) {
+    if (dayOffset < 0 || dayOffset > 1) return null;
+    var shift = 0;
+    if (
+      daily &&
+      daily.snowfall_sum &&
+      daily.snowfall_sum.length > 7
+    ) {
+      shift = 1;
+    }
+    var idx = dayOffset + shift;
+    if (idx < 0 || idx > 1) return null;
+    return idx;
+  }
+
   function bandAt(daily, dayOffset, bandIdx) {
     if (!daily || !Array.isArray(daily.wind_bands)) return null;
-    if (dayOffset < 0 || dayOffset > 1) return null;
     if (bandIdx < 0 || bandIdx > 4) return null;
-    var day = daily.wind_bands[dayOffset];
+    var storeIdx = windBandStoreIndex(daily, dayOffset);
+    if (storeIdx == null) return null;
+    var day = daily.wind_bands[storeIdx];
     if (!day || !day[bandIdx]) return null;
     return day[bandIdx];
   }
@@ -135,6 +155,7 @@
 
   global.WindBandsDisplay = {
     DAY_BAND_START: DAY_BAND_START,
+    windBandStoreIndex: windBandStoreIndex,
     bandAt: bandAt,
     bandForSegmentIndex: bandForSegmentIndex,
     sublineForSegmentIndex: sublineForSegmentIndex,

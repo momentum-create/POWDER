@@ -1,0 +1,36 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+function read(name) {
+  return fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+}
+
+test("phase1: JA/EN share sort/day helpers", () => {
+  const ja = read("index.html");
+  const en = read("ski-powder-hunter-en.html");
+  for (const fn of [
+    "defaultTargetDayOffset",
+    "observedSortAllowedForDay",
+    "ensureTopSortMatchesDay",
+    "buildTopCardSortDisplay",
+  ]) {
+    assert.match(ja, new RegExp(`function ${fn}`));
+    assert.match(en, new RegExp(`function ${fn}`));
+  }
+});
+
+test("phase1: observed sort gated to yesterday and today", () => {
+  const html = read("index.html");
+  assert.match(html, /obsOpt\) obsOpt\.disabled = !observedSortAllowedForDay\(\)/);
+  assert.match(html, /if\(targetDayOffset>=1\) return null;/);
+});
+
+test("phase1: yesterday chip snow uses offset 0 only", () => {
+  const html = read("index.html");
+  assert.match(html, /getRegionPrevDaySnowForResorts\(0, railResorts\)/);
+  assert.doesNotMatch(html, /prevSnowDayOff = targetDayOffset/);
+});
