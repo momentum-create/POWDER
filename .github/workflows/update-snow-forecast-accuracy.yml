@@ -1,0 +1,59 @@
+# 前日のアメダス日次と Open-Meteo previous-runs を突き合わせ、予報精度ログを更新する。
+name: Update snow forecast accuracy
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-snow-forecast-accuracy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Score yesterday forecast vs AMeDAS
+        run: node scripts/snow-forecast-score-daily.js
+        env:
+          TZ: Asia/Tokyo
+          SNOW_SCORE_MAX_STATIONS: "40"
+          SNOW_SCORE_FETCH_DELAY_MS: "300"
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snow-forecast-accuracy.json
+          if git diff --staged --quiet; then
+            echo "No changes to snow forecast accuracy."
+          else
+            git commit -m "chore: update snow forecast accuracy [automated]"
+            for i in 1 2 3 4 5; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then
+                echo "Push succeeded on attempt ${i}."
+                exit 0
+              fi
+              echo "Push race detected (attempt ${i}/5), retrying..."
+              sleep 5
+            done
+            echo "Failed to push after 5 attempts."
+            exit 1
+          fi

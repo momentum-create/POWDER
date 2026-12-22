@@ -14,9 +14,10 @@
     "fetch-resort-snow-official": "node scripts/fetch-resort-snow-official.js",
     "discover-resort-snow-fetchers": "node scripts/discover-resort-snow-fetchers.js --write",
     "test:amedas-snow": "node --test tests/amedas-snow.test.js tests/amedas-nearby.test.js tests/amedas-publish.test.js tests/amedas-windows.test.js tests/amedas-fusion.test.js tests/snow-outlook.test.js",
-    "test:decision": "node --test tests/top10-render-guard.test.js tests/top10-phase1.test.js tests/snow-hourly-units.test.js tests/resort-snow-metadata.test.js tests/snow-forecast-display.test.js tests/wind-caution-display.test.js",
+    "test:decision": "node --test tests/top10-render-guard.test.js tests/top10-phase1.test.js tests/snow-hourly-units.test.js tests/resort-snow-metadata.test.js tests/snow-forecast-display.test.js tests/wind-caution-display.test.js tests/snow-forecast-accuracy.test.js",
     "test:smoke-prod": "node scripts/checks/production-smoke.mjs",
     "calibrate-snow-range": "node scripts/calibrate-snow-forecast-range.mjs",
+    "snow-forecast-score-daily": "node scripts/snow-forecast-score-daily.js",
     "build-resort-snow-metadata": "node scripts/build-resort-snow-metadata.js",
     "test:quality": "node scripts/checks/check-jp-en-sync.js && npm run test:amedas-snow && npm run test:decision",
     "test:wind-bands": "node --test tests/wind-bands-display.test.js"
