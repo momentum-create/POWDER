@@ -4203,43 +4203,13 @@ function renderTop10(){
       : `${dateStr}の${modeLabel} TOP10（${regionLabel}）`;
   }
   if(top10.length===0){
-    // Open-Meteo quota hit時でもトップが空にならないように、埋め込みデータでフォールバック表示
-    const fallbackTop10 = regionFiltered
-      .slice()
-      .sort((a,b)=>{
-        const sb = Number.isFinite(b.powderScore) ? b.powderScore : -1;
-        const sa = Number.isFinite(a.powderScore) ? a.powderScore : -1;
-        return sb - sa;
-      })
-      .slice(0,10);
-      if(fallbackTop10.length>0){
-      if(subEl) subEl.textContent = `${dateStr}のパウダースコア TOP10（${regionLabel}・参考表示）`;
-      listEl.innerHTML = fallbackTop10.map((r,i)=>{
-        const rank = i+1;
-        const rankClass = rank===1?"top-1":rank===2?"top-2":rank===3?"top-3":"";
-        const score = Number.isFinite(r.powderScore) ? r.powderScore : 0;
-        const newSnow = Number.isFinite(r.newSnow3d) ? r.newSnow3d : null;
-        return `<div class="top-card" onclick="showMapView(${r.id})">
-          <div class="top-card-rank ${rankClass}">${rank}</div>
-          <div class="top-card-body">
-            <div class="top-card-name">${r.name}</div>
-            <div class="top-card-pref">${r.pref} · TOP ${r.elevation?.top||"-"}m</div>
-            <div class="top-card-meta">❄️ ${newSnow!=null?newSnow+"cm(3日)":"—"} · 埋め込みスコア</div>
-          </div>
-          <div class="top-card-score ${scoreClass(score)}">
-            <div class="top-card-score-num">${score}</div>
-            <div class="top-card-score-label">${scoreGrade(score)}</div>
-          </div>
-        </div>`;
-      }).join("");
-      return;
-    }
     listEl.innerHTML = loading
       ? `<div class="loading-row"><div class="loading-spinner"></div>気象データ取得中…</div>`
-      : `<div class="no-results">データ取得後に表示されます</div>`;
+      : `<div class="no-results">ランキングを読み込めませんでした。<button type="button" class="sort-fetch-more" onclick="location.reload()">再読み込み</button></div>`;
     return;
   }
   const yesterdayView = targetDayOffset===-1;
+  try{
   listEl.innerHTML = top10.map((r,i)=>{
     const daily = weatherCache[r.id];
     const ps = yesterdayView ? null : calcPowderScore(daily,r,targetDayOffset);
@@ -4271,6 +4241,10 @@ function renderTop10(){
       ${scoreHtml}
     </div>`;
   }).join("");
+  }catch(err){
+    console.error("renderTop10", err);
+    listEl.innerHTML = `<div class="no-results">表示に失敗しました。<button type="button" class="sort-fetch-more" onclick="location.reload()">再読み込み</button></div>`;
+  }
   renderDateButtonsInto("top-date-btns");
   syncDateButtonsActive();
 }

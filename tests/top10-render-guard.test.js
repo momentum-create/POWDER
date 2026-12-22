@@ -31,3 +31,10 @@ test("en.html guards summitWind when yesterday", () => {
   assert.ok(guardOk(html));
   assert.ok(scoreGuardOk(html));
 });
+
+test("TOP10 does not use embedded powderScore fallback", () => {
+  for (const file of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    assert.ok(!/埋め込みスコア|embedded score/.test(html), file);
+  }
+});
