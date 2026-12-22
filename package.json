@@ -22,11 +22,11 @@
     "test:wind-bands": "node --test tests/wind-bands-display.test.js"
   },
   "dependencies": {
-    "kuroshiro": "^1.2.0",
+    "kuroshiro": "^1.2.1",
     "kuroshiro-analyzer-kuromoji": "^1.1.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "playwright": "^1.63.0"
   }
 }
