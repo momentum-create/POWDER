@@ -35,6 +35,17 @@ test("phase2.1: JA/EN load measurement-display helper", () => {
   }
 });
 
+test("phase3.0: decision card spec exists and TOP is not wired", () => {
+  const spec = read("docs/DECISION-CARD-SPEC.md");
+  assert.match(spec, /629528ac/);
+  assert.match(spec, /decision-card-display\.js/);
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.doesNotMatch(html, /DECISION_CARD_TOP_ENABLED\s*=\s*true/);
+    assert.doesNotMatch(html, /buildDecisionCardModel\s*\(/);
+  }
+});
+
 test("phase2.8: JA/EN elevationFactor skips double scale when repr elev set", () => {
   const pat = /const repr = resortSnowReprElevM\(resort\);\s*\n\s*if\(repr>0\) return 1;/;
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
