@@ -26,6 +26,7 @@ docs/*
 !docs/wind-w0-report.md
 !docs/ym0-map-yesterday-spec.md
 !docs/DECISION-CARD-SPEC.md
+!docs/map-pin-preview-smoke.md
 !docs/ai-work-instructions.md
 !docs/SECURITY-AUDIT-2026-06-30.md
 
