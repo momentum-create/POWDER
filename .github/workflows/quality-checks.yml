@@ -30,6 +30,15 @@ jobs:
       - name: JA/EN FocusView parity
         run: node scripts/checks/check-jp-en-sync.js
 
+      - name: Resort snow metadata
+        run: node scripts/checks/check-resort-snow-metadata.mjs
+
+      - name: Weather JSON size
+        run: node scripts/checks/check-weather-json-size.mjs
+
+      - name: Decision card spec (TOP unwired)
+        run: node scripts/checks/check-decision-card-spec.mjs
+
       - name: AMeDAS unit tests
         run: npm run test:amedas-snow
 
@@ -40,7 +49,6 @@ jobs:
         run: npm run test:decision
 
   e2e-smoke:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -59,3 +67,6 @@ jobs:
 
       - name: Mobile map smoke (JA/EN)
         run: npx playwright test tests/e2e/mobile-map-flow.spec.ts
+
+      - name: TOP render guard and dialog keyboard
+        run: npm run test:e2e:top-guard

@@ -80,10 +80,10 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .date-btns{display:flex;gap:4px;overflow-x:visible;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:var(--navy-light) transparent;padding-bottom:2px}
 .date-btns::-webkit-scrollbar{height:4px}
 .date-btns::-webkit-scrollbar-thumb{background:var(--navy-light);border-radius:2px}
-.date-btn{flex:0 0 auto;min-width:42px;padding:5px 3px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-dim);font-size:10px;font-family:"Noto Sans JP",sans-serif;cursor:pointer;transition:all .18s;text-align:center}
+.date-btn{flex:0 0 auto;min-width:44px;min-height:44px;padding:8px 4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-dim);font-size:12px;font-family:"Noto Sans JP",sans-serif;cursor:pointer;transition:all .18s;text-align:center;box-sizing:border-box}
 .date-btn .date-num{font-family:"Space Mono",monospace;font-size:12px;font-weight:700;display:block;color:var(--text)}
-.date-btn .date-day{font-size:8px;color:var(--text-dim)}
-.date-btn .date-snow{font-size:8px;color:var(--accent);font-family:"Space Mono",monospace;margin-top:1px;display:block}
+.date-btn .date-day{font-size:12px;color:var(--text-dim)}
+.date-btn .date-snow{font-size:12px;color:var(--accent);font-family:"Space Mono",monospace;margin-top:1px;display:block}
 .date-btn.zero .date-num{color:var(--text)}
 .date-btn.zero .date-day{color:var(--text-dim)}
 .date-btn.zero .date-snow{color:var(--text-dim)}
@@ -135,9 +135,9 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     box-sizing:border-box;
     scroll-snap-align:start;
   }
-  #date-btns .date-btn .date-num,#top-date-btns .date-btn .date-num,#map-date-btns .date-btn .date-num{font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap}
-  #date-btns .date-btn .date-day,#top-date-btns .date-btn .date-day,#map-date-btns .date-btn .date-day{font-size:11px;line-height:1.2;white-space:nowrap}
-  #date-btns .date-btn .date-snow,#top-date-btns .date-btn .date-snow,#map-date-btns .date-btn .date-snow{font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:2px}
+  #date-btns .date-btn .date-num,#top-date-btns .date-btn .date-num,#map-date-btns .date-btn .date-num{font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+  #date-btns .date-btn .date-day,#top-date-btns .date-btn .date-day,#map-date-btns .date-btn .date-day{font-size:12px;line-height:1.2;white-space:nowrap}
+  #date-btns .date-btn .date-snow,#top-date-btns .date-btn .date-snow,#map-date-btns .date-btn .date-snow{font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:2px}
   #date-btns .date-btn.date-btn-prev,#top-date-btns .date-btn.date-btn-prev,#map-date-btns .date-btn.date-btn-prev{flex:0 0 72px;width:72px;min-width:72px}
 }
 @media (max-width:700px){
@@ -196,9 +196,9 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     justify-content:space-between;
     box-sizing:border-box;
   }
-  #date-btns .date-btn .date-num,#top-date-btns .date-btn .date-num,#map-date-btns .date-btn .date-num{font-size:10px;font-weight:700;line-height:1.2;white-space:nowrap}
-  #date-btns .date-btn .date-day,#top-date-btns .date-btn .date-day,#map-date-btns .date-btn .date-day{font-size:11px;line-height:1.2;white-space:nowrap}
-  #date-btns .date-btn .date-snow,#top-date-btns .date-btn .date-snow,#map-date-btns .date-btn .date-snow{font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:2px}
+  #date-btns .date-btn .date-num,#top-date-btns .date-btn .date-num,#map-date-btns .date-btn .date-num{font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+  #date-btns .date-btn .date-day,#top-date-btns .date-btn .date-day,#map-date-btns .date-btn .date-day{font-size:12px;line-height:1.2;white-space:nowrap}
+  #date-btns .date-btn .date-snow,#top-date-btns .date-btn .date-snow,#map-date-btns .date-btn .date-snow{font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:2px}
   #date-btns .date-btn.date-btn-prev,#top-date-btns .date-btn.date-btn-prev,#map-date-btns .date-btn.date-btn-prev{flex:0 0 72px;width:72px;min-width:72px}
 }
 .date-row-flex{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;margin-bottom:2px}
@@ -361,9 +361,9 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .popup-close-btn{position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);color:var(--text-dim);font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10}
 .popup-close-btn:hover{background:rgba(0,0,0,.6);color:#fff}
 .popup-day-strip{display:flex;gap:4px;margin-bottom:6px}
-.popup-day-tab{flex:1;min-width:0;padding:6px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--text-dim);font-size:10px}
-.popup-day-tab .popup-day-label{font-size:9px;margin-bottom:2px}
-.popup-day-tab .popup-day-snow{font-size:11px;font-family:"Space Mono",monospace}
+.popup-day-tab{flex:1;min-width:0;min-height:44px;padding:8px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:var(--text-dim);font-size:12px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.popup-day-tab .popup-day-label{font-size:12px;margin-bottom:2px}
+.popup-day-tab .popup-day-snow{font-size:12px;font-family:"Space Mono",monospace}
 .popup-day-tab.is-active{border-color:var(--accent);background:rgba(77,217,196,.18);color:#fff}
 .popup-day-summary{margin:4px 0 6px;font-size:10px;color:var(--text-dim)}
 .popup-day-summary-row{margin-bottom:2px}
@@ -408,14 +408,15 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .popup-day-strip--scroll .popup-day-tab{
   flex:0 0 auto;
   min-width:56px;
+  min-height:44px;
   width:auto;
   max-width:none;
-  padding:7px 8px;
+  padding:8px 10px;
   border-radius:8px;
   border:1px solid rgba(255,255,255,.15);
   background:rgba(255,255,255,.04);
   color:var(--text-dim);
-  font-size:10px;
+  font-size:12px;
   font-family:inherit;
   cursor:pointer;
   text-align:center;
@@ -561,7 +562,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .popup-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
 .resort-name-signs{font-size:10px;color:var(--text-dim);margin-bottom:2px;opacity:.9}
 .popup-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
-.popup-nav-btn{flex:1;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.08);color:var(--text);font-family:"Noto Sans JP",sans-serif;font-size:11px;cursor:pointer;transition:opacity .2s}
+.popup-nav-btn{flex:1;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.08);color:var(--text);font-family:"Noto Sans JP",sans-serif;font-size:12px;cursor:pointer;transition:opacity .2s;box-sizing:border-box}
 .popup-nav-btn:hover{opacity:.9}
 .popup-pref{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-bottom:6px}
 .popup-pw{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
@@ -651,7 +652,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .info-banner.open .info-banner-detail{display:block}
 .info-banner-toggle{font-size:8px;color:var(--accent);cursor:pointer;margin-top:2px;user-select:none}
 .info-banner-toggle:hover{text-decoration:underline}
-.site-footer{margin:8px 12px 12px;padding:8px 10px;border-top:1px solid var(--border);font-size:8px;color:var(--text-dim);line-height:1.45}
+.site-footer{margin:8px 12px 12px;padding:8px 10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);line-height:1.45}
 .site-footer a{color:var(--accent)}
 .site-footer__disclaimer{margin:0 0 6px}
 .site-footer__sources,.site-footer__links{margin:4px 0 0}
@@ -4468,9 +4469,14 @@ function renderTop10(){
   renderFavoritesCompare();
   const listEl = document.getElementById("top-ten-list");
   if(!listEl){ return; }
-  if(regionFiltered.length===0){
+  if(regionOnly.length===0){
     if(subEl) subEl.textContent = "No resorts in this area.";
     listEl.innerHTML = `<div class="no-results">No resorts in this area. Try a different area.</div>`;
+    return;
+  }
+  if(regionFiltered.length===0){
+    if(subEl) subEl.textContent = "No resorts match your search.";
+    listEl.innerHTML = `<div class="no-results">Try different keywords for resort or prefecture.</div>`;
     return;
   }
   if(subEl){

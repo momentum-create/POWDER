@@ -55,22 +55,26 @@
     return false;
   }
 
+  function activeStackEntry() {
+    for (var i = stack.length - 1; i >= 0; i--) {
+      if (isOpen(stack[i].el)) return stack[i];
+    }
+    return null;
+  }
+
   function onKeydown(e) {
     if (e.key === "Tab" && stack.length) trapTab(e);
     if (e.key !== "Escape") return;
-    for (var i = stack.length - 1; i >= 0; i--) {
-      var entry = stack[i];
-      if (isOpen(entry.el)) {
-        e.preventDefault();
-        if (typeof entry.onEscape === "function") entry.onEscape();
-        return;
-      }
+    var entry = activeStackEntry();
+    if (entry) {
+      e.preventDefault();
+      if (typeof entry.onEscape === "function") entry.onEscape();
     }
   }
 
   function trapTab(e) {
-    var top = stack[stack.length - 1];
-    if (!top || !isOpen(top.el)) return;
+    var top = activeStackEntry();
+    if (!top) return;
     var nodes = focusableIn(top.el);
     if (!nodes.length) return;
     var first = nodes[0];
@@ -80,7 +84,7 @@
     var active = d.activeElement;
     if (!top.el.contains(active)) {
       e.preventDefault();
-      first.focus();
+      (e.shiftKey ? last : first).focus();
       return;
     }
     if (e.shiftKey) {
@@ -148,6 +152,7 @@
   return {
     focusableIn: focusableIn,
     isOpen: isOpen,
+    activeStackEntry: activeStackEntry,
     notifyOpen: notifyOpen,
     notifyClose: notifyClose,
     resetForTests: resetForTests,

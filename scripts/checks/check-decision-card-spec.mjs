@@ -9,6 +9,18 @@ const root = path.join(__dirname, "..", "..");
 const spec = path.join(root, "docs", "DECISION-CARD-SPEC.md");
 const lib = path.join(root, "scripts", "lib", "decision-card-display.js");
 const ja = path.join(root, "index.html");
+const en = path.join(root, "ski-powder-hunter-en.html");
+
+function assertTopUnwired(html, label) {
+  if (/DECISION_CARD_TOP_ENABLED\s*=\s*true/.test(html)) {
+    console.error(`check-decision-card-spec: DECISION_CARD_TOP_ENABLED must stay false (${label})`);
+    process.exit(1);
+  }
+  if (/buildDecisionCardModel\s*\(/.test(html)) {
+    console.error(`check-decision-card-spec: do not call buildDecisionCardModel from ${label} yet`);
+    process.exit(1);
+  }
+}
 
 function main() {
   for (const p of [spec, lib]) {
@@ -17,15 +29,8 @@ function main() {
       process.exit(1);
     }
   }
-  const html = fs.readFileSync(ja, "utf8");
-  if (/DECISION_CARD_TOP_ENABLED\s*=\s*true/.test(html)) {
-    console.error("check-decision-card-spec: DECISION_CARD_TOP_ENABLED must stay false until 3.x wiring");
-    process.exit(1);
-  }
-  if (/buildDecisionCardModel\s*\(/.test(html)) {
-    console.error("check-decision-card-spec: do not call buildDecisionCardModel from index.html yet");
-    process.exit(1);
-  }
+  assertTopUnwired(fs.readFileSync(ja, "utf8"), "index.html");
+  assertTopUnwired(fs.readFileSync(en, "utf8"), "ski-powder-hunter-en.html");
   const libs = [
     "scripts/lib/target-day.js",
     "scripts/lib/safe-dom.js",

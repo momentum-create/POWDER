@@ -95,6 +95,16 @@ test("phase2.6: JA/EN load weather-cache-compact and seed skips meta keys", () =
   }
 });
 
+test("phase4.2: JA/EN 44px targets and 12px floor on key controls", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /\.date-btn\{[^}]*min-height:44px/);
+    assert.match(html, /\.popup-day-tab\{[^}]*min-height:44px/);
+    assert.match(html, /\.popup-nav-btn\{[^}]*min-height:44px/);
+    assert.match(html, /\.site-footer\{[^}]*font-size:12px/);
+  }
+});
+
 test("phase4.1: JA/EN dialog a11y and TOP card keyboard", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);
