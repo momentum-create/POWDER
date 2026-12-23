@@ -1,7 +1,7 @@
 # 判断カード仕様（フェーズ 3.0）
 
 `629528ac` を丸ごと戻さず、監査 P0 を満たす形で **今日・明日（offset 0–1）** の TOP 判断行を再投入するための正本です。  
-**HTML には `DECISION_CARD_TOP_ENABLED` で配線済み（現状は `false`）**。モデルは `scripts/lib/decision-card-display.js`、TOP 組み立ては `scripts/lib/top-decision-card.js`。
+**HTML には `DECISION_CARD_TOP_ENABLED` で配線済み（本番は `true`）**。モデルは `scripts/lib/decision-card-display.js`、TOP 組み立ては `scripts/lib/top-decision-card.js`。
 
 ## 表示対象
 

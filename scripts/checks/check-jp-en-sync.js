@@ -133,7 +133,11 @@ const pairs = [
   ["function resortSearchMatchOpts", "function resortSearchMatchOpts"],
   ["scripts/lib/decision-card-display.js", "scripts/lib/decision-card-display.js"],
   ["scripts/lib/top-decision-card.js", "scripts/lib/top-decision-card.js"],
-  ["const DECISION_CARD_TOP_ENABLED = false", "const DECISION_CARD_TOP_ENABLED = false"],
+  ["const DECISION_CARD_TOP_ENABLED = true", "const DECISION_CARD_TOP_ENABLED = true"],
+  [
+    'hreflang="x-default" href="https://japowsearch.com/ski-powder-hunter-en.html"',
+    'hreflang="x-default" href="https://japowsearch.com/ski-powder-hunter-en.html"',
+  ],
   ["function buildTopCardDecisionHtml", "function buildTopCardDecisionHtml"],
   ["function topDecisionVpfdDoc", "function topDecisionVpfdDoc"],
   ["function topDecisionRainForCard", "function topDecisionRainForCard"],

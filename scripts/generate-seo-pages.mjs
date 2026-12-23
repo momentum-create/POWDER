@@ -658,18 +658,24 @@ function buildSitemap() {
       changefreq: "daily",
     });
   }
+  const jaHome = `${site}/`;
+  const enHome = `${site}/ski-powder-hunter-en.html`;
+  const alternates = `    <xhtml:link rel="alternate" hreflang="ja" href="${jaHome}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${enHome}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${enHome}"/>`;
   const body = urls
-    .map(
-      (u) => `  <url>
+    .map((u) => {
+      const lang = u.loc === jaHome || u.loc === enHome ? `\n${alternates}` : "";
+      return `  <url>
     <loc>${u.loc}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`,
-    )
+    <priority>${u.priority}</priority>${lang}
+  </url>`;
+    })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${body}
 </urlset>
 `;

@@ -3,8 +3,8 @@
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.DecisionCardDisplay = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  else root.DecisionCardDisplay = factory(root);
+})(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
 
   var SnowForecastDisplay = null;
@@ -19,6 +19,7 @@
       ObservedOvernightDisplay = require("./observed-overnight-display.js");
     } catch (_) {}
   } else {
+    root = root || (typeof globalThis !== "undefined" ? globalThis : self);
     SnowForecastDisplay = root.SnowForecastDisplay;
     MeasurementDisplay = root.MeasurementDisplay;
     WindCautionDisplay = root.WindCautionDisplay;

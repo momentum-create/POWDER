@@ -9,7 +9,7 @@
 <meta name="description" content="Compare ski resorts across Japan by powder score, snowfall, and weather. Pick a date for TOP10 rankings, map, and JMA data in one view.">
 <link rel="alternate" hreflang="ja" href="https://japowsearch.com/">
 <link rel="alternate" hreflang="en" href="https://japowsearch.com/ski-powder-hunter-en.html">
-<link rel="alternate" hreflang="x-default" href="https://japowsearch.com/">
+<link rel="alternate" hreflang="x-default" href="https://japowsearch.com/ski-powder-hunter-en.html">
 <title>Japowsearch | Powder ranking &amp; snow forecast</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Japowsearch">
@@ -3024,7 +3024,7 @@ let sortMode = "powder";
 let topSortMode = "observed";
 let familyFilterOn = false;
 /** Phase 3.x: decision rows on TOP cards (today/tomorrow). Keep false until rollout review. */
-const DECISION_CARD_TOP_ENABLED = false;
+const DECISION_CARD_TOP_ENABLED = true;
 const SORT_MODES = ["powder","observed","snow","depth","wind","temp"];
 function applyFamilyPoolFilter(list){
   if(!familyFilterOn || typeof FamilyPersona==="undefined") return list;

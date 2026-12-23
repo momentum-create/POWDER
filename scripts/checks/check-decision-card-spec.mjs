@@ -12,12 +12,8 @@ const ja = path.join(root, "index.html");
 const en = path.join(root, "ski-powder-hunter-en.html");
 
 function assertTopGated(html, label) {
-  if (/DECISION_CARD_TOP_ENABLED\s*=\s*true/.test(html)) {
-    console.error(`check-decision-card-spec: DECISION_CARD_TOP_ENABLED must stay false (${label})`);
-    process.exit(1);
-  }
-  if (!/DECISION_CARD_TOP_ENABLED\s*=\s*false/.test(html)) {
-    console.error(`check-decision-card-spec: missing DECISION_CARD_TOP_ENABLED = false (${label})`);
+  if (!/DECISION_CARD_TOP_ENABLED\s*=\s*true/.test(html)) {
+    console.error(`check-decision-card-spec: DECISION_CARD_TOP_ENABLED must be true (${label})`);
     process.exit(1);
   }
   if (!/scripts\/lib\/decision-card-display\.js/.test(html)) {
@@ -63,7 +59,7 @@ function main() {
       process.exit(1);
     }
   }
-  console.log("check-decision-card-spec: OK (spec + lib, TOP gated off)");
+  console.log("check-decision-card-spec: OK (spec + lib, TOP card enabled)");
 }
 
 main();
