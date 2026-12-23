@@ -127,6 +127,7 @@ const pairs = [
   ["scripts/lib/map-preview.js", "scripts/lib/map-preview.js"],
   ["id=\"map-pin-preview\"", "id=\"map-pin-preview\""],
   ["function attachMapMarkerHandlers", "function attachMapMarkerHandlers"],
+  ["m.on(\"keypress\"", "m.on(\"keypress\""],
   ["function openMapPinPreview", "function openMapPinPreview"],
   ["function closeMapPinPreview", "function closeMapPinPreview"],
   ["MapPreview.buildAriaLabel", "MapPreview.buildAriaLabel"],

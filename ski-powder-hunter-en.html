@@ -5683,24 +5683,29 @@ function syncMapMarkerTooltip(m, r){
 }
 function attachMapMarkerHandlers(m, r){
   if(!m || !r) return;
+  function onPinActivate(ev){
+    if(ev && ev.originalEvent && L && L.DomEvent){
+      L.DomEvent.stopPropagation(ev);
+    }
+    if(typeof MapPreview !== "undefined" && MapPreview.hoverCapable()){
+      openFocusFromMap(r.id, { noMove: true, keepZoom: true, fromMapPin: true });
+    } else if(typeof MapPreview !== "undefined" && !MapPreview.hoverCapable()){
+      openMapPinPreview(r.id);
+    } else {
+      openFocusFromMap(r.id);
+    }
+  }
   m.off("click");
+  m.off("keypress");
+  m.on("click", onPinActivate);
+  m.on("keypress", function(ev){
+    const oe = ev && ev.originalEvent;
+    if(!oe || (oe.key !== "Enter" && oe.key !== " ")) return;
+    if(oe.key === " " && L && L.DomEvent) L.DomEvent.preventDefault(ev);
+    onPinActivate(ev);
+  });
   if(typeof MapPreview !== "undefined" && MapPreview.hoverCapable()){
     syncMapMarkerTooltip(m, r);
-    m.on("click", function(ev){
-      if(ev && ev.originalEvent && L && L.DomEvent){
-        L.DomEvent.stopPropagation(ev);
-      }
-      openFocusFromMap(r.id, { noMove: true, keepZoom: true, fromMapPin: true });
-    });
-  } else if(typeof MapPreview !== "undefined" && !MapPreview.hoverCapable()){
-    m.on("click", function(ev){
-      if(ev && ev.originalEvent && L && L.DomEvent){
-        L.DomEvent.stopPropagation(ev);
-      }
-      openMapPinPreview(r.id);
-    });
-  } else {
-    m.on("click", function(){ openFocusFromMap(r.id); });
   }
 }
 function selectResort(id, opts){
@@ -7298,7 +7303,7 @@ function buildMarkerIconHtml(r){
   const ctx = mapPreviewContextForResort(r);
   if(ctx) aria = MapPreview.buildAriaLabel(ctx);
   }
-  return `<div class="custom-marker${selClass}${previewClass}" role="img" aria-label="${String(aria).replace(/"/g,"&quot;")}"><div class="m-pin" style="background:${c};border-color:rgba(255,255,255,0.42)"><span class="m-pin-inner${narrowClass}" style="color:#fff">${lbl}</span>${srcSpan}</div><span class="m-snow">cm</span></div>`;
+  return `<div class="custom-marker${selClass}${previewClass}" role="img" aria-label="${escapeHtmlAttr(aria)}"><div class="m-pin" style="background:${c};border-color:rgba(255,255,255,0.42)"><span class="m-pin-inner${narrowClass}" style="color:#fff">${lbl}</span>${srcSpan}</div><span class="m-snow">cm</span></div>`;
 }
 function setMarkerIcon(r){
   if(!markers[r.id]){
@@ -7772,7 +7777,14 @@ if(btnChromeFitAll){
   if(mapPinPreviewClose) mapPinPreviewClose.addEventListener("click", closeMapPinPreview);
   if(mapPinPreviewDetail) mapPinPreviewDetail.addEventListener("click", openMapPinDetailFromPreview);
   document.addEventListener("keydown", function(e){
-    if(e.key==="Escape" && mapPinPreviewId!=null) closeMapPinPreview();
+    if(e.key!=="Escape" || mapPinPreviewId==null) return;
+    const detailSheet = document.getElementById("map-detail-sheet");
+    if(detailSheet && detailSheet.classList.contains("map-detail-sheet--open")) return;
+    const layersSheet = document.getElementById("map-layers-sheet");
+    if(layersSheet && layersSheet.classList.contains("map-layers-sheet--open")) return;
+    const searchOv = document.getElementById("map-search-overlay");
+    if(searchOv && !searchOv.hidden && searchOv.classList.contains("is-open")) return;
+    closeMapPinPreview();
   });
   closeBtn.addEventListener("click",closeMapSearchOverlay);
   overlay.addEventListener("click",function(e){
