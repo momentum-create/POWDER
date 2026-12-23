@@ -4402,8 +4402,8 @@ function renderTop10(){
   syncTopSortSelectDisabled();
   const regionOnly = RESORTS.filter(topListFilter);
   const regionFiltered = regionOnly.filter(matchesSearchQuery);
-  const withData = regionFiltered.filter(r=>{
-    if(!isRankingEligible(r)) return false;
+  const rankingPool = regionFiltered.filter(isRankingEligible);
+  const withData = rankingPool.filter(r=>{
     const d = weatherCache[r.id];
     return d&&d!=="loading"&&d.snowfall_sum;
   });
@@ -4524,6 +4524,10 @@ function renderTop10(){
   }
   // #endregion
   if(top10.length===0){
+    if(rankingPool.length===0 && regionFiltered.length>0){
+      listEl.innerHTML = `<div class="no-results">This resort is not in the powder ranking pool. You can open it on the map.</div>`;
+      return;
+    }
     listEl.innerHTML = loading
       ? `<div class="loading-row"><div class="loading-spinner"></div>Fetching weather…</div>`
       : `<div class="no-results">Could not load the ranking. <button type="button" class="sort-fetch-more" onclick="location.reload()">Reload</button></div>`;
