@@ -18,7 +18,7 @@
 2. **日中・予報** — `SnowForecastDisplay.formatSnowByLead`
 3. **朝の風** — `wind_bands` 6–10 時帯。欠測は `—`（0 m/s としない）
 4. **雨リスク** — `MeasurementDisplay.rainRiskLabel`（系列なしは `—`、`雨なし` 禁止）
-5. **判定** — パウダースコアから go / caution / nogo（昨日はスコア偽表示禁止）
+5. **判定** — パウダースコアから go / caution / nogo（文言は「参考」表現。例: 条件良好（参考）／昨日はスコア偽表示禁止）
 
 ## 共有ライブラリ（フェーズ2済み）
 

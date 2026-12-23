@@ -66,12 +66,12 @@
       return { level: "unknown", label: "—" };
     }
     if (s >= 75) {
-      return { level: "go", label: isJa ? "行きやすめ" : "Favorable" };
+      return { level: "go", label: isJa ? "条件良好（参考）" : "Favorable (ref.)" };
     }
     if (s >= 50) {
-      return { level: "caution", label: isJa ? "条件並" : "Fair" };
+      return { level: "caution", label: isJa ? "参考上注意" : "Caution (ref.)" };
     }
-    return { level: "nogo", label: isJa ? "厳しめ" : "Tough" };
+    return { level: "nogo", label: isJa ? "参考上厳しめ" : "Unfavorable (ref.)" };
   }
 
   /**

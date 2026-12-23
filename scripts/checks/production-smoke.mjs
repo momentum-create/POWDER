@@ -35,6 +35,8 @@ async function main() {
     else pass("JA fake TOP10", "no embedded fallback string");
     if (/昨日の観測降雪|対象日（左端が昨日）/.test(ja.text)) pass("JA yesterday copy", "ok");
     else fail("JA yesterday copy", "expected yesterday strings");
+    if (ja.text.includes("top-official-note-toggle")) pass("JA official note toggle", "ok");
+    else fail("JA official note toggle", "missing compact official note");
   }
 
   const en = await get("/ski-powder-hunter-en.html");
@@ -45,6 +47,8 @@ async function main() {
     else fail("EN metadata UI", "formatTopElevLabel missing");
     if (/Yesterday observed snow|left.*Yesterday/i.test(en.text)) pass("EN yesterday copy", "ok");
     else fail("EN yesterday copy", "expected yesterday strings");
+    if (en.text.includes("top-official-note-toggle")) pass("EN official note toggle", "ok");
+    else fail("EN official note toggle", "missing compact official note");
   }
 
   const meta = await get("/data/resort-snow-metadata.json");

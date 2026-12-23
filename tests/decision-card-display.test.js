@@ -61,3 +61,9 @@ test("phase3.0: verdict tiers", () => {
   assert.equal(D.powderVerdict(40, true).level, "nogo");
   assert.equal(D.powderVerdict(null, true).level, "unknown");
 });
+
+test("phase1.9: verdict labels avoid overpromise (ref. wording)", () => {
+  assert.match(D.powderVerdict(80, true).label, /参考/);
+  assert.match(D.powderVerdict(80, false).label, /ref\./i);
+  assert.doesNotMatch(D.powderVerdict(80, true).label, /行きやすめ/);
+});

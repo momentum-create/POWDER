@@ -110,6 +110,16 @@ test("ranking pool excludes Sayama and Snova (218–220)", () => {
   assert.match(read("ski-powder-hunter-en.html"), /not in the powder ranking pool/);
 });
 
+test("phase1.8: TOP official note compact with expand control", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /id="top-official-note-toggle"/);
+    assert.match(html, /top-official-note__toggle/);
+    assert.match(html, /id="top-official-note-detail"/);
+    assert.match(html, /min-height:44px/);
+  }
+});
+
 test("phase4.4: family persona filter on TOP ranking", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);
