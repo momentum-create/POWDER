@@ -115,10 +115,12 @@ test("phase4.4: family persona filter on TOP ranking", () => {
     const html = read(f);
     assert.match(html, /scripts\/lib\/family-persona\.js/);
     assert.match(html, /function applyFamilyPoolFilter/);
+    assert.match(html, /function topRankingPoolResorts/);
     assert.match(html, /powder\.familyFilter/);
     assert.match(html, /id="btn-top-family"/);
     assert.match(html, /const baseRankingPool = regionFiltered\.filter\(isRankingEligible\)/);
     assert.match(html, /applyFamilyPoolFilter\(baseRankingPool\)/);
+    assert.match(html, /getRegionSnowfallForResorts\(i, railResorts\)/);
   }
 });
 

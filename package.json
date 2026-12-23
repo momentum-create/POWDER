@@ -21,7 +21,8 @@
     "snow-forecast-score-daily": "node scripts/snow-forecast-score-daily.js",
     "build-resort-snow-metadata": "node scripts/build-resort-snow-metadata.js",
     "test:quality": "node scripts/checks/check-jp-en-sync.js && node scripts/checks/check-resort-snow-metadata.mjs && node scripts/checks/check-weather-json-size.mjs && node scripts/checks/check-decision-card-spec.mjs && npm run test:amedas-snow && npm run test:decision && npm run test:e2e:top-guard",
-    "test:wind-bands": "node --test tests/wind-bands-display.test.js"
+    "test:wind-bands": "node --test tests/wind-bands-display.test.js",
+    "compare:wind-w3": "node scripts/wind-w3-score-compare.mjs"
   },
   "dependencies": {
     "kuroshiro": "^1.2.0",

@@ -3012,6 +3012,12 @@ function applyFamilyPoolFilter(list){
   if(!familyFilterOn || typeof FamilyPersona==="undefined") return list;
   return list.filter(r=>FamilyPersona.isFamilyFriendly(r));
 }
+function topRankingPoolResorts(){
+  const regionOnly = RESORTS.filter(topListFilter);
+  const regionFiltered = regionOnly.filter(matchesSearchQuery);
+  const baseRankingPool = regionFiltered.filter(isRankingEligible);
+  return applyFamilyPoolFilter(baseRankingPool);
+}
 function syncTopFamilyToggleUi(){
   const btn = document.getElementById("btn-top-family");
   if(!btn) return;
@@ -3145,12 +3151,11 @@ function formatDateKey(d){
 
 // 選択中エリアの、指定日の「パウダースコアが>0のゲレンデ」に絞った予想降雪の最大値（cm）。
 // つまり、リスト側で「全部スコア0」の日付はここも「—」になるように揃える。
-function getRegionSnowfallForDay(dayOffset){
-  if(dayOffset===-1) return getRegionPrevDaySnowForOffset(0);
-  const filtered = getFiltered();
+function getRegionSnowfallForResorts(dayOffset, resorts){
+  if(dayOffset===-1) return getRegionPrevDaySnowForResorts(0, resorts);
   let max = 0;
   let hasAny = false;
-  filtered.forEach(r=>{
+  (resorts||[]).forEach(r=>{
     const d = weatherCache[r.id];
     if(!d||d==="loading"||!d.snowfall_sum) return;
     const ps = calcPowderScore(d,r,dayOffset);
@@ -3160,9 +3165,12 @@ function getRegionSnowfallForDay(dayOffset){
   });
   return hasAny ? Math.round(max) : null;
 }
+function getRegionSnowfallForDay(dayOffset){
+  return getRegionSnowfallForResorts(dayOffset, getFiltered());
+}
 function resortsForDateRail(containerId){
   if(containerId==="top-date-btns"){
-    return RESORTS.filter(function(r){ return topListFilter(r) && matchesSearchQuery(r); });
+    return topRankingPoolResorts();
   }
   return getFiltered();
 }
@@ -3433,7 +3441,7 @@ function renderDateButtonsInto(containerId){
     const dayName = dayNames[d.getDay()];
     const mm = (d.getMonth()+1).toString().padStart(2,"0");
     const dd = d.getDate().toString().padStart(2,"0");
-    const snowCm = getRegionSnowfallForDay(i);
+    const snowCm = getRegionSnowfallForResorts(i, railResorts);
     const isMissing = snowCm==null;
     const extraClass = isMissing ? " zero" : "";
     const snowLine = isMissing ? "—" : `❄${Number(snowCm).toFixed(1)}cm`;
