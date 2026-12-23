@@ -95,6 +95,28 @@ test("phase2.6: JA/EN load weather-cache-compact and seed skips meta keys", () =
   }
 });
 
+test("ranking pool excludes Sayama and Snova (218–220)", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /RANKING_EXCLUDE_IDS = new Set\(\[218, 219, 220\]\)/);
+    assert.match(html, /function isRankingEligible\(r\)/);
+    assert.match(html, /if\(!isRankingEligible\(r\)\) return false;/);
+  }
+});
+
+test("phase4.3: JA/EN resort search match lib and helpers", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/resort-search-match\.js/);
+    assert.match(html, /function matchesSearchQueryResort/);
+    assert.match(html, /ResortSearchMatch\.matches/);
+  }
+  const ja = read("index.html");
+  assert.match(ja, /resort-names-en\.js/);
+  assert.match(ja, /wanakana@5\.3\.1/);
+  assert.match(ja, /ローマ字/);
+});
+
 test("phase4.2: JA/EN 44px targets and 12px floor on key controls", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);
