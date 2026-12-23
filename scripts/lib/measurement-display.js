@@ -25,6 +25,39 @@
     return isJa ? `${Math.round(w)}km/h` : `${Math.round(w)} km/h`;
   }
 
+  /** Phase 4.5: detail sheet snow amount (spaced=true for focus chips). */
+  function formatSnowCm(cm, isJa, spaced) {
+    const n = finiteOrNull(cm);
+    if (n == null) return "—";
+    const v =
+      Math.abs(n) >= 10 || Number.isInteger(n)
+        ? String(Math.round(n))
+        : Number(n).toFixed(1);
+    if (spaced) return `${v} cm`;
+    return isJa ? `${v}cm` : `${v} cm`;
+  }
+
+  function formatTempC(c, isJa) {
+    const t = finiteOrNull(c);
+    if (t == null) return "—";
+    return `${Math.round(t)}°C`;
+  }
+
+  function formatTempRangeC(minC, maxC, isJa) {
+    const lo = finiteOrNull(minC);
+    const hi = finiteOrNull(maxC);
+    if (lo == null && hi == null) return "—";
+    if (lo != null && hi != null) return `${formatTempC(lo, isJa)} / ${formatTempC(hi, isJa)}`;
+    return lo != null ? formatTempC(lo, isJa) : formatTempC(hi, isJa);
+  }
+
+  function detailSheetUnitsLegend(isJa) {
+    const text = isJa
+      ? "単位: 降雪・積雪 cm、風 km/h、気温 °C"
+      : "Units: snowfall & depth cm, wind km/h, temp °C";
+    return `<p class="detail-units-legend" id="detail-units-legend">${text}</p>`;
+  }
+
   function hasHourlyRainSeries(daily) {
     return Array.isArray(daily?.hourly_rain) && daily.hourly_rain.length > 0;
   }
@@ -57,6 +90,10 @@
     finiteOrNull,
     windSortKey,
     formatWindKmh,
+    formatSnowCm,
+    formatTempC,
+    formatTempRangeC,
+    detailSheetUnitsLegend,
     hasHourlyRainSeries,
     hasHourlySnowSeries,
     rainRiskLabel,

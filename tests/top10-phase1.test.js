@@ -100,13 +100,35 @@ test("ranking pool excludes Sayama and Snova (218–220)", () => {
     const html = read(f);
     assert.match(html, /RANKING_EXCLUDE_IDS = new Set\(\[218, 219, 220\]\)/);
     assert.match(html, /function isRankingEligible\(r\)/);
-    assert.match(html, /const rankingPool = regionFiltered\.filter\(isRankingEligible\)/);
+    assert.match(html, /const baseRankingPool = regionFiltered\.filter\(isRankingEligible\)/);
+    assert.match(html, /applyFamilyPoolFilter\(baseRankingPool\)/);
     const mq = html.match(/function matchesSearchQuery\(r\)[\s\S]{0,400}/);
     assert.ok(mq, "matchesSearchQuery");
     assert.doesNotMatch(mq[0], /isRankingEligible/);
   }
   assert.match(read("index.html"), /パウダーランキングの対象外/);
   assert.match(read("ski-powder-hunter-en.html"), /not in the powder ranking pool/);
+});
+
+test("phase4.4: family persona filter on TOP ranking", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/family-persona\.js/);
+    assert.match(html, /function applyFamilyPoolFilter/);
+    assert.match(html, /powder\.familyFilter/);
+    assert.match(html, /id="btn-top-family"/);
+    assert.match(html, /const baseRankingPool = regionFiltered\.filter\(isRankingEligible\)/);
+    assert.match(html, /applyFamilyPoolFilter\(baseRankingPool\)/);
+  }
+});
+
+test("phase4.5: detail sheet units via MeasurementDisplay", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /MeasurementDisplay\.detailSheetUnitsLegend/);
+    assert.match(html, /detail-units-legend/);
+    assert.match(html, /MeasurementDisplay\.formatSnowCm/);
+  }
 });
 
 test("phase4.3: JA/EN resort search match lib and helpers", () => {

@@ -30,6 +30,7 @@
 <script src="https://cdn.jsdelivr.net/npm/wanakana@5.3.1/umd/wanakana.min.js"></script>
 <script src="data/resort-names-en.js"></script>
 <script src="scripts/lib/resort-search-match.js"></script>
+<script src="scripts/lib/family-persona.js"></script>
 <style>
 :root{
   --navy:#0b1628;--navy-mid:#132238;--navy-light:#1d3454;
@@ -724,6 +725,11 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-search-row{margin-top:10px;margin-bottom:4px;width:100%;min-width:0;box-sizing:border-box}
 .view-top .top-search-row.filter-row{margin-bottom:8px}
 .view-top .top-search-row .search-input{width:100%;min-height:44px;font-size:13px;box-sizing:border-box}
+.view-top .top-family-row{margin:0 0 6px}
+.top-family-toggle{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;font-family:system-ui,sans-serif;cursor:pointer}
+.top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
+.top-card-beginner{display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:var(--accent);vertical-align:middle}
+.detail-units-legend{font-size:10px;line-height:1.4;color:var(--muted-caption);margin:0 0 8px}
 .top-region-modal .top-region-pills{display:flex;flex-wrap:wrap;overflow-x:hidden;gap:5px;margin-bottom:16px}
 .top-region-pills .region-pill{flex-shrink:0}
 .top-region-modal{
@@ -2303,6 +2309,9 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     <div class="top-search-row filter-row">
       <input class="search-input" id="search-input-top" type="search" inputmode="search" placeholder="Resort, romaji, prefecture…" autocomplete="off" aria-label="Search resorts by name or prefecture" />
     </div>
+    <div class="top-family-row">
+      <button type="button" class="top-family-toggle" id="btn-top-family" aria-pressed="false">Family-friendly (more beginner runs)</button>
+    </div>
     <p class="top-sub" id="top-sub">Yesterday observed snow (15–24h · 24h) TOP10 (All Japan)</p>
     <p class="top-updated" id="top-updated"></p>
   </section>
@@ -2997,7 +3006,26 @@ function matchesSearchQueryResort(r){
 }
 let sortMode = "powder";
 let topSortMode = "observed";
+let familyFilterOn = false;
 const SORT_MODES = ["powder","observed","snow","depth","wind","temp"];
+function applyFamilyPoolFilter(list){
+  if(!familyFilterOn || typeof FamilyPersona==="undefined") return list;
+  return list.filter(r=>FamilyPersona.isFamilyFriendly(r));
+}
+function syncTopFamilyToggleUi(){
+  const btn = document.getElementById("btn-top-family");
+  if(!btn) return;
+  btn.setAttribute("aria-pressed", familyFilterOn ? "true" : "false");
+  btn.classList.toggle("top-family-toggle--on", familyFilterOn);
+}
+function toggleTopFamilyFilter(){
+  familyFilterOn = !familyFilterOn;
+  try{ localStorage.setItem("powder.familyFilter", familyFilterOn ? "1" : "0"); }catch(e){}
+  syncTopFamilyToggleUi();
+  renderTop10();
+  renderList();
+  if(typeof refreshAllDateRails==="function") refreshAllDateRails();
+}
 let selectedId = null;
 let markers = {};
 let clusterMarkers = [];
@@ -4176,7 +4204,6 @@ function getFiltered(){
     const sMatch = !q||matchesSearchQueryResort(r);
     return rMatch&&sMatch;
   });
-
   // Sort
   if(sortMode==="powder"){
     list = list.sort((a,b)=>{
@@ -4312,8 +4339,11 @@ function loadTopPrefsFromStorage(){
     if(targetDayOffset===-1) sortMode = "observed";
     const reg = localStorage.getItem("powder.topRegion");
     if(reg && typeof reg==="string" && REGION_LABELS_EN[reg]) topActiveRegion = reg;
+    const fam = localStorage.getItem("powder.familyFilter");
+    if(fam==="1") familyFilterOn = true;
   }catch(e){}
   syncTopSortSelectDisabled();
+  syncTopFamilyToggleUi();
 }
 
 function buildTopCardSortDisplay(r, daily, ps, yesterdayView){
@@ -4402,7 +4432,8 @@ function renderTop10(){
   syncTopSortSelectDisabled();
   const regionOnly = RESORTS.filter(topListFilter);
   const regionFiltered = regionOnly.filter(matchesSearchQuery);
-  const rankingPool = regionFiltered.filter(isRankingEligible);
+  const baseRankingPool = regionFiltered.filter(isRankingEligible);
+  const rankingPool = applyFamilyPoolFilter(baseRankingPool);
   const withData = rankingPool.filter(r=>{
     const d = weatherCache[r.id];
     return d&&d!=="loading"&&d.snowfall_sum;
@@ -4498,12 +4529,13 @@ function renderTop10(){
     return;
   }
   if(subEl){
+    const famSuffix = familyFilterOn ? " · family-friendly" : "";
     if(targetDayOffset===-1){
-      subEl.textContent = `Yesterday observed snow (15–24h · 24h) TOP10 (${regionLabel})`;
+      subEl.textContent = `Yesterday observed snow (15–24h · 24h) TOP10 (${regionLabel})${famSuffix}`;
     } else if(topSortMode==="observed" && targetDayOffset===0){
-      subEl.textContent = `Top 10 observed overnight on ${dateStr} (${regionLabel})`;
+      subEl.textContent = `Top 10 observed overnight on ${dateStr} (${regionLabel})${famSuffix}`;
     } else {
-      subEl.textContent = `Top 10 ${modeLabel.toLowerCase()} on ${dateStr} (${regionLabel})`;
+      subEl.textContent = `Top 10 ${modeLabel.toLowerCase()} on ${dateStr} (${regionLabel})${famSuffix}`;
     }
   }
 
@@ -4524,6 +4556,10 @@ function renderTop10(){
   }
   // #endregion
   if(top10.length===0){
+    if(familyFilterOn && baseRankingPool.length>0 && rankingPool.length===0){
+      listEl.innerHTML = `<div class="no-results">No family-friendly resorts match. Turn off the filter or change the area.</div>`;
+      return;
+    }
     if(rankingPool.length===0 && regionFiltered.length>0){
       listEl.innerHTML = `<div class="no-results">This resort is not in the powder ranking pool. You can open it on the map.</div>`;
       return;
@@ -4545,6 +4581,8 @@ function renderTop10(){
     const nearLbl = pdY && pdY.sourceNearby ? " (nearby)" : "";
     const disp = buildTopCardSortDisplay(r, daily, ps, yesterdayView);
     const inSeason = isResortInSeason(r);
+    const famBadge = (familyFilterOn && typeof FamilyPersona!=="undefined" && FamilyPersona.hasBeginnerData(r))
+      ? `<span class="top-card-beginner">${FamilyPersona.beginnerBadgeText(r,false)}</span>` : "";
     const metaHtml = yesterdayView
       ? `<div class="top-card-meta top-card-meta--yesterday"><div class="top-card-meta-primary">❄ ${disp.metaPrimary}${nearLbl}${srcLbl}</div><div class="top-card-meta-sub">${disp.metaSub}</div></div>`
       : `<div class="top-card-meta"><div class="top-card-meta-primary">${disp.metaPrimary}</div><div class="top-card-meta-sub">${disp.metaSub}${disp.context?` · ${disp.context}`:""}</div></div>`;
@@ -4556,7 +4594,7 @@ function renderTop10(){
     return `<div class="top-card ${inSeason?"":"operating-closed"}" role="button" tabindex="0" onclick="topCardActivate(${r.id},event)" onkeydown="topCardActivate(${r.id},event)">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
-        <div class="top-card-name">${displayNameEn(r)}${loadFavoriteIds().includes(r.id)?" ★":""}<button type="button" class="top-fav-btn" title="Favorite (compare, up to 3)" onclick="toggleFavoriteResort(${r.id}, event)">☆</button>${inSeason?"":' <span class="badge-closed">Closed</span>'}</div>
+        <div class="top-card-name">${displayNameEn(r)}${famBadge}${loadFavoriteIds().includes(r.id)?" ★":""}<button type="button" class="top-fav-btn" title="Favorite (compare, up to 3)" onclick="toggleFavoriteResort(${r.id}, event)">☆</button>${inSeason?"":' <span class="badge-closed">Closed</span>'}</div>
         ${r.name&&displayNameEn(r)!==r.name ? `<div class="resort-name-signs" title="As on road signs in Japan">As on road signs: ${r.name}</div>` : ""}
         <div class="top-card-pref">${getPrefEn(r.pref)} · TOP ${formatTopElevLabel(r)}m</div>
         ${metaHtml}
@@ -5222,7 +5260,9 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     const d = new Date(chipBase.getFullYear(), chipBase.getMonth(), chipBase.getDate() + off);
     const cal = isJa ? `${d.getMonth()+1}/${d.getDate()}` : `${chipMonthNames[d.getMonth()]} ${d.getDate()}`;
     const chipLabel = off===-1 ? (isJa?"昨日":"Yesterday") : popupDayLabels[off];
-    const snowText = snowCm != null ? `${snowCm} cm` : "—";
+    const snowText = (typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.formatSnowCm)
+      ? MeasurementDisplay.formatSnowCm(snowCm, isJa, true)
+      : (snowCm != null ? `${snowCm} cm` : "—");
     dayChipsHtml += `<button type="button" role="tab" class="day-chip" aria-selected="${isSel ? "true" : "false"}" tabindex="${isSel ? "0" : "-1"}" data-day-offset="${off}"><span>${chipLabel}</span><span class="day-chip__cal">${cal}</span><strong>${snowText}</strong></button>`;
   }
   dayChipsHtml += "</div></div>";
@@ -5237,17 +5277,23 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     const topBtnObs = `<button type="button" class="btn-top-sm" onclick="showTopView()" aria-label="${escapeHtmlAttr(t.topAria)}">${t.top}</button>`;
     const dispNameObs = (!isJa && typeof displayNameEn === "function") ? displayNameEn(r) : r.name;
     const dispPrefObs = (!isJa && typeof getPrefEn === "function") ? getPrefEn(r.pref) : r.pref;
-    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${formatTopElevLabel(r)}m</p></div>${nextBtnObs}</div><div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
+    const unitsLegendObs = (typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.detailSheetUnitsLegend) ? MeasurementDisplay.detailSheetUnitsLegend(isJa) : "";
+    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${formatTopElevLabel(r)}m</p></div>${nextBtnObs}</div>${unitsLegendObs}<div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
   }
 
   const sw = ps.summitWind;
   const wDir = windDir(sw.summitDir);
-  const mkWindLabel = () => sw ? `${sw.summit}km/h${wDir ? ` ${wDir}` : ""}` : "";
+  const mkWindLabel = () => {
+    if(!sw) return "";
+    const wTxt = (typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.formatWindKmh)
+      ? MeasurementDisplay.formatWindKmh(sw.summit, isJa) : `${sw.summit}km/h`;
+    return wDir ? `${wTxt} ${wDir}` : wTxt;
+  };
   const wdq = sw ? windDirQuality(sw.summitDir, r.region) : null;
   const l2WindNote = wdq ? (isJa ? `（${wdq.label}）` : ` (${wdq.label})`) : "";
 
   const l2Html = `<div class="l2" id="l2-block" hidden>
-    <div class="l2-row"><span>${t.l2snow}</span> <span class="l2-v">${priorCm != null ? priorCm.toFixed(1) + "cm" : "—"}</span> · <span>${t.l2today}</span> <span class="l2-v">${daySnow.toFixed(1)}cm</span></div>
+    <div class="l2-row"><span>${t.l2snow}</span> <span class="l2-v">${priorCm != null ? (typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(priorCm,isJa,false):priorCm.toFixed(1)+"cm") : "—"}</span> · <span>${t.l2today}</span> <span class="l2-v">${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(daySnow,isJa,false):daySnow.toFixed(1)+"cm"}</span></div>
     <div class="l2-row"><span>${t.l2rain}</span> <span class="l2-v">${escapeHtml(t.rainBadge[rainLevel] || "—")}</span></div>
     <div class="l2-row"><span>${t.l2wind}</span> <span class="l2-v">${escapeHtml(mkWindLabel() || "—")}</span>${l2WindNote ? `<span>${escapeHtml(l2WindNote)}</span>` : ""}</div>
   </div>`;
@@ -5338,6 +5384,8 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
   const signSub = (!isJa && typeof displayNameEn === "function" && r.name && displayNameEn(r) !== r.name)
     ? `<div class="resort-name-signs" title="As on road signs in Japan">As on road signs: ${escapeHtml(r.name)}</div>`
     : "";
+  const unitsLegendFv = (typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.detailSheetUnitsLegend)
+    ? MeasurementDisplay.detailSheetUnitsLegend(isJa) : "";
 
   return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}">
     <div class="map-strip">
@@ -5353,6 +5401,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
         </div>
         ${nextBtn}
       </div>
+      ${unitsLegendFv}
       <div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite">
         <div class="b-glance__signal" aria-hidden="true"></div>
         <div class="b-glance__body">
@@ -5616,10 +5665,10 @@ function selectResort(id, opts){
       });
       hourlyHtml+='</div>';
     }
+    const langFm = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
+    const isJaFm = langFm.indexOf("ja") === 0;
     let glanceFromMapHtml = "";
     if(typeof FocusViewRanking !== "undefined" && FocusViewRanking.buildFromMapGlanceHtml){
-      const langFm = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
-      const isJaFm = langFm.indexOf("ja") === 0;
       glanceFromMapHtml = FocusViewRanking.buildFromMapGlanceHtml(targetDayOffset, daily, r, isJaFm, {
         getSnowfallForDisplay: getSnowfallForDisplay,
         getSnowfallAdjusted: getSnowfallAdjusted,
@@ -5629,7 +5678,17 @@ function selectResort(id, opts){
         targetDayOffset: targetDayOffset,
       });
     }
-    mobileTopHtml = glanceFromMapHtml + dayStripHtml + snowOutlookHtml(id, daily, r) + hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : "");
+    let mapSheetMetaHtml = "";
+    if(typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.detailSheetUnitsLegend){
+      mapSheetMetaHtml += MeasurementDisplay.detailSheetUnitsLegend(isJaFm);
+    }
+    if(typeof FamilyPersona!=="undefined"){
+      const runsLine = FamilyPersona.runsSummaryLine(r, isJaFm);
+      if(runsLine){
+        mapSheetMetaHtml += `<div class="popup-detail-row">🏂 ${isJaFm?"コース比率":"Run mix"} <strong>${runsLine}</strong></div>`;
+      }
+    }
+    mobileTopHtml = mapSheetMetaHtml + glanceFromMapHtml + dayStripHtml + snowOutlookHtml(id, daily, r) + hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : "");
   }
 
   const LIFT_DISCLAIMER = "Confirm exact times on the resort's official site or by contact.";
@@ -5665,6 +5724,9 @@ function selectResort(id, opts){
     if(liftStart){
       contentHtml+=`<div class="popup-detail-row popup-lift-row" title="${LIFT_DISCLAIMER}">🕐 Lift <strong>${liftStart}</strong><span class="popup-lift-note" title="${LIFT_DISCLAIMER}">*</span></div>`;
     }
+    if(!isMobilePopup && typeof FamilyPersona!=="undefined" && FamilyPersona.runsSummaryLine(r, false)){
+      contentHtml+=`<div class="popup-detail-row">🏂 Run mix <strong>${FamilyPersona.runsSummaryLine(r, false)}</strong></div>`;
+    }
     if(isYesterdayTarget()&&hasData){
       const jpdPopPc = getPrevDayDisplayForResort(id,-1,daily,r);
       const pairPc = formatPrevDaySnowPairText(jpdPopPc,true);
@@ -5690,22 +5752,22 @@ function selectResort(id, opts){
       const snowDepthTitle = depthDisplay.sourceTitle || "Model snow depth";
       contentHtml+=`
       <div class="popup-pw"><div class="popup-pw-num" style="color:${scoreColor(ps.score)}">${ps.score}</div><div class="popup-pw-label" style="color:${scoreColor(ps.score)}">${scoreGrade(ps.score)}</div></div>
-      <div class="popup-detail-row" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ Forecast snow <strong>${snowCm!=null?snowCm+"cm":"—"}${snowNote}</strong></div>
-      ${snowDepthCm!=null ? `<div class="popup-detail-row" title="${snowDepthTitle}">📐 Snow depth <strong>${snowDepthCm}cm</strong>${depthDisplay.sourceLabel?`<span class="snow-depth-source">(${depthDisplay.sourceLabel})</span>`:""}</div>` : ""}
-      ${jmaDepthRowShown(id, jma) ? `<div class="popup-detail-row" title="JMA max depth (${jma.station_name||""})">📊 Max depth today <strong>${jma.depth_max_today_cm}cm</strong>${jma.depth_max_at_hhmm?` (${jma.depth_max_at_hhmm})`:""}<span class="snow-depth-source">(JMA)</span></div>` : ""}
+      <div class="popup-detail-row" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ Forecast snow <strong>${snowCm!=null?(typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(snowCm,false,false):snowCm+"cm"):"—"}${snowNote}</strong></div>
+      ${snowDepthCm!=null ? `<div class="popup-detail-row" title="${snowDepthTitle}">📐 Snow depth <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(snowDepthCm,false,false):snowDepthCm+"cm"}</strong>${depthDisplay.sourceLabel?`<span class="snow-depth-source">(${depthDisplay.sourceLabel})</span>`:""}</div>` : ""}
+      ${jmaDepthRowShown(id, jma) ? `<div class="popup-detail-row" title="JMA max depth (${jma.station_name||""})">📊 Max depth today <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(jma.depth_max_today_cm,false,false):jma.depth_max_today_cm+"cm"}</strong>${jma.depth_max_at_hhmm?` (${jma.depth_max_at_hhmm})`:""}<span class="snow-depth-source">(JMA)</span></div>` : ""}
       ${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : ""}
-      ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<div class="popup-detail-row" title="JMA 3h obs · ${jma.station_name||""} (${jma.snowfall_3h_observed_at||""})">❄️ 3h observed <strong>${jma.snowfall_3h_cm}cm</strong><span class="snow-depth-source">(JMA)</span></div>` : ""}
+      ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<div class="popup-detail-row" title="JMA 3h obs · ${jma.station_name||""} (${jma.snowfall_3h_observed_at||""})">❄️ 3h observed <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(jma.snowfall_3h_cm,false,false):jma.snowfall_3h_cm+"cm"}</strong><span class="snow-depth-source">(JMA)</span></div>` : ""}
       <div class="popup-detail-row" style="flex-direction:column;align-items:flex-start;gap:2px">
         <div>💨 Wind (${sw.has850?"850hPa interp":"power-law est."})</div>
         <div style="display:flex;gap:8px;margin-top:2px;font-size:12px">
-          <span style="color:var(--text-dim)">Base <strong style="color:var(--text)">${sw.surface}km/h</strong></span>
-          <span style="color:var(--text-dim)">→ Summit(${sw.elev}m) <strong style="color:${windClass(sw.summit)==='badge-wind-calm'?'var(--wind-calm)':windClass(sw.summit)==='badge-wind-light'?'var(--wind-light)':windClass(sw.summit)==='badge-wind-mod'?'var(--wind-mod)':'var(--wind-strong)'}">${sw.summit}km/h</strong></span>
+          <span style="color:var(--text-dim)">Base <strong style="color:var(--text)">${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatWindKmh(sw.surface,false):sw.surface+"km/h"}</strong></span>
+          <span style="color:var(--text-dim)">→ Summit(${sw.elev}m) <strong style="color:${windClass(sw.summit)==='badge-wind-calm'?'var(--wind-calm)':windClass(sw.summit)==='badge-wind-light'?'var(--wind-light)':windClass(sw.summit)==='badge-wind-mod'?'var(--wind-mod)':'var(--wind-strong)'}">${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatWindKmh(sw.summit,false):sw.summit+"km/h"}</strong></span>
           ${wDir?`<span>${wDir}</span>`:""}
         </div>
-        ${summitGust?`<div style="font-size:10px;color:var(--text-dim)">Summit gust est. <strong style="color:var(--accent2)">${summitGust}km/h</strong></div>`:""}
+        ${summitGust?`<div style="font-size:10px;color:var(--text-dim)">Summit gust est. <strong style="color:var(--accent2)">${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatWindKmh(summitGust,false):summitGust+"km/h"}</strong></div>`:""}
         ${wdq?`<div style="margin-top:3px"><span style="font-size:10px;font-weight:700;color:${wdq.color}">${wdq.label}</span> <span style="font-size:10px;color:var(--text-dim)">${wdq.hint}</span></div>`:""}
       </div>
-      <div class="popup-detail-row">🌡️ Min/Max temp <strong>${tempMin}°C / ${tempMax}°C</strong> ${qualityBadge(ps)}</div>`;
+      <div class="popup-detail-row">🌡️ Min/Max temp <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatTempRangeC(tempMin,tempMax,false):tempMin+"°C / "+tempMax+"°C"}</strong> ${qualityBadge(ps)}</div>`;
     } else if(daily==="loading"){
       contentHtml+=`<div class="loading-row"><div class="loading-spinner"></div>Fetching…</div>`;
     } else {
@@ -7472,6 +7534,10 @@ initTopHeroVideoOnce();
     btnTopRefresh.addEventListener("click",()=>{
       renderTop10();
     });
+  }
+  const btnTopFamily = document.getElementById("btn-top-family");
+  if(btnTopFamily){
+    btnTopFamily.addEventListener("click",()=>{ toggleTopFamilyFilter(); });
   }
 }
 renderTop10();
