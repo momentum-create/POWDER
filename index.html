@@ -614,6 +614,18 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 /* Map marker */
 .custom-marker{display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:transform .18s ease,filter .18s ease}
 .custom-marker.is-selected{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 10px rgba(77,217,196,.75))}
+.custom-marker.is-preview{transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 0 8px rgba(232,184,76,.85))}
+.leaflet-tooltip.map-pin-tooltip{background:rgba(11,22,40,.94);border:1px solid rgba(77,217,196,.35);color:#fff;font-size:12px;line-height:1.35;padding:6px 8px;border-radius:8px;white-space:pre-line;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.map-pin-preview{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:965;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;box-shadow:0 -8px 28px rgba(0,0,0,.45);pointer-events:auto;max-height:min(38vh,240px)}
+.map-pin-preview[hidden]{display:none!important}
+.map-pin-preview__head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.map-pin-preview__title{font-size:15px;font-weight:600;color:var(--text);margin:0;line-height:1.25}
+.map-pin-preview__meta{font-size:12px;color:var(--text-dim);margin:4px 0 0}
+.map-pin-preview__snow{font-size:12px;color:var(--accent);font-family:"Space Mono",monospace;margin-top:6px}
+.map-pin-preview__close{align-self:flex-start;min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text-dim);font-size:18px;line-height:1;cursor:pointer;flex-shrink:0}
+.map-pin-preview__detail{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:rgba(77,217,196,.12);color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;width:100%}
+.view-map--pin-preview .search-fab{bottom:max(200px,calc(env(safe-area-inset-bottom) + 188px))}
+.view-map--pin-preview .zoom-stack{bottom:max(288px,calc(env(safe-area-inset-bottom) + 276px))}
 .m-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.2);box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .m-pin-inner{transform:rotate(45deg);font-size:11px;line-height:1;font-family:"Space Mono",monospace;font-weight:700}
 .m-pin-inner--narrow{font-size:9px}
@@ -2492,6 +2504,17 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 </div>
 <p class="map-attrib">Leaflet · 国土地理院</p>
 <p id="map-jma-active-hint" class="map-jma-active-hint" hidden aria-live="polite"></p>
+<div id="map-pin-preview" class="map-pin-preview" hidden role="region" aria-live="polite">
+  <div class="map-pin-preview__head">
+    <div>
+      <p class="map-pin-preview__title" id="map-pin-preview-title"></p>
+      <p class="map-pin-preview__meta" id="map-pin-preview-meta"></p>
+      <p class="map-pin-preview__snow" id="map-pin-preview-snow"></p>
+    </div>
+    <button type="button" class="map-pin-preview__close" id="map-pin-preview-close" aria-label="閉じる">×</button>
+  </div>
+  <button type="button" class="map-pin-preview__detail" id="map-pin-preview-detail">詳細を見る</button>
+</div>
 </div>
 
 <div class="map-overlay">
@@ -2569,6 +2592,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 <script src="scripts/lib/top-decision-card.js"></script>
 <script src="scripts/lib/top-favorites-compare.js"></script>
 <script src="scripts/lib/dialog-a11y.js"></script>
+<script src="scripts/lib/map-preview.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/wanakana@5.3.1/umd/wanakana.min.js"></script>
 <script src="data/resort-names-en.js"></script>
 <script src="scripts/lib/resort-search-match.js"></script>
@@ -2994,6 +3018,7 @@ function toggleTopFamilyFilter(){
   if(typeof refreshAllDateRails==="function") refreshAllDateRails();
 }
 let selectedId = null;
+let mapPinPreviewId = null;
 /** モバイル詳細: ランキング一発フォーカス(FocusView_FromRanking) / マップピン(FocusView_FromMap・012型) */
 let mobileDetailEntry = "map";
 let markers = {};
@@ -3095,6 +3120,10 @@ function setTargetDayOffset(offset){
   renderList();
   refreshMarkers();
   reopenMapDetailIfOpen();
+  if(mapPinPreviewId != null){
+    renderMapPinPreviewCard();
+    refreshMarkerIcons("all");
+  }
 }
 
 function getDates(){
@@ -5526,19 +5555,154 @@ function getMobileMapSheetPaddingPx(){
     return 280;
   }
 }
-function recenterMapForFromMapDetail(latlng){
+function recenterMapForFromMapDetail(latlng, recenterOpts){
   if(typeof map==="undefined" || !map || !latlng) return;
+  recenterOpts = recenterOpts || {};
+  const keepZoom = !!recenterOpts.keepZoom;
   const padBottom = getMobileMapSheetPaddingPx();
-  map.flyTo(latlng, Math.max(map.getZoom(), 10), {
+  const zoom = keepZoom ? map.getZoom() : Math.max(map.getZoom(), 10);
+  map.flyTo(latlng, zoom, {
     duration: 0.35,
     paddingTopLeft: [16, 16],
     paddingBottomRight: [16, padBottom + 8],
   });
 }
+function mapPageIsJa(){
+  const lang = (document.documentElement.getAttribute("lang") || "ja").toLowerCase();
+  return lang.indexOf("ja") === 0;
+}
+function mapPreviewContextForResort(r){
+  if(!r) return null;
+  const isJa = mapPageIsJa();
+  const isYesterday = isYesterdayTarget();
+  let snowCm = null;
+  if(isYesterday){
+    const pd = getPrevDayDisplayForResort(r.id, -1, weatherCache[r.id], r);
+    snowCm = pd && pd.total != null ? pd.total : null;
+  } else {
+    const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
+    snowCm = snowD && snowD.cm != null ? snowD.cm : null;
+  }
+  const src = markerSnowSourceBadge(r);
+  return {
+    isJa: isJa,
+    isYesterday: isYesterday,
+    name: r.name,
+    pref: r.pref,
+    snowCm: snowCm,
+    sourceTitle: src.title || "",
+    inSeason: isResortInSeason(r),
+  };
+}
+function closeMapPinPreview(){
+  mapPinPreviewId = null;
+  const card = document.getElementById("map-pin-preview");
+  const vm = document.getElementById("view-map");
+  if(card) card.hidden = true;
+  if(vm) vm.classList.remove("view-map--pin-preview");
+  refreshMarkerIcons("selection");
+}
+function renderMapPinPreviewCard(){
+  const r = mapPinPreviewId != null ? RESORT_MAP[mapPinPreviewId] : null;
+  const card = document.getElementById("map-pin-preview");
+  if(!r || !card || typeof MapPreview === "undefined") return;
+  const ctx = mapPreviewContextForResort(r);
+  const ui = MapPreview.uiStrings(ctx.isJa);
+  card.setAttribute("aria-label", ui.cardLabel);
+  const titleEl = document.getElementById("map-pin-preview-title");
+  const metaEl = document.getElementById("map-pin-preview-meta");
+  const snowEl = document.getElementById("map-pin-preview-snow");
+  const detailBtn = document.getElementById("map-pin-preview-detail");
+  const closeBtn = document.getElementById("map-pin-preview-close");
+  if(titleEl) titleEl.textContent = ctx.name;
+  if(metaEl){
+    let meta = ctx.pref || "";
+    if(ctx.inSeason === false) meta += ctx.isJa ? " · 営業期間外" : " · Off-season";
+    metaEl.textContent = meta;
+  }
+  if(snowEl){
+    let line = MapPreview.formatSnowCm(ctx.snowCm, ctx.isJa, ctx.isYesterday);
+    if(ctx.sourceTitle) line += ctx.isJa ? " · " + ctx.sourceTitle : " · " + ctx.sourceTitle;
+    snowEl.textContent = line;
+  }
+  if(detailBtn) detailBtn.textContent = ui.detail;
+  if(closeBtn) closeBtn.setAttribute("aria-label", ui.close);
+  card.hidden = false;
+}
+function panMapForPinPreviewIfNeeded(latlng){
+  if(typeof map==="undefined" || !map || !latlng) return;
+  const preview = document.getElementById("map-pin-preview");
+  if(!preview || preview.hidden) return;
+  const pt = map.latLngToContainerPoint(latlng);
+  const h = map.getSize().y;
+  const cardH = preview.offsetHeight || 150;
+  const margin = 20;
+  if(pt.y > h - cardH - margin){
+    map.panBy([0, Math.round(pt.y - (h - cardH - margin))], { animate: true, duration: 0.25 });
+  }
+}
+function openMapPinPreview(id){
+  const r = RESORT_MAP[id];
+  if(!r) return;
+  const detailSheet = document.getElementById("map-detail-sheet");
+  if(detailSheet && detailSheet.classList.contains("map-detail-sheet--open")) return;
+  mapPinPreviewId = id;
+  const vm = document.getElementById("view-map");
+  if(vm) vm.classList.add("view-map--pin-preview");
+  renderMapPinPreviewCard();
+  refreshMarkerIcons("selection");
+  if(map){
+    ensureMarkerForResort(r);
+    if(markers[id] && !map.hasLayer(markers[id])) markers[id].addTo(map);
+    setTimeout(function(){ panMapForPinPreviewIfNeeded([r.lat, r.lng]); }, 50);
+  }
+}
+function openMapPinDetailFromPreview(){
+  if(mapPinPreviewId == null) return;
+  const id = mapPinPreviewId;
+  closeMapPinPreview();
+  openFocusFromMap(id, { noMove: true, keepZoom: true, fromMapPin: true });
+}
+function syncMapMarkerTooltip(m, r){
+  if(!m || !r || typeof MapPreview === "undefined" || !MapPreview.hoverCapable()) return;
+  const text = MapPreview.buildTooltipLabel(mapPreviewContextForResort(r));
+  const opts = {
+    direction: "top",
+    offset: [0, -10],
+    opacity: 0.96,
+    className: "map-pin-tooltip",
+  };
+  if(m.getTooltip && m.getTooltip()) m.setTooltipContent(text);
+  else if(m.bindTooltip) m.bindTooltip(text, opts);
+}
+function attachMapMarkerHandlers(m, r){
+  if(!m || !r) return;
+  m.off("click");
+  if(typeof MapPreview !== "undefined" && MapPreview.hoverCapable()){
+    syncMapMarkerTooltip(m, r);
+    m.on("click", function(ev){
+      if(ev && ev.originalEvent && L && L.DomEvent){
+        L.DomEvent.stopPropagation(ev);
+      }
+      openFocusFromMap(r.id, { noMove: true, keepZoom: true, fromMapPin: true });
+    });
+  } else if(typeof MapPreview !== "undefined" && !MapPreview.hoverCapable()){
+    m.on("click", function(ev){
+      if(ev && ev.originalEvent && L && L.DomEvent){
+        L.DomEvent.stopPropagation(ev);
+      }
+      openMapPinPreview(r.id);
+    });
+  } else {
+    m.on("click", function(){ openFocusFromMap(r.id); });
+  }
+}
 function selectResort(id, opts){
   opts = opts || {};
   const noPan = !!opts.noPan;
   const noMove = !!opts.noMove; // 位置・ズームを変えない（元の画面のまま）
+  const keepZoom = !!opts.keepZoom;
+  if(noMove || opts.fromMapPin) closeMapPinPreview();
   if(opts.focusFromRanking) mobileDetailEntry = "ranking";
   else if(Object.prototype.hasOwnProperty.call(opts, "focusFromRanking") && opts.focusFromRanking === false) mobileDetailEntry = "map";
   else if(!noMove) mobileDetailEntry = "map";
@@ -5946,7 +6110,7 @@ function selectResort(id, opts){
   if(noMove){
     openDetailUi();
     if(isFromMapMobile){
-      setTimeout(function(){ recenterMapForFromMapDetail(latlng); }, 320);
+      setTimeout(function(){ recenterMapForFromMapDetail(latlng, { keepZoom: keepZoom }); }, 320);
     }
   } else {
     const flyAfterMapReady = function(){
@@ -5960,7 +6124,7 @@ function selectResort(id, opts){
       map.once("moveend",function(){
         openDetailUi();
         if(isFromMapMobile){
-          setTimeout(function(){ recenterMapForFromMapDetail(latlng); }, 320);
+          setTimeout(function(){ recenterMapForFromMapDetail(latlng, { keepZoom: keepZoom }); }, 320);
         }
       });
       map.flyTo(latlng,targetZoom,flyOpts);
@@ -6016,6 +6180,7 @@ function selectResortGroup(targetId, groupIds){
 }
 
 function closeResortPopup(){
+  closeMapPinPreview();
   if(typeof closeMapLayersSheet === "function") closeMapLayersSheet();
   mobileDetailEntry = "map";
   const vm = document.getElementById("view-map");
@@ -6058,6 +6223,9 @@ function initMapInstance(){
       applyMarkerLayers(getCurrentMapVisibleIds());
     }
     if(typeof updateGsiReliefToggleUI==="function") updateGsiReliefToggleUI();
+  });
+  map.on("click", function(){
+    if(mapPinPreviewId != null) closeMapPinPreview();
   });
   L.control.zoom({position:"bottomright"}).addTo(map);
   gsiBasemapLayer = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{
@@ -6954,6 +7122,7 @@ function closeMapLayersSheet(){
 }
 function openMapLayersSheet(){
   if(isMapLayersSheetDesktop()) return;
+  closeMapPinPreview();
   mountMapLayerControls();
   const sheet = document.getElementById("map-layers-sheet");
   const scrim = document.getElementById("map-layers-scrim");
@@ -7128,10 +7297,16 @@ function markerSnowSourceBadge(r){
 function buildMarkerIconHtml(r){
   const c=markerColor(r),lbl=markerLabel(r);
   const selClass = (selectedId===r.id) ? " is-selected" : "";
+  const previewClass = (mapPinPreviewId===r.id) ? " is-preview" : "";
   const narrowClass = lbl.length>2 ? " m-pin-inner--narrow" : "";
   const src = markerSnowSourceBadge(r);
   const srcSpan = src.abbrev ? `<span class="m-pin-src" title="${String(src.title).replace(/"/g,"&quot;")}">${src.abbrev}</span>` : "";
-  return `<div class="custom-marker${selClass}"><div class="m-pin" style="background:${c};border-color:rgba(255,255,255,0.42)"><span class="m-pin-inner${narrowClass}" style="color:#fff">${lbl}</span>${srcSpan}</div><span class="m-snow">cm</span></div>`;
+  let aria = r.name;
+  if(typeof MapPreview !== "undefined"){
+  const ctx = mapPreviewContextForResort(r);
+  if(ctx) aria = MapPreview.buildAriaLabel(ctx);
+  }
+  return `<div class="custom-marker${selClass}${previewClass}" role="img" aria-label="${String(aria).replace(/"/g,"&quot;")}"><div class="m-pin" style="background:${c};border-color:rgba(255,255,255,0.42)"><span class="m-pin-inner${narrowClass}" style="color:#fff">${lbl}</span>${srcSpan}</div><span class="m-snow">cm</span></div>`;
 }
 function setMarkerIcon(r){
   if(!markers[r.id]){
@@ -7141,6 +7316,7 @@ function setMarkerIcon(r){
   const d=markerIconDimensions();
   const html=buildMarkerIconHtml(r);
   markers[r.id].setIcon(L.divIcon({html,className:"",iconSize:[d.iw,d.ih],iconAnchor:[d.iax,d.iay]}));
+  syncMapMarkerTooltip(markers[r.id], r);
 }
 function refreshMarkerIcons(scope){
   scope = scope || "all";
@@ -7149,6 +7325,7 @@ function refreshMarkerIcons(scope){
     const ids=[];
     if(lastMarkerSelectedId!=null && RESORT_MAP[lastMarkerSelectedId]) ids.push(lastMarkerSelectedId);
     if(selectedId!=null && RESORT_MAP[selectedId] && ids.indexOf(selectedId)<0) ids.push(selectedId);
+    if(mapPinPreviewId!=null && RESORT_MAP[mapPinPreviewId] && ids.indexOf(mapPinPreviewId)<0) ids.push(mapPinPreviewId);
     resortList = ids.map(function(id){ return RESORT_MAP[id]; }).filter(Boolean);
     lastMarkerSelectedId = selectedId;
   } else if(isMapViewVisible() && map){
@@ -7176,8 +7353,8 @@ function createMarker(r){
   const d=markerIconDimensions();
   const html=buildMarkerIconHtml(r);
   const icon=L.divIcon({html,className:"",iconSize:[d.iw,d.ih],iconAnchor:[d.iax,d.iay]});
-  const m=L.marker([r.lat,r.lng],{icon});
-  m.on("click",()=>openFocusFromMap(r.id));
+  const m=L.marker([r.lat,r.lng],{icon, keyboard: true, title: r.name});
+  attachMapMarkerHandlers(m, r);
   return m;
 }
 
@@ -7197,6 +7374,7 @@ function mobileClusterActive(){
 function applyMarkerLayers(mapVisibleIds){
   if(!map) return;
   const clusterActive = mobileClusterActive();
+  if(clusterActive && mapPinPreviewId != null) closeMapPinPreview();
   if(lastMobileClusterActive !== null && lastMobileClusterActive !== clusterActive){
     Array.from(markersOnMapSet).forEach(function(id){ removeResortMarkerFromMap(id); });
   }
@@ -7580,6 +7758,7 @@ if(btnChromeFitAll){
   const input = document.getElementById("search-input-map-overlay");
   if(!fab || !overlay || !closeBtn || !input) return;
   function openMapSearchOverlay(){
+    closeMapPinPreview();
     overlay.hidden = false;
     requestAnimationFrame(function(){
       overlay.classList.add("is-open");
@@ -7594,6 +7773,13 @@ if(btnChromeFitAll){
     },320);
   }
   fab.addEventListener("click",openMapSearchOverlay);
+  const mapPinPreviewClose = document.getElementById("map-pin-preview-close");
+  const mapPinPreviewDetail = document.getElementById("map-pin-preview-detail");
+  if(mapPinPreviewClose) mapPinPreviewClose.addEventListener("click", closeMapPinPreview);
+  if(mapPinPreviewDetail) mapPinPreviewDetail.addEventListener("click", openMapPinDetailFromPreview);
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape" && mapPinPreviewId!=null) closeMapPinPreview();
+  });
   closeBtn.addEventListener("click",closeMapSearchOverlay);
   overlay.addEventListener("click",function(e){
     if(e.target===overlay) closeMapSearchOverlay();

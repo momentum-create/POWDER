@@ -168,6 +168,16 @@ test("phase4.2: JA/EN 44px targets and 12px floor on key controls", () => {
   }
 });
 
+test("map pin preview: JA/EN shared lib and handlers", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/map-preview\.js/);
+    assert.match(html, /function attachMapMarkerHandlers/);
+    assert.match(html, /id="map-pin-preview"/);
+    assert.match(html, /MapPreview\.buildAriaLabel/);
+  }
+});
+
 test("phase4.1: JA/EN dialog a11y and TOP card keyboard", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);

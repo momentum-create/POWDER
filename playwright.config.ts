@@ -20,12 +20,24 @@ export default defineConfig({
   projects: [
     {
       name: "mobile",
+      testIgnore: "**/*.desktop.spec.ts",
       use: {
         ...devices["iPhone 13"],
         browserName: "chromium",
         viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
+      },
+    },
+    {
+      name: "desktop",
+      testMatch: "**/*.desktop.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        browserName: "chromium",
+        viewport: { width: 700, height: 800 },
+        isMobile: false,
+        hasTouch: false,
       },
     },
   ],
