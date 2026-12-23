@@ -794,6 +794,10 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-card-pref{font-size:11px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-top:2px}
 .view-top .top-card-meta{font-size:14px;color:var(--text-dim);margin-top:8px;display:flex;gap:12px;flex-wrap:wrap}
 .view-top .top-card-meta--yesterday{font-size:13px;line-height:1.45}
+.view-top .top-card-decision{margin-top:8px;font-size:12px;line-height:1.4;color:var(--text-dim)}
+.view-top .top-card-decision__head{color:var(--accent2);font-weight:700;font-size:11px;margin-bottom:2px}
+.view-top .top-card-decision__row--snow{color:var(--text);font-weight:600}
+.view-top .top-card-decision__row--wind{font-size:11px}
 .view-top .top-card-meta-primary{font-size:15px;font-weight:700;color:#fff;line-height:1.35}
 .view-top .top-card-meta-sub{font-size:11px;color:var(--text-dim);margin-top:4px;line-height:1.4}
 .view-top .top-card-decision__foot{font-size:10px;opacity:.85;margin-top:4px}
@@ -2567,6 +2571,8 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 <script src="scripts/lib/jma-vpfd-wind.js"></script>
 <script src="scripts/lib/decision-morning-wind.js"></script>
 <script src="scripts/lib/observed-overnight-display.js"></script>
+<script src="scripts/lib/decision-card-display.js"></script>
+<script src="scripts/lib/top-decision-card.js"></script>
 <script src="scripts/lib/top-favorites-compare.js"></script>
 <script src="scripts/lib/dialog-a11y.js"></script>
 <script>
@@ -3017,6 +3023,8 @@ function matchesSearchQueryResort(r){
 let sortMode = "powder";
 let topSortMode = "observed";
 let familyFilterOn = false;
+/** Phase 3.x: decision rows on TOP cards (today/tomorrow). Keep false until rollout review. */
+const DECISION_CARD_TOP_ENABLED = false;
 const SORT_MODES = ["powder","observed","snow","depth","wind","temp"];
 function applyFamilyPoolFilter(list){
   if(!familyFilterOn || typeof FamilyPersona==="undefined") return list;
@@ -4364,6 +4372,60 @@ function loadTopPrefsFromStorage(){
   syncTopFamilyToggleUi();
 }
 
+function topDecisionVpfdDoc(r){
+  if(typeof JmaVpfdPrefetch==="undefined"||typeof getResortJmaClass10Code!=="function") return null;
+  const c = getResortJmaClass10Code(r);
+  if(!c) return null;
+  const cache = JmaVpfdPrefetch.getCache();
+  return cache[c] || null;
+}
+function topDecisionModelForecastCm(daily, r, dayOffset){
+  if(dayOffset===-1||!daily||daily==="loading"||!daily.snowfall_sum) return null;
+  const idx = getDayIndex(daily, dayOffset);
+  if(idx==null) return null;
+  const raw = daily.snowfall_sum[idx];
+  if(raw==null||!Number.isFinite(Number(raw))) return null;
+  return Number(raw)*elevationFactor(r);
+}
+function topDecisionRainForCard(daily, r, dayOffset){
+  if(!daily||daily==="loading") return { rainLevel:0, rainDataKnown:false };
+  const rainDataKnown = typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.hasHourlyRainSeries(daily);
+  if(!rainDataKnown) return { rainLevel:0, rainDataKnown:false };
+  const phase = getHourlyPhaseArrays(daily, r);
+  const snowArr = phase.snowMm || daily.hourly_snowfall || [];
+  const rainArr = phase.rainMm || daily.hourly_rain || [];
+  const dayIdx = getDayIndex(daily, dayOffset);
+  return typeof TopDecisionCard!=="undefined"
+    ? TopDecisionCard.rainLevelFromHourly(dayIdx, snowArr, rainArr)
+    : { rainLevel:0, rainDataKnown:true };
+}
+function buildTopCardDecisionHtml(r, daily, ps, yesterdayView){
+  if(!DECISION_CARD_TOP_ENABLED || yesterdayView || typeof TopDecisionCard==="undefined") return "";
+  if(typeof DecisionCardDisplay==="undefined" || !DecisionCardDisplay.isEligibleDayOffset(targetDayOffset)) return "";
+  if(!daily || daily==="loading") return "";
+  const forecastCm = topDecisionModelForecastCm(daily, r, targetDayOffset);
+  const rain = topDecisionRainForCard(daily, r, targetDayOffset);
+  const vpfdDoc = topDecisionVpfdDoc(r);
+  const morning = typeof DecisionMorningWind!=="undefined"
+    ? DecisionMorningWind.morningWindKmh({ dayOffset: targetDayOffset, daily, vpfdDoc }) : null;
+  const daytime = TopDecisionCard.daytimeWindKmhForCard({ dayOffset: targetDayOffset, daily, vpfdDoc });
+  const stale = typeof TargetDay!=="undefined" && TargetDay.isWeatherStaleForToday(daily);
+  return TopDecisionCard.buildHtml({
+    dayOffset: targetDayOffset,
+    isJa: false,
+    observedNightCm: observedSnowCm(r.id),
+    forecastDayCm: forecastCm,
+    morningWindKmh: morning,
+    daytimeWindKmh: daytime,
+    rainLevel: rain.rainLevel,
+    rainDataKnown: rain.rainDataKnown,
+    powderScore: ps ? ps.score : null,
+    snowCalibration: snowForecastCalibration,
+    resortUrl: r.url,
+    fetchedAt: daily.fetched_at,
+    weatherStale: !!stale,
+  });
+}
 function buildTopCardSortDisplay(r, daily, ps, yesterdayView){
   if(yesterdayView){
     const pdY = getPrevDayDisplayForResort(r.id, 0, daily, r);
@@ -4598,6 +4660,7 @@ function renderTop10(){
     const srcLbl = pdY && pdY.sourceLabel ? " · "+pdY.sourceLabel : "";
     const nearLbl = pdY && pdY.sourceNearby ? " (nearby)" : "";
     const disp = buildTopCardSortDisplay(r, daily, ps, yesterdayView);
+    const decisionHtml = buildTopCardDecisionHtml(r, daily, ps, yesterdayView);
     const inSeason = isResortInSeason(r);
     const famBadge = (familyFilterOn && typeof FamilyPersona!=="undefined" && FamilyPersona.hasBeginnerData(r))
       ? `<span class="top-card-beginner">${FamilyPersona.beginnerBadgeText(r,false)}</span>` : "";
@@ -4616,6 +4679,7 @@ function renderTop10(){
         ${r.name&&displayNameEn(r)!==r.name ? `<div class="resort-name-signs" title="As on road signs in Japan">As on road signs: ${r.name}</div>` : ""}
         <div class="top-card-pref">${getPrefEn(r.pref)} · TOP ${formatTopElevLabel(r)}m</div>
         ${metaHtml}
+        ${decisionHtml}
       </div>
       ${scoreHtml}
     </div>`;
@@ -7312,6 +7376,7 @@ function closeTopRegionModal(){
   if(btn) btn.setAttribute("aria-expanded","false");
 }
 function topCardActivate(id, ev){
+  if(ev && ev.target && ev.target.closest && ev.target.closest("a,button")) return;
   if(ev && ev.type==="keydown" && ev.key!=="Enter" && ev.key!==" ") return;
   if(ev){ ev.preventDefault(); }
   showMapView(id);

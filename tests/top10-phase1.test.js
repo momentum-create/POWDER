@@ -47,12 +47,15 @@ test("phase3.1: JA/EN VPFD prefetch suspends nested renderTop10", () => {
   }
 });
 
-test("phase3.0: decision card spec exists and TOP is not wired", () => {
+test("phase3.0: decision card spec exists and TOP is gated off", () => {
   const spec = read("docs/DECISION-CARD-SPEC.md");
   assert.match(spec, /629528ac/);
   assert.match(spec, /decision-card-display\.js/);
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);
+    assert.match(html, /DECISION_CARD_TOP_ENABLED\s*=\s*false/);
+    assert.match(html, /scripts\/lib\/top-decision-card\.js/);
+    assert.match(html, /function buildTopCardDecisionHtml/);
     assert.doesNotMatch(html, /DECISION_CARD_TOP_ENABLED\s*=\s*true/);
     assert.doesNotMatch(html, /buildDecisionCardModel\s*\(/);
   }
