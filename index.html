@@ -3078,13 +3078,6 @@ function ensureTopSortMatchesDay(){
     }
     return;
   }
-  if(targetDayOffset===1 && topSortMode!=="overnight"){
-    topSortMode = "overnight";
-    try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
-    const topSortEl1 = document.getElementById("top-sort-select");
-    if(topSortEl1) topSortEl1.value = "overnight";
-    return;
-  }
   if(!observedSortAllowedForDay() && topSortMode==="observed"){
     topSortMode = targetDayOffset===1 ? "overnight" : "snow";
     try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
@@ -4366,10 +4359,10 @@ function loadTopPrefsFromStorage(){
         }catch(e){}
       }
     }
-    if(targetDayOffset===-1) topSortMode = "observed";
     const s = localStorage.getItem("powder.topSort");
-    if(s && SORT_MODES.includes(s)) topSortMode = s;
     if(targetDayOffset===-1) topSortMode = "observed";
+    else if(s && SORT_MODES.includes(s)) topSortMode = s;
+    else if(targetDayOffset===1) topSortMode = "overnight";
     ensureTopSortMatchesDay();
     const mapSort = localStorage.getItem("powder.sort");
     if(mapSort && SORT_MODES.includes(mapSort)) sortMode = mapSort;

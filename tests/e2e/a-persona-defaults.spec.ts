@@ -51,4 +51,15 @@ test.describe("A persona defaults (mobile)", () => {
     await gotoTopWithJstHour(page, 4);
     await expect(page.locator("#top-date-btns .date-btn[data-offset='0']")).toHaveClass(/active/);
   });
+
+  test("tomorrow: powder sort sticks after change (not forced back to overnight)", async ({
+    page,
+  }) => {
+    await gotoTopWithJstHour(page, 18);
+    await page.locator("#top-date-btns .date-btn[data-offset='1']").click();
+    await page.locator("#top-sort-select").selectOption("powder");
+    await expect(page.locator("#top-sort-select")).toHaveValue("powder");
+    await page.locator("#btn-top-refresh").click();
+    await expect(page.locator("#top-sort-select")).toHaveValue("powder");
+  });
 });
