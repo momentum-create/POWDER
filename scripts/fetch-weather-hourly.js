@@ -44,6 +44,8 @@ function processApiResponse(data) {
     }
   }
   if (data.hourly?.snowfall) daily.hourly_snowfall = data.hourly.snowfall;
+  if (data.hourly?.rain) daily.hourly_rain = data.hourly.rain;
+  if (data.hourly?.temperature_2m) daily.hourly_temp_2m = data.hourly.temperature_2m;
   if (data.hourly?.snow_depth) daily.hourly_snow_depth = data.hourly.snow_depth;
 
   const ws10 = data.hourly?.wind_speed_10m;
@@ -99,7 +101,7 @@ function buildUrl(r, metaById) {
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
     elev +
     `&daily=snowfall_sum,wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,precipitation_hours` +
-    `&hourly=wind_speed_10m,wind_gusts_10m,wind_speed_850hPa,wind_direction_850hPa,snowfall,snow_depth` +
+    `&hourly=wind_speed_10m,wind_gusts_10m,wind_speed_850hPa,wind_direction_850hPa,snowfall,rain,temperature_2m,snow_depth` +
     `&forecast_days=7&timezone=Asia%2FTokyo`
   );
 }
@@ -167,7 +169,9 @@ async function runPool(resorts, metaById) {
       const i = nextIdx++;
       if (i >= resorts.length) return;
       const r = resorts[i];
-      cache[r.id] = await fetchOne(r, metaById);
+      const daily = await fetchOne(r, metaById);
+      if (daily) daily.fetched_at = new Date().toISOString();
+      cache[r.id] = daily;
       completed++;
       if (completed % 50 === 0 || completed === resorts.length) {
         console.error(`Progress: ${completed}/${resorts.length}`);

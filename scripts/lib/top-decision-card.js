@@ -129,11 +129,6 @@
         escapeHtml(isJa ? "警報" : "Warnings") +
         "</a>",
     );
-    chunks.push(
-      '<a href="https://www.jartic.or.jp/" target="_blank" rel="noopener">' +
-        escapeHtml(isJa ? "道路" : "Roads") +
-        "</a>",
-    );
     if (opts.fetchedAt) {
       var ft = new Date(opts.fetchedAt);
       if (!isNaN(ft.getTime())) {
@@ -150,7 +145,7 @@
 
   function linesToHtml(model, isJa, footerHtml) {
     if (!model || !model.enabled || !model.lines || !model.lines.length) return "";
-    var head = escapeHtml(isJa ? "参考（今日・明日）" : "Ref. (today / tomorrow)");
+    var head = escapeHtml(isJa ? "ゲレンデの状況" : "Resort status");
     var rows = model.lines
       .map(function (line) {
         var cls = rowClassForLine(line, isJa);
@@ -188,14 +183,14 @@
     var model = d.D.buildDecisionCardModel({
       dayOffset: input.dayOffset,
       isJa: input.isJa,
-      observedNightCm: input.observedNightCm,
-      forecastDayCm: input.forecastDayCm,
+      operatingLine: input.operatingLine,
+      overnightLine: input.overnightLine,
+      depthLine: input.depthLine,
       morningWindKmh: input.morningWindKmh,
-      daytimeWindKmh: input.daytimeWindKmh,
+      morningTempC: input.morningTempC,
       rainLevel: input.rainLevel,
       rainDataKnown: input.rainDataKnown,
-      powderScore: input.powderScore,
-      snowCalibration: input.snowCalibration,
+      forecastBiasNote: input.forecastBiasNote,
     });
     if (!model.enabled) return "";
     var foot = buildFooterHtml({

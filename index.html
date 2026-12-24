@@ -2314,6 +2314,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
         <select id="top-sort-select" class="top-sort-select" title="並び替え">
           <option value="powder">パウダースコア順</option>
           <option value="observed">観測降雪順（営業終了後）</option>
+          <option value="overnight">今夜〜明朝の新雪順</option>
           <option value="snow">降雪量順</option>
           <option value="depth">積雪量ランキング</option>
           <option value="wind">風弱い順</option>
@@ -2349,6 +2350,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     <div class="top-region-modal__title" id="top-region-modal-title">エリア</div>
     <div class="top-region-pills region-pills" id="top-region-pills" role="group" aria-label="Region filter">
       <button type="button" class="region-pill active" data-region="all" aria-pressed="true" aria-selected="true">全国</button>
+      <button type="button" class="region-pill" data-region="shutoken" aria-pressed="false" aria-selected="false">関東・新潟・長野</button>
       <button type="button" class="region-pill" data-region="hokkaido" aria-pressed="false" aria-selected="false">北海道</button>
       <button type="button" class="region-pill" data-region="tohoku" aria-pressed="false" aria-selected="false">東北</button>
       <button type="button" class="region-pill" data-region="niigata" aria-pressed="false" aria-selected="false">新潟</button>
@@ -2446,6 +2448,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     <!-- Region -->
     <div class="region-pills" role="group" aria-label="Region filter">
       <button type="button" class="region-pill active" data-region="all" aria-pressed="true" aria-selected="true">全国</button>
+      <button type="button" class="region-pill" data-region="shutoken" aria-pressed="false" aria-selected="false">関東・新潟・長野</button>
       <button type="button" class="region-pill" data-region="hokkaido" aria-pressed="false" aria-selected="false">北海道</button>
       <button type="button" class="region-pill" data-region="tohoku" aria-pressed="false" aria-selected="false">東北</button>
       <button type="button" class="region-pill" data-region="niigata" aria-pressed="false" aria-selected="false">新潟</button>
@@ -2471,6 +2474,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     <select class="sort-select" id="sort-select">
       <option value="powder">パウダースコア順</option>
       <option value="observed">観測降雪順（営業終了後）</option>
+      <option value="overnight">今夜〜明朝の新雪順</option>
       <option value="snow">降雪量順</option>
       <option value="depth">積雪量ランキング</option>
       <option value="wind">風弱い順</option>
@@ -2584,6 +2588,8 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 <script src="scripts/lib/jma-vpfd-prefetch.js"></script>
 <script src="scripts/lib/resort-snow-metadata.js"></script>
 <script src="scripts/lib/target-day.js"></script>
+<script src="scripts/lib/resort-operating-display.js"></script>
+<script src="scripts/lib/overnight-morning-snow.js"></script>
 <script src="scripts/lib/safe-dom.js"></script>
 <script src="scripts/lib/jma-vpfd-wind.js"></script>
 <script src="scripts/lib/decision-morning-wind.js"></script>
@@ -2603,7 +2609,11 @@ const RESORTS = [{"id":1,"name":"今金町種川スキー場","pref":"北海道"
 const FEATURED_IDS = new Set([12, 17, 18, 19, 20, 21, 22, 45, 48, 54, 73, 102, 104, 109, 114, 130, 131, 132, 133, 151, 155, 160, 161, 171, 172, 227, 228, 231, 247, 253, 254, 255, 258, 295, 296, 297, 298, 299, 301, 304, 306, 324, 325, 331, 332, 333, 334, 335, 336, 337, 339, 340]);
 /** TOP10 ランキング候補から外す（狭山・スノーヴァ — 室内/気象と無関係な近郊） */
 const RANKING_EXCLUDE_IDS = new Set([218, 219, 220]);
-function isRankingEligible(r){ return r && !RANKING_EXCLUDE_IDS.has(r.id); }
+function isRankingEligible(r){
+  if(!r || RANKING_EXCLUDE_IDS.has(r.id)) return false;
+  if(typeof ResortOperatingDisplay!=="undefined" && !ResortOperatingDisplay.isRankingOperatingEligible(r, operatingCache)) return false;
+  return true;
+}
 const RESORT_MAP = Object.fromEntries(RESORTS.map(r=>[r.id,r]));
 
 // ─── Nearby resorts (straight-line distance) ─────────────────────
@@ -2642,9 +2652,11 @@ const INITIAL_FETCH_IDS = [19, 324, 300, 203]; // ニセコHANAZONO, かぐら, 
 
 // ─── Weather cache ─────────────────────────────────────────────
 const weatherCache = {};   // id -> {daily:{time,snowfall_sum,wind_speed_10m_max,...}}
+let weatherSharedHourlyTime = null;
 function seedWeatherCacheFromJson(obj){
   if(!obj||typeof obj!=="object") return 0;
   const sharedHourly=obj._hourly_time;
+  if(sharedHourly) weatherSharedHourlyTime = sharedHourly;
   const attachShared=typeof WeatherCacheCompact!=="undefined"&&WeatherCacheCompact.attachSharedHourlyTime
     ? WeatherCacheCompact.attachSharedHourlyTime
     : function(e,t){ return t&&!e?.hourly_time ? Object.assign({},e,{hourly_time:t}) : e; };
@@ -2970,7 +2982,7 @@ function formatOperatingPeriod(open, close){
 let targetDayOffset = 0;
 let activeRegion = "all";
 let topActiveRegion = "all";  // トップ画面用エリア絞り
-const REGION_LABELS = { all:"全国", hokkaido:"北海道", tohoku:"東北", niigata:"新潟", nagano:"長野", chubu:"中部", kanto:"関東", kansai:"関西", chugoku:"中国・四国" };
+const REGION_LABELS = { all:"全国", shutoken:"関東・新潟・長野", hokkaido:"北海道", tohoku:"東北", niigata:"新潟", nagano:"長野", chubu:"中部", kanto:"関東", kansai:"関西", chugoku:"中国・四国" };
 let searchQuery = "";
 const resortNamesEnSearch = (typeof window.__RESORT_NAMES_EN__!=="undefined"&&window.__RESORT_NAMES_EN__) ? window.__RESORT_NAMES_EN__ : {};
 function resortSearchMatchOpts(){
@@ -2992,7 +3004,7 @@ let topSortMode = "observed";
 let familyFilterOn = false;
 /** Phase 3.x: decision rows on TOP cards (today/tomorrow). Keep false until rollout review. */
 const DECISION_CARD_TOP_ENABLED = true;
-const SORT_MODES = ["powder","observed","snow","depth","wind","temp"];
+const SORT_MODES = ["powder","observed","overnight","snow","depth","wind","temp"];
 function applyFamilyPoolFilter(list){
   if(!familyFilterOn || typeof FamilyPersona==="undefined") return list;
   return list.filter(r=>FamilyPersona.isFamilyFriendly(r));
@@ -3046,7 +3058,7 @@ function isYesterdayTarget(){ return targetDayOffset===-1; }
 /** 04時未満=昨日、4–19時=今日、20時以降=明日 */
 function defaultTargetDayOffset(){
   const h = new Date().getHours();
-  if(h >= 20) return 1;
+  if(h >= 15) return 1;
   if(h >= 4) return 0;
   return -1;
 }
@@ -3066,11 +3078,18 @@ function ensureTopSortMatchesDay(){
     }
     return;
   }
+  if(targetDayOffset===1 && topSortMode!=="overnight"){
+    topSortMode = "overnight";
+    try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
+    const topSortEl1 = document.getElementById("top-sort-select");
+    if(topSortEl1) topSortEl1.value = "overnight";
+    return;
+  }
   if(!observedSortAllowedForDay() && topSortMode==="observed"){
-    topSortMode = "snow";
+    topSortMode = targetDayOffset===1 ? "overnight" : "snow";
     try{ localStorage.setItem("powder.topSort", topSortMode); }catch(e){}
     const topSortEl = document.getElementById("top-sort-select");
-    if(topSortEl) topSortEl.value = "snow";
+    if(topSortEl) topSortEl.value = topSortMode;
   }
 }
 function syncTopSortSelectDisabled(){
@@ -4286,6 +4305,7 @@ function getFiltered(){
 // ─── TOP 一覧フィルタ（エリアのみ）
 function topListFilter(r){
   if(topActiveRegion==="all") return true;
+  if(topActiveRegion==="shutoken") return r.region==="kanto"||r.region==="niigata"||r.region==="nagano";
   if(topActiveRegion==="chugoku") return r.region==="chugoku"||r.region==="shikoku";
   return r.region===topActiveRegion;
 }
@@ -4322,11 +4342,13 @@ function loadTopPrefsFromStorage(){
       const iso = localStorage.getItem("powder.targetDateIso");
       const legacy = localStorage.getItem("powder.targetDayOffset");
       const legN = legacy!=null ? parseInt(legacy,10) : null;
-      const rec = TargetDay.reconcileStoredTargetOffset(base, iso, legN);
-      targetDayOffset = rec.offset;
-      storedDay = true;
-      if(rec.clearedIso){
-        localStorage.setItem("powder.targetDateIso", TargetDay.offsetToIso(base, targetDayOffset));
+      if(iso!=null || legacy!=null){
+        const rec = TargetDay.reconcileStoredTargetOffset(base, iso, legN);
+        targetDayOffset = rec.offset;
+        storedDay = true;
+        if(rec.clearedIso){
+          localStorage.setItem("powder.targetDateIso", TargetDay.offsetToIso(base, targetDayOffset));
+        }
       }
     }else{
       const day = localStorage.getItem("powder.targetDayOffset");
@@ -4335,7 +4357,15 @@ function loadTopPrefsFromStorage(){
         if(!Number.isNaN(n) && n>=-1 && n<=6){ targetDayOffset = n; storedDay = true; }
       }
     }
-    if(!storedDay) targetDayOffset = defaultTargetDayOffset();
+    if(!storedDay){
+      targetDayOffset = defaultTargetDayOffset();
+      if(typeof TargetDay!=="undefined"){
+        try{
+          const base = TargetDay.jstDayStartMs(Date.now());
+          localStorage.setItem("powder.targetDateIso", TargetDay.offsetToIso(base, targetDayOffset));
+        }catch(e){}
+      }
+    }
     if(targetDayOffset===-1) topSortMode = "observed";
     const s = localStorage.getItem("powder.topSort");
     if(s && SORT_MODES.includes(s)) topSortMode = s;
@@ -4368,6 +4398,43 @@ function topDecisionModelForecastCm(daily, r, dayOffset){
   if(raw==null||!Number.isFinite(Number(raw))) return null;
   return Number(raw)*elevationFactor(r);
 }
+function overnightSnowBundleForResort(id, daily){
+  if(!daily||daily==="loading"||typeof OvernightMorningSnow==="undefined") return null;
+  const obs = targetDayOffset===0 ? observedSnowCm(id) : null;
+  return OvernightMorningSnow.compute({
+    daily,
+    observedCmSinceClosing: obs,
+    sharedHourlyTime: weatherSharedHourlyTime,
+  });
+}
+function overnightSnowTotalCm(id, daily){
+  const b = overnightSnowBundleForResort(id, daily);
+  return b && b.totalCm!=null ? b.totalCm : null;
+}
+function topDecisionOperatingLine(r){
+  if(typeof ResortOperatingDisplay==="undefined") return "";
+  const st = ResortOperatingDisplay.operatingStatus(r, operatingCache);
+  return st.labelJa || "";
+}
+function topDecisionDepthLine(r){
+  const rs = resortSnowCache[r.id];
+  if(rs && rs.depth_cm!=null){
+    const when = rs.updated_at ? ` 公式 ${rs.updated_at}` : " 公式";
+    return `積雪 ${rs.depth_cm}cm${when}`;
+  }
+  return null;
+}
+function morningTempCForCard(daily, dayOffset){
+  if(!daily||daily==="loading") return null;
+  const idx = getDayIndex(daily, dayOffset);
+  if(idx!=null && daily.temperature_2m_min && daily.temperature_2m_min[idx]!=null) return daily.temperature_2m_min[idx];
+  if(Array.isArray(daily.hourly_temp_2m) && daily.hourly_temp_2m.length>=24){
+    const base = (dayOffset===1 ? 24 : 0) + 6;
+    const t = daily.hourly_temp_2m[base];
+    return t!=null ? t : null;
+  }
+  return null;
+}
 function topDecisionRainForCard(daily, r, dayOffset){
   if(!daily||daily==="loading") return { rainLevel:0, rainDataKnown:false };
   const rainDataKnown = typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.hasHourlyRainSeries(daily);
@@ -4384,24 +4451,27 @@ function buildTopCardDecisionHtml(r, daily, ps, yesterdayView){
   if(!DECISION_CARD_TOP_ENABLED || yesterdayView || typeof TopDecisionCard==="undefined") return "";
   if(typeof DecisionCardDisplay==="undefined" || !DecisionCardDisplay.isEligibleDayOffset(targetDayOffset)) return "";
   if(!daily || daily==="loading") return "";
-  const forecastCm = topDecisionModelForecastCm(daily, r, targetDayOffset);
   const rain = topDecisionRainForCard(daily, r, targetDayOffset);
   const vpfdDoc = topDecisionVpfdDoc(r);
   const morning = typeof DecisionMorningWind!=="undefined"
     ? DecisionMorningWind.morningWindKmh({ dayOffset: targetDayOffset, daily, vpfdDoc }) : null;
-  const daytime = TopDecisionCard.daytimeWindKmhForCard({ dayOffset: targetDayOffset, daily, vpfdDoc });
+  const bundle = overnightSnowBundleForResort(r.id, daily);
+  const overnightLine = bundle && typeof OvernightMorningSnow!=="undefined"
+    ? OvernightMorningSnow.formatLine(bundle, true) : null;
+  const depthLine = topDecisionDepthLine(r);
   const stale = typeof TargetDay!=="undefined" && TargetDay.isWeatherStaleForToday(daily);
+  const biasNote = "予報は少なめに出ることがあります";
   return TopDecisionCard.buildHtml({
     dayOffset: targetDayOffset,
     isJa: true,
-    observedNightCm: observedSnowCm(r.id),
-    forecastDayCm: forecastCm,
+    operatingLine: topDecisionOperatingLine(r),
+    overnightLine: overnightLine,
+    depthLine: depthLine,
     morningWindKmh: morning,
-    daytimeWindKmh: daytime,
+    morningTempC: morningTempCForCard(daily, targetDayOffset),
     rainLevel: rain.rainLevel,
     rainDataKnown: rain.rainDataKnown,
-    powderScore: ps ? ps.score : null,
-    snowCalibration: snowForecastCalibration,
+    forecastBiasNote: biasNote,
     resortUrl: r.url,
     fetchedAt: daily.fetched_at,
     weatherStale: !!stale,
@@ -4425,6 +4495,12 @@ function buildTopCardSortDisplay(r, daily, ps, yesterdayView){
       metaSub: "営業終了後（実測）",
       context: "",
     };
+  }
+  if(mode==="overnight"){
+    const cm = overnightSnowTotalCm(r.id, daily);
+    const bundle = overnightSnowBundleForResort(r.id, daily);
+    const meta = bundle && typeof OvernightMorningSnow!=="undefined" ? OvernightMorningSnow.formatLine(bundle, true) : (cm!=null ? `${cm}cm` : "—");
+    return { scoreNum: cm!=null?cm.toFixed(1):"—", scoreLabel: "cm", metaPrimary: meta, metaSub: "今夜〜明朝", context: "" };
   }
   if(mode==="snow"){
     const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
@@ -4518,6 +4594,12 @@ function renderTop10(){
       if(sa==null) return 1;
       if(sb==null) return -1;
       return sb-sa;
+    } else if(topSortMode==="overnight"){
+      const sa = overnightSnowTotalCm(a.id, da), sb = overnightSnowTotalCm(b.id, db);
+      if(sa==null&&sb==null) return 0;
+      if(sa==null) return 1;
+      if(sb==null) return -1;
+      return sb-sa;
     } else if(topSortMode==="snow"){
       const sa = da&&da!=="loading"?getSnowfallAdjusted(da,a,targetDayOffset):null;
       const sb = db&&db!=="loading"?getSnowfallAdjusted(db,b,targetDayOffset):null;
@@ -4561,6 +4643,7 @@ function renderTop10(){
   const subEl = document.getElementById("top-sub");
   const modeLabel = topSortMode==="powder" ? "パウダースコア"
     : topSortMode==="observed" ? "観測降雪（営業終了後）"
+    : topSortMode==="overnight" ? "今夜〜明朝の新雪"
     : topSortMode==="snow" ? "降雪量"
     : topSortMode==="depth" ? "積雪量"
     : topSortMode==="wind" ? "風弱い"
@@ -4630,6 +4713,9 @@ function renderTop10(){
     const disp = buildTopCardSortDisplay(r, daily, ps, yesterdayView);
     const decisionHtml = buildTopCardDecisionHtml(r, daily, ps, yesterdayView);
     const inSeason = isResortInSeason(r);
+    const opBadge = typeof ResortOperatingDisplay!=="undefined"
+      ? (()=>{ const st=ResortOperatingDisplay.operatingStatus(r, operatingCache); return st.key==="unknown" ? ' <span class="badge-closed">営業情報 未確認</span>' : (st.key==="closed" ? ' <span class="badge-closed">'+st.labelJa+"</span>" : ""); })()
+      : "";
     const famBadge = (familyFilterOn && typeof FamilyPersona!=="undefined" && FamilyPersona.hasBeginnerData(r))
       ? `<span class="top-card-beginner">${FamilyPersona.beginnerBadgeText(r,true)}</span>` : "";
     const metaHtml = yesterdayView
@@ -4643,7 +4729,7 @@ function renderTop10(){
     return `<div class="top-card ${inSeason?"":"operating-closed"}" role="button" tabindex="0" onclick="topCardActivate(${r.id},event)" onkeydown="topCardActivate(${r.id},event)">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
-        <div class="top-card-name">${r.name}${famBadge}${loadFavoriteIds().includes(r.id)?" ★":""}<button type="button" class="top-fav-btn" title="お気に入り（比較用・最大3）" onclick="toggleFavoriteResort(${r.id}, event)">☆</button>${inSeason?"":' <span class="badge-closed">営業期間外</span>'}</div>
+        <div class="top-card-name">${r.name}${famBadge}${opBadge}${loadFavoriteIds().includes(r.id)?" ★":""}<button type="button" class="top-fav-btn" title="お気に入り（比較用・最大3）" onclick="toggleFavoriteResort(${r.id}, event)">☆</button>${inSeason && !opBadge ? "" : inSeason ? "" : ' <span class="badge-closed">営業期間外</span>'}</div>
         <div class="top-card-pref">${r.pref} · TOP ${formatTopElevLabel(r)}m</div>
         ${metaHtml}
         ${decisionHtml}
@@ -4711,7 +4797,13 @@ function renderFavoritesCompare(){
   if(!el || typeof TopFavoritesCompare==="undefined") return;
   TopFavoritesCompare.render(el, {
     resortMap: RESORT_MAP,
-    observedSnowCm: observedSnowCm,
+    metricLabelForResort: function(rid){
+      const daily = weatherCache[rid];
+      const b = overnightSnowBundleForResort(rid, daily);
+      if(b && typeof OvernightMorningSnow!=="undefined") return OvernightMorningSnow.formatLine(b, true);
+      const cm = observedSnowCm(rid);
+      return cm!=null ? cm+"cm" : "—";
+    },
     onOpenResort: function(rid){ showMapView(rid); },
     isJa: true,
   });

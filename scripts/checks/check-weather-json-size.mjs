@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const weatherPath = path.join(__dirname, "..", "..", "data", "weather.json");
 
 /** Soft cap; re-evaluate if hourly fields grow (rain/temp for cards). */
-const MAX_BYTES = 1_350_000;
+const MAX_BYTES = 1_400_000;
 const MIN_RESORTS = 400;
 
 function main() {

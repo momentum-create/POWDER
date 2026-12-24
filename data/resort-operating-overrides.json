@@ -1,0 +1,17 @@
+{
+  "_comment": "verified:true のみ off-season でランキング除外。source_url は出典。",
+  "353": {
+    "open": "04-15",
+    "close": "11-30",
+    "verified": true,
+    "source_url": "https://www.alpen-route.com/seasonal-news/",
+    "note": "立山山岳（室堂バックカントリー）。冬季はアルペンルート閉鎖・入山期間外"
+  },
+  "354": {
+    "open": "12-12",
+    "close": "03-31",
+    "verified": true,
+    "source_url": "https://tateyama36.co.jp/",
+    "note": "立山山麓。開業日は雪量で変動（例: 2025-26 は12/12予定）"
+  }
+}

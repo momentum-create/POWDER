@@ -1,5 +1,5 @@
 /**
- * Phase 3.0: decision card copy model (audit-backed). Not wired to TOP HTML until 3.x.
+ * Phase 3.x / A-persona: TOP decision card copy (operating, overnight snow, morning wx).
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
@@ -7,23 +7,14 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   "use strict";
 
-  var SnowForecastDisplay = null;
   var MeasurementDisplay = null;
-  var WindCautionDisplay = null;
-  var ObservedOvernightDisplay = null;
   if (typeof module === "object" && module.exports) {
     try {
-      SnowForecastDisplay = require("./snow-forecast-display.js");
       MeasurementDisplay = require("./measurement-display.js");
-      WindCautionDisplay = require("./wind-caution-display.js");
-      ObservedOvernightDisplay = require("./observed-overnight-display.js");
     } catch (_) {}
   } else {
     root = root || (typeof globalThis !== "undefined" ? globalThis : self);
-    SnowForecastDisplay = root.SnowForecastDisplay;
     MeasurementDisplay = root.MeasurementDisplay;
-    WindCautionDisplay = root.WindCautionDisplay;
-    ObservedOvernightDisplay = root.ObservedOvernightDisplay;
   }
 
   function isEligibleDayOffset(dayOffset) {
@@ -36,48 +27,40 @@
     return isFinite(n) ? n : null;
   }
 
-  function formatCm(cm, isJa) {
-    var c = finiteOrNull(cm);
-    if (c == null) return "—";
-    var r = Math.round(c * 10) / 10;
-    return isJa ? r + "cm" : r + " cm";
-  }
-
-  function formatWindKmh(kmh, isJa) {
-    if (MeasurementDisplay && MeasurementDisplay.formatWindKmh) {
-      return MeasurementDisplay.formatWindKmh(kmh, isJa);
+  function formatWindMsFromKmh(kmh, isJa) {
+    if (MeasurementDisplay && MeasurementDisplay.formatWindMsFromKmh) {
+      return MeasurementDisplay.formatWindMsFromKmh(kmh, isJa);
     }
     var w = finiteOrNull(kmh);
     if (w == null) return "—";
-    return isJa ? Math.round(w) + "km/h" : Math.round(w) + " km/h";
+    var ms = Math.round((w / 3.6) * 10) / 10;
+    return isJa ? ms + "m/s" : ms + " m/s";
   }
 
-  function rainLine(level, rainDataKnown, isJa) {
+  function rainText(level, rainDataKnown, isJa) {
+    if (!rainDataKnown) return isJa ? "雨 —" : "Rain —";
     if (MeasurementDisplay && MeasurementDisplay.rainRiskLabel) {
-      var prefix = isJa ? "雨リスク " : "Rain ";
-      return prefix + MeasurementDisplay.rainRiskLabel(level, rainDataKnown, isJa);
+      var lbl = MeasurementDisplay.rainRiskLabel(level, true, isJa);
+      if (lbl === "—") return isJa ? "雨なし" : "No rain";
+      if (level === 0) return isJa ? "雨なし" : "No rain";
+      return isJa ? "雨 " + lbl : "Rain " + lbl;
     }
-    if (!rainDataKnown) return isJa ? "雨リスク —" : "Rain —";
-    return isJa ? "雨リスク —" : "Rain —";
+    return level > 0 ? (isJa ? "雨あり" : "Rain likely") : isJa ? "雨なし" : "No rain";
   }
 
-  function powderVerdict(score, isJa) {
-    var s = finiteOrNull(score);
-    if (s == null) {
-      return { level: "unknown", label: "—" };
+  function morningWindNote(kmh, isJa) {
+    var w = finiteOrNull(kmh);
+    if (w == null) return "";
+    var ms = w / 3.6;
+    if (ms >= 10) {
+      return isJa ? "（強め。運行は公式で確認）" : " (Strong — check official lifts)";
     }
-    if (s >= 75) {
-      return { level: "go", label: isJa ? "条件良好（参考）" : "Favorable (ref.)" };
-    }
-    if (s >= 50) {
-      return { level: "caution", label: isJa ? "参考上注意" : "Caution (ref.)" };
-    }
-    return { level: "nogo", label: isJa ? "参考上厳しめ" : "Unfavorable (ref.)" };
+    return "";
   }
 
   /**
    * @param {object} input
-   * @returns {{ enabled: boolean, lines?: string[], verdict?: object }}
+   * @returns {{ enabled: boolean, lines?: string[] }}
    */
   function buildDecisionCardModel(input) {
     input = input || {};
@@ -88,68 +71,42 @@
     }
 
     var lines = [];
-    var nightCm = input.observedNightCm;
-    if (ObservedOvernightDisplay && ObservedOvernightDisplay.overnightCmForCard) {
-      nightCm = ObservedOvernightDisplay.overnightCmForCard(dayOffset, nightCm);
-    } else if (dayOffset === 1) {
-      nightCm = null;
+    if (input.operatingLine) {
+      lines.push(input.operatingLine);
     }
-    if (dayOffset === 0) {
-      lines.push(
-        isJa
-          ? "夜の新雪 " + (nightCm != null ? formatCm(nightCm, true) : "—")
-          : "Overnight " + (nightCm != null ? formatCm(nightCm, false) : "—"),
-      );
+    if (input.overnightLine) {
+      lines.push(input.overnightLine);
+    }
+    if (input.depthLine) {
+      lines.push(input.depthLine);
     }
 
-    var dayCm = finiteOrNull(input.forecastDayCm);
-    var daySnowText = "—";
-    if (dayCm != null && SnowForecastDisplay && SnowForecastDisplay.formatSnowByLead) {
-      daySnowText = SnowForecastDisplay.formatSnowByLead(
-        dayOffset,
-        dayCm,
-        isJa,
-        input.snowCalibration,
-      );
-    } else if (dayCm != null) {
-      daySnowText = formatCm(dayCm, isJa);
-    }
-    lines.push(
-      isJa ? "日中・予報 " + daySnowText : "Daytime " + daySnowText,
-    );
-
-    var morningKmh = finiteOrNull(input.morningWindKmh);
+    var temp = input.morningTempC;
+    var windMs = formatWindMsFromKmh(input.morningWindKmh, isJa);
+    var windNote = morningWindNote(input.morningWindKmh, isJa);
+    var rain = rainText(input.rainLevel, !!input.rainDataKnown, isJa);
+  var tempStr =
+      MeasurementDisplay && MeasurementDisplay.formatTempC
+        ? MeasurementDisplay.formatTempC(temp, isJa)
+        : temp != null
+          ? Math.round(temp) + "°C"
+          : "—";
     lines.push(
       isJa
-        ? "朝の風 " + formatWindKmh(morningKmh, true)
-        : "Morning wind " + formatWindKmh(morningKmh, false),
+        ? "明朝  風" + windMs + windNote + "  " + tempStr + "  " + rain
+        : "Dawn  wind " + windMs + windNote + "  " + tempStr + "  " + rain,
     );
 
-    lines.push(rainLine(input.rainLevel, !!input.rainDataKnown, isJa));
-
-    if (
-      WindCautionDisplay &&
-      WindCautionDisplay.windCautionHeadline &&
-      morningKmh != null &&
-      input.daytimeWindKmh != null
-    ) {
-      var caution = WindCautionDisplay.windCautionHeadline(
-        morningKmh,
-        input.daytimeWindKmh,
-        isJa,
-      );
-      if (caution) lines.push(caution);
+    if (input.forecastBiasNote) {
+      lines.push(input.forecastBiasNote);
     }
 
-    var verdict = powderVerdict(input.powderScore, isJa);
-    lines.push(isJa ? "判定 " + verdict.label : "Verdict " + verdict.label);
-
-    return { enabled: true, lines: lines, verdict: verdict };
+    return { enabled: true, lines: lines };
   }
 
   return {
     isEligibleDayOffset: isEligibleDayOffset,
     buildDecisionCardModel: buildDecisionCardModel,
-    powderVerdict: powderVerdict,
+    formatWindMsFromKmh: formatWindMsFromKmh,
   };
 });

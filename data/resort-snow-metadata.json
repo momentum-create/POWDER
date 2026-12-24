@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-22T04:13:54.727Z",
+    "generated_at": "2026-12-24T07:45:33.572Z",
     "note": "snow_repr_elev_m は API 天気リクエストと表示用。手動・terrain 補正あり。"
   },
   "resorts": {
@@ -14,23 +14,26 @@
     "2": {
       "snow_lat": 41.7989,
       "snow_lng": 140.1308,
-      "snow_repr_elev_m": 1088,
+      "snow_repr_elev_m": 167,
       "terrain_elev_m": 4,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "3": {
       "snow_lat": 42.0603,
       "snow_lng": 139.9606,
-      "snow_repr_elev_m": 978,
+      "snow_repr_elev_m": 147,
       "terrain_elev_m": 0,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "4": {
       "snow_lat": 42.1958,
       "snow_lng": 139.8442,
-      "snow_repr_elev_m": 1239,
+      "snow_repr_elev_m": 186,
       "terrain_elev_m": 0,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "5": {
       "snow_lat": 41.9464,
@@ -42,16 +45,18 @@
     "6": {
       "snow_lat": 41.8853,
       "snow_lng": 140.2189,
-      "snow_repr_elev_m": 1320,
+      "snow_repr_elev_m": 408,
       "terrain_elev_m": 247,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "7": {
       "snow_lat": 42.6425,
       "snow_lng": 140.3533,
-      "snow_repr_elev_m": 1128,
+      "snow_repr_elev_m": 217,
       "terrain_elev_m": 56,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "8": {
       "snow_lat": 42.9,
@@ -70,16 +75,18 @@
     "10": {
       "snow_lat": 42.9473,
       "snow_lng": 140.5113,
-      "snow_repr_elev_m": 965,
+      "snow_repr_elev_m": 328,
       "terrain_elev_m": 216,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "11": {
       "snow_lat": 43.1833,
       "snow_lng": 140.9667,
-      "snow_repr_elev_m": 812,
+      "snow_repr_elev_m": 296,
       "terrain_elev_m": 205,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "12": {
       "snow_lat": 43.0669,
@@ -98,9 +105,10 @@
     "14": {
       "snow_lat": 43.1461,
       "snow_lng": 141.1331,
-      "snow_repr_elev_m": 870,
+      "snow_repr_elev_m": 209,
       "terrain_elev_m": 92,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "15": {
       "snow_lat": 42.9722,
@@ -112,9 +120,10 @@
     "16": {
       "snow_lat": 43.155,
       "snow_lng": 140.7714,
-      "snow_repr_elev_m": 1414,
+      "snow_repr_elev_m": 218,
       "terrain_elev_m": 7,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "17": {
       "snow_lat": 42.8728,
@@ -128,7 +137,8 @@
       "snow_lng": 140.7139,
       "snow_repr_elev_m": 1200,
       "terrain_elev_m": 208,
-      "source": "snowline.jp"
+      "source": "snowline.jp",
+      "elevation_suspect": true
     },
     "19": {
       "snow_lat": 42.8867,
@@ -161,9 +171,10 @@
     "23": {
       "snow_lat": 43.1772,
       "snow_lng": 141.8356,
-      "snow_repr_elev_m": 1275,
+      "snow_repr_elev_m": 291,
       "terrain_elev_m": 117,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "24": {
       "snow_lat": 43.2544,
@@ -175,16 +186,18 @@
     "25": {
       "snow_lat": 43.5207,
       "snow_lng": 142.0191,
-      "snow_repr_elev_m": 1324,
+      "snow_repr_elev_m": 375,
       "terrain_elev_m": 208,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "26": {
       "snow_lat": 43.5156,
       "snow_lng": 142.1825,
-      "snow_repr_elev_m": 1056,
+      "snow_repr_elev_m": 245,
       "terrain_elev_m": 102,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "27": {
       "snow_lat": 43.5361,
@@ -196,30 +209,34 @@
     "28": {
       "snow_lat": 42.9878,
       "snow_lng": 141.6914,
-      "snow_repr_elev_m": 931,
+      "snow_repr_elev_m": 147,
       "terrain_elev_m": 9,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "29": {
       "snow_lat": 43.8375,
       "snow_lng": 141.93,
-      "snow_repr_elev_m": 1436,
+      "snow_repr_elev_m": 338,
       "terrain_elev_m": 144,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "30": {
       "snow_lat": 43.3236,
       "snow_lng": 141.9006,
-      "snow_repr_elev_m": 1413,
+      "snow_repr_elev_m": 345,
       "terrain_elev_m": 156,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "31": {
       "snow_lat": 43.2,
       "snow_lng": 141.75,
-      "snow_repr_elev_m": 730,
+      "snow_repr_elev_m": 124,
       "terrain_elev_m": 17,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "32": {
       "snow_lat": 43.1161,
@@ -238,16 +255,17 @@
     "34": {
       "snow_lat": 43.7661,
       "snow_lng": 142.3214,
-      "snow_repr_elev_m": 805,
+      "snow_repr_elev_m": 213,
       "terrain_elev_m": 109,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "35": {
       "snow_lat": 44.7231,
       "snow_lng": 142.2708,
-      "snow_repr_elev_m": 1020,
+      "snow_repr_elev_m": 180,
       "terrain_elev_m": 47,
-      "source": "registered.top"
+      "source": "地形＋公表ベース補正（苔縄誤登録 1020m）"
     },
     "36": {
       "snow_lat": 43.8475,
@@ -259,16 +277,18 @@
     "37": {
       "snow_lat": 43.7381,
       "snow_lng": 142.2217,
-      "snow_repr_elev_m": 1353,
+      "snow_repr_elev_m": 373,
       "terrain_elev_m": 200,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "38": {
       "snow_lat": 43.6067,
       "snow_lng": 142.4503,
-      "snow_repr_elev_m": 1480,
+      "snow_repr_elev_m": 451,
       "terrain_elev_m": 269,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "39": {
       "snow_lat": 42.9986,
@@ -280,16 +300,18 @@
     "40": {
       "snow_lat": 43.1594,
       "snow_lng": 142.5353,
-      "snow_repr_elev_m": 1326,
+      "snow_repr_elev_m": 733,
       "terrain_elev_m": 628,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "41": {
       "snow_lat": 43.7917,
       "snow_lng": 142.3083,
-      "snow_repr_elev_m": 1424,
+      "snow_repr_elev_m": 314,
       "terrain_elev_m": 118,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "42": {
       "snow_lat": 44.0208,
@@ -301,16 +323,17 @@
     "43": {
       "snow_lat": 44.1758,
       "snow_lng": 142.4222,
-      "snow_repr_elev_m": 1480,
+      "snow_repr_elev_m": 220,
       "terrain_elev_m": 140,
-      "source": "registered.top"
+      "source": "地形＋公表ベース補正（日向 1480m）"
     },
     "44": {
       "snow_lat": 44.3056,
       "snow_lng": 142.6372,
-      "snow_repr_elev_m": 829,
+      "snow_repr_elev_m": 243,
       "terrain_elev_m": 140,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "45": {
       "snow_lat": 43.7258,
@@ -322,23 +345,26 @@
     "46": {
       "snow_lat": 43.8711,
       "snow_lng": 142.5186,
-      "snow_repr_elev_m": 1347,
+      "snow_repr_elev_m": 351,
       "terrain_elev_m": 175,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "47": {
       "snow_lat": 44.8081,
       "snow_lng": 142.0633,
-      "snow_repr_elev_m": 777,
+      "snow_repr_elev_m": 134,
       "terrain_elev_m": 20,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "48": {
       "snow_lat": 43.4075,
       "snow_lng": 142.4286,
-      "snow_repr_elev_m": 1184,
+      "snow_repr_elev_m": 332,
       "terrain_elev_m": 182,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "49": {
       "snow_lat": 44.3667,
@@ -357,16 +383,18 @@
     "51": {
       "snow_lat": 43.8667,
       "snow_lng": 142.55,
-      "snow_repr_elev_m": 1254,
+      "snow_repr_elev_m": 347,
       "terrain_elev_m": 187,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "52": {
       "snow_lat": 43.45,
       "snow_lng": 142.4667,
-      "snow_repr_elev_m": 1436,
+      "snow_repr_elev_m": 396,
       "terrain_elev_m": 213,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "53": {
       "snow_lat": 44.475,
@@ -385,30 +413,34 @@
     "55": {
       "snow_lat": 43.0569,
       "snow_lng": 142.6108,
-      "snow_repr_elev_m": 1270,
+      "snow_repr_elev_m": 644,
       "terrain_elev_m": 534,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "56": {
       "snow_lat": 44.275,
       "snow_lng": 142.15,
-      "snow_repr_elev_m": 1438,
+      "snow_repr_elev_m": 489,
       "terrain_elev_m": 322,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "57": {
       "snow_lat": 44.025,
       "snow_lng": 142.4167,
-      "snow_repr_elev_m": 755,
+      "snow_repr_elev_m": 234,
       "terrain_elev_m": 142,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "58": {
       "snow_lat": 43.9811,
       "snow_lng": 144.2453,
-      "snow_repr_elev_m": 819,
+      "snow_repr_elev_m": 262,
       "terrain_elev_m": 164,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "59": {
       "snow_lat": 44.0617,
@@ -420,9 +452,10 @@
     "60": {
       "snow_lat": 43.8889,
       "snow_lng": 144.6867,
-      "snow_repr_elev_m": 811,
+      "snow_repr_elev_m": 126,
       "terrain_elev_m": 5,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "61": {
       "snow_lat": 44.0406,
@@ -434,23 +467,26 @@
     "62": {
       "snow_lat": 43.675,
       "snow_lng": 143.4167,
-      "snow_repr_elev_m": 1379,
+      "snow_repr_elev_m": 803,
       "terrain_elev_m": 701,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "63": {
       "snow_lat": 44.4667,
       "snow_lng": 143.1167,
-      "snow_repr_elev_m": 1413,
+      "snow_repr_elev_m": 219,
       "terrain_elev_m": 8,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "64": {
       "snow_lat": 43.8,
       "snow_lng": 143.8,
-      "snow_repr_elev_m": 882,
+      "snow_repr_elev_m": 227,
       "terrain_elev_m": 111,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "65": {
       "snow_lat": 43.7667,
@@ -462,16 +498,18 @@
     "66": {
       "snow_lat": 44.165,
       "snow_lng": 143.6033,
-      "snow_repr_elev_m": 805,
+      "snow_repr_elev_m": 208,
       "terrain_elev_m": 103,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "67": {
       "snow_lat": 44.0167,
       "snow_lng": 143.7833,
-      "snow_repr_elev_m": 945,
+      "snow_repr_elev_m": 172,
       "terrain_elev_m": 35,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "68": {
       "snow_lat": 44.1953,
@@ -483,30 +521,34 @@
     "69": {
       "snow_lat": 43.7844,
       "snow_lng": 143.8367,
-      "snow_repr_elev_m": 1492,
+      "snow_repr_elev_m": 304,
       "terrain_elev_m": 94,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "70": {
       "snow_lat": 43.8158,
       "snow_lng": 144.1061,
-      "snow_repr_elev_m": 996,
+      "snow_repr_elev_m": 184,
       "terrain_elev_m": 41,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "71": {
       "snow_lat": 44.3386,
       "snow_lng": 143.3586,
-      "snow_repr_elev_m": 1163,
+      "snow_repr_elev_m": 200,
       "terrain_elev_m": 30,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "72": {
       "snow_lat": 44.165,
       "snow_lng": 143.6033,
-      "snow_repr_elev_m": 1487,
+      "snow_repr_elev_m": 311,
       "terrain_elev_m": 103,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "73": {
       "snow_lat": 43.7811,
@@ -525,16 +567,18 @@
     "75": {
       "snow_lat": 42.5553,
       "snow_lng": 140.7669,
-      "snow_repr_elev_m": 956,
+      "snow_repr_elev_m": 205,
       "terrain_elev_m": 73,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "76": {
       "snow_lat": 42.6133,
       "snow_lng": 140.9186,
-      "snow_repr_elev_m": 1320,
+      "snow_repr_elev_m": 278,
       "terrain_elev_m": 94,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "77": {
       "snow_lat": 42.5178,
@@ -546,16 +590,18 @@
     "78": {
       "snow_lat": 42.8642,
       "snow_lng": 142.1633,
-      "snow_repr_elev_m": 1443,
+      "snow_repr_elev_m": 358,
       "terrain_elev_m": 167,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "79": {
       "snow_lat": 42.3833,
       "snow_lng": 140.9667,
-      "snow_repr_elev_m": 1391,
+      "snow_repr_elev_m": 317,
       "terrain_elev_m": 127,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "80": {
       "snow_lat": 42.9019,
@@ -567,9 +613,10 @@
     "81": {
       "snow_lat": 42.9089,
       "snow_lng": 143.1833,
-      "snow_repr_elev_m": 1450,
+      "snow_repr_elev_m": 261,
       "terrain_elev_m": 51,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "82": {
       "snow_lat": 43.1581,
@@ -595,16 +642,18 @@
     "85": {
       "snow_lat": 42.9031,
       "snow_lng": 143.1344,
-      "snow_repr_elev_m": 1202,
+      "snow_repr_elev_m": 253,
       "terrain_elev_m": 85,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "86": {
       "snow_lat": 42.9206,
       "snow_lng": 143.0339,
-      "snow_repr_elev_m": 1020,
+      "snow_repr_elev_m": 213,
       "terrain_elev_m": 71,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "87": {
       "snow_lat": 43.4014,
@@ -623,16 +672,18 @@
     "89": {
       "snow_lat": 43.73,
       "snow_lng": 144.9208,
-      "snow_repr_elev_m": 1355,
+      "snow_repr_elev_m": 476,
       "terrain_elev_m": 321,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "90": {
       "snow_lat": 40.7683,
       "snow_lng": 140.6367,
-      "snow_repr_elev_m": 1417,
+      "snow_repr_elev_m": 303,
       "terrain_elev_m": 106,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "91": {
       "snow_lat": 40.6469,
@@ -644,16 +695,18 @@
     "92": {
       "snow_lat": 40.6903,
       "snow_lng": 141.3036,
-      "snow_repr_elev_m": 708,
+      "snow_repr_elev_m": 140,
       "terrain_elev_m": 40,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "93": {
       "snow_lat": 40.5183,
       "snow_lng": 140.5706,
-      "snow_repr_elev_m": 1208,
+      "snow_repr_elev_m": 255,
       "terrain_elev_m": 87,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "94": {
       "snow_lat": 40.6131,
@@ -665,30 +718,34 @@
     "95": {
       "snow_lat": 40.8056,
       "snow_lng": 140.3789,
-      "snow_repr_elev_m": 624,
+      "snow_repr_elev_m": 98,
       "terrain_elev_m": 5,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "96": {
       "snow_lat": 41.2703,
       "snow_lng": 141.1692,
-      "snow_repr_elev_m": 672,
+      "snow_repr_elev_m": 101,
       "terrain_elev_m": 0,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "97": {
       "snow_lat": 40.8517,
       "snow_lng": 140.4083,
-      "snow_repr_elev_m": 743,
+      "snow_repr_elev_m": 115,
       "terrain_elev_m": 4,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "98": {
       "snow_lat": 40.7008,
       "snow_lng": 141.1553,
-      "snow_repr_elev_m": 986,
+      "snow_repr_elev_m": 179,
       "terrain_elev_m": 36,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "99": {
       "snow_lat": 40.6036,
@@ -714,9 +771,10 @@
     "102": {
       "snow_lat": 41.0336,
       "snow_lng": 140.42,
-      "snow_repr_elev_m": 929,
+      "snow_repr_elev_m": 142,
       "terrain_elev_m": 3,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "103": {
       "snow_lat": 40.7083,
@@ -735,9 +793,10 @@
     "105": {
       "snow_lat": 40.9486,
       "snow_lng": 140.5958,
-      "snow_repr_elev_m": 1054,
+      "snow_repr_elev_m": 296,
       "terrain_elev_m": 162,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "106": {
       "snow_lat": 40.7617,
@@ -749,16 +808,18 @@
     "107": {
       "snow_lat": 40.735,
       "snow_lng": 140.8103,
-      "snow_repr_elev_m": 1446,
+      "snow_repr_elev_m": 473,
       "terrain_elev_m": 301,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "108": {
       "snow_lat": 40.8369,
       "snow_lng": 140.9158,
-      "snow_repr_elev_m": 1198,
+      "snow_repr_elev_m": 553,
       "terrain_elev_m": 439,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "109": {
       "snow_lat": 40,
@@ -770,9 +831,10 @@
     "110": {
       "snow_lat": 39.7903,
       "snow_lng": 140.9611,
-      "snow_repr_elev_m": 1419,
+      "snow_repr_elev_m": 564,
       "terrain_elev_m": 413,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "111": {
       "snow_lat": 39.8147,
@@ -882,9 +944,10 @@
     "126": {
       "snow_lat": 38.4111,
       "snow_lng": 140.7583,
-      "snow_repr_elev_m": 1449,
+      "snow_repr_elev_m": 573,
       "terrain_elev_m": 418,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "127": {
       "snow_lat": 38.65,
@@ -917,16 +980,18 @@
     "131": {
       "snow_lat": 37.9667,
       "snow_lng": 140.3833,
-      "snow_repr_elev_m": 1468,
+      "snow_repr_elev_m": 663,
       "terrain_elev_m": 521,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "132": {
       "snow_lat": 38.0069,
       "snow_lng": 140.4561,
-      "snow_repr_elev_m": 1167,
+      "snow_repr_elev_m": 525,
       "terrain_elev_m": 412,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "133": {
       "snow_lat": 38.1633,
@@ -938,9 +1003,10 @@
     "134": {
       "snow_lat": 38.5833,
       "snow_lng": 140.7667,
-      "snow_repr_elev_m": 807,
+      "snow_repr_elev_m": 181,
       "terrain_elev_m": 71,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "135": {
       "snow_lat": 39.9167,
@@ -952,9 +1018,10 @@
     "136": {
       "snow_lat": 39.9531,
       "snow_lng": 140.5483,
-      "snow_repr_elev_m": 1462,
+      "snow_repr_elev_m": 807,
       "terrain_elev_m": 691,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "137": {
       "snow_lat": 39.1558,
@@ -966,23 +1033,26 @@
     "138": {
       "snow_lat": 39.45,
       "snow_lng": 140.55,
-      "snow_repr_elev_m": 1065,
+      "snow_repr_elev_m": 190,
       "terrain_elev_m": 36,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "139": {
       "snow_lat": 39.6333,
       "snow_lng": 140.6333,
-      "snow_repr_elev_m": 1001,
+      "snow_repr_elev_m": 233,
       "terrain_elev_m": 98,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "140": {
       "snow_lat": 39.6319,
       "snow_lng": 140.3542,
-      "snow_repr_elev_m": 1014,
+      "snow_repr_elev_m": 257,
       "terrain_elev_m": 123,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "141": {
       "snow_lat": 39.2667,
@@ -1001,23 +1071,26 @@
     "143": {
       "snow_lat": 40.2167,
       "snow_lng": 140.8167,
-      "snow_repr_elev_m": 1047,
+      "snow_repr_elev_m": 313,
       "terrain_elev_m": 184,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "144": {
       "snow_lat": 39.75,
       "snow_lng": 140.2667,
-      "snow_repr_elev_m": 1358,
+      "snow_repr_elev_m": 312,
       "terrain_elev_m": 127,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "145": {
       "snow_lat": 39.75,
       "snow_lng": 140.65,
-      "snow_repr_elev_m": 1351,
+      "snow_repr_elev_m": 412,
       "terrain_elev_m": 246,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "146": {
       "snow_lat": 39.1833,
@@ -1029,9 +1102,10 @@
     "147": {
       "snow_lat": 39.3167,
       "snow_lng": 140.65,
-      "snow_repr_elev_m": 1118,
+      "snow_repr_elev_m": 429,
       "terrain_elev_m": 307,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "148": {
       "snow_lat": 40.1833,
@@ -1043,16 +1117,18 @@
     "149": {
       "snow_lat": 40.2667,
       "snow_lng": 140.2667,
-      "snow_repr_elev_m": 786,
+      "snow_repr_elev_m": 143,
       "terrain_elev_m": 29,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "150": {
       "snow_lat": 39.3833,
       "snow_lng": 140.05,
-      "snow_repr_elev_m": 1046,
+      "snow_repr_elev_m": 164,
       "terrain_elev_m": 8,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "151": {
       "snow_lat": 38.1667,
@@ -1071,9 +1147,10 @@
     "153": {
       "snow_lat": 38.6833,
       "snow_lng": 140.3833,
-      "snow_repr_elev_m": 1013,
+      "snow_repr_elev_m": 270,
       "terrain_elev_m": 139,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "154": {
       "snow_lat": 37.95,
@@ -1085,9 +1162,10 @@
     "155": {
       "snow_lat": 38.5292,
       "snow_lng": 140.2931,
-      "snow_repr_elev_m": 1494,
+      "snow_repr_elev_m": 636,
       "terrain_elev_m": 484,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "156": {
       "snow_lat": 38.8,
@@ -1106,16 +1184,18 @@
     "158": {
       "snow_lat": 38.5167,
       "snow_lng": 140.5,
-      "snow_repr_elev_m": 1188,
+      "snow_repr_elev_m": 627,
       "terrain_elev_m": 528,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "159": {
       "snow_lat": 38.75,
       "snow_lng": 140.3167,
-      "snow_repr_elev_m": 1018,
+      "snow_repr_elev_m": 258,
       "terrain_elev_m": 124,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "160": {
       "snow_lat": 38.15,
@@ -1134,9 +1214,10 @@
     "162": {
       "snow_lat": 38.1667,
       "snow_lng": 140.0833,
-      "snow_repr_elev_m": 938,
+      "snow_repr_elev_m": 301,
       "terrain_elev_m": 188,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "163": {
       "snow_lat": 38.7667,
@@ -1148,9 +1229,10 @@
     "164": {
       "snow_lat": 37.9,
       "snow_lng": 139.9667,
-      "snow_repr_elev_m": 1014,
+      "snow_repr_elev_m": 492,
       "terrain_elev_m": 400,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "165": {
       "snow_lat": 38.3667,
@@ -1176,23 +1258,26 @@
     "168": {
       "snow_lat": 38.7167,
       "snow_lng": 139.9667,
-      "snow_repr_elev_m": 1460,
+      "snow_repr_elev_m": 324,
       "terrain_elev_m": 124,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "169": {
       "snow_lat": 38.6,
       "snow_lng": 140.3833,
-      "snow_repr_elev_m": 674,
+      "snow_repr_elev_m": 163,
       "terrain_elev_m": 73,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "170": {
       "snow_lat": 38.8667,
       "snow_lng": 139.95,
-      "snow_repr_elev_m": 856,
+      "snow_repr_elev_m": 144,
       "terrain_elev_m": 18,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "171": {
       "snow_lat": 38.7167,
@@ -1225,9 +1310,10 @@
     "175": {
       "snow_lat": 38.0833,
       "snow_lng": 139.7333,
-      "snow_repr_elev_m": 1208,
+      "snow_repr_elev_m": 296,
       "terrain_elev_m": 135,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "176": {
       "snow_lat": 37.8833,
@@ -1239,16 +1325,18 @@
     "177": {
       "snow_lat": 37.5647,
       "snow_lng": 140.2981,
-      "snow_repr_elev_m": 1424,
+      "snow_repr_elev_m": 832,
       "terrain_elev_m": 728,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "178": {
       "snow_lat": 37.5258,
       "snow_lng": 140.0911,
-      "snow_repr_elev_m": 1253,
+      "snow_repr_elev_m": 624,
       "terrain_elev_m": 513,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "179": {
       "snow_lat": 37.6436,
@@ -1281,9 +1369,10 @@
     "183": {
       "snow_lat": 37.6758,
       "snow_lng": 139.8189,
-      "snow_repr_elev_m": 1300,
+      "snow_repr_elev_m": 464,
       "terrain_elev_m": 317,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "184": {
       "snow_lat": 37.575,
@@ -1323,9 +1412,10 @@
     "189": {
       "snow_lat": 37.3464,
       "snow_lng": 139.385,
-      "snow_repr_elev_m": 1452,
+      "snow_repr_elev_m": 804,
       "terrain_elev_m": 690,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "190": {
       "snow_lat": 37.0306,
@@ -1337,9 +1427,10 @@
     "191": {
       "snow_lat": 37.4589,
       "snow_lng": 139.5167,
-      "snow_repr_elev_m": 1222,
+      "snow_repr_elev_m": 517,
       "terrain_elev_m": 393,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "192": {
       "snow_lat": 37.6417,
@@ -1519,30 +1610,34 @@
     "217": {
       "snow_lat": 36.5,
       "snow_lng": 139.4667,
-      "snow_repr_elev_m": 983,
+      "snow_repr_elev_m": 452,
       "terrain_elev_m": 358,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "218": {
       "snow_lat": 35.7761,
       "snow_lng": 139.4181,
-      "snow_repr_elev_m": 1052,
+      "snow_repr_elev_m": 236,
       "terrain_elev_m": 92,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "219": {
       "snow_lat": 35.5133,
       "snow_lng": 139.6103,
-      "snow_repr_elev_m": 1250,
+      "snow_repr_elev_m": 191,
       "terrain_elev_m": 4,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "220": {
       "snow_lat": 35.5908,
       "snow_lng": 139.6006,
-      "snow_repr_elev_m": 674,
+      "snow_repr_elev_m": 137,
       "terrain_elev_m": 42,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "221": {
       "snow_lat": 35.6167,
@@ -1596,16 +1691,18 @@
     "228": {
       "snow_lat": 36.7911,
       "snow_lng": 138.4192,
-      "snow_repr_elev_m": 1543,
+      "snow_repr_elev_m": 1002,
       "terrain_elev_m": 907,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "229": {
       "snow_lat": 36.8333,
       "snow_lng": 138.4,
-      "snow_repr_elev_m": 1752,
+      "snow_repr_elev_m": 605,
       "terrain_elev_m": 403,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "230": {
       "snow_lat": 36.85,
@@ -1624,9 +1721,10 @@
     "232": {
       "snow_lat": 36.9833,
       "snow_lng": 138.6,
-      "snow_repr_elev_m": 1632,
+      "snow_repr_elev_m": 615,
       "terrain_elev_m": 435,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "233": {
       "snow_lat": 36.25,
@@ -1778,23 +1876,26 @@
     "254": {
       "snow_lat": 36.9,
       "snow_lng": 138.4,
-      "snow_repr_elev_m": 1265,
+      "snow_repr_elev_m": 448,
       "terrain_elev_m": 304,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "255": {
       "snow_lat": 36.9167,
       "snow_lng": 138.45,
-      "snow_repr_elev_m": 1660,
+      "snow_repr_elev_m": 779,
       "terrain_elev_m": 623,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "256": {
       "snow_lat": 36.4333,
       "snow_lng": 138.3167,
-      "snow_repr_elev_m": 1575,
+      "snow_repr_elev_m": 887,
       "terrain_elev_m": 766,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "257": {
       "snow_lat": 36.5,
@@ -1841,16 +1942,18 @@
     "263": {
       "snow_lat": 36.75,
       "snow_lng": 138.4167,
-      "snow_repr_elev_m": 1742,
+      "snow_repr_elev_m": 766,
       "terrain_elev_m": 594,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "264": {
       "snow_lat": 36.8,
       "snow_lng": 138.45,
-      "snow_repr_elev_m": 1783,
+      "snow_repr_elev_m": 995,
       "terrain_elev_m": 856,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "265": {
       "snow_lat": 36.0333,
@@ -1876,9 +1979,10 @@
     "268": {
       "snow_lat": 35.85,
       "snow_lng": 137.75,
-      "snow_repr_elev_m": 1722,
+      "snow_repr_elev_m": 1075,
       "terrain_elev_m": 961,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "269": {
       "snow_lat": 36.1,
@@ -1897,16 +2001,18 @@
     "271": {
       "snow_lat": 35.7333,
       "snow_lng": 137.9,
-      "snow_repr_elev_m": 1651,
+      "snow_repr_elev_m": 967,
       "terrain_elev_m": 846,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "272": {
       "snow_lat": 35.45,
       "snow_lng": 137.7833,
-      "snow_repr_elev_m": 1842,
+      "snow_repr_elev_m": 852,
       "terrain_elev_m": 677,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "273": {
       "snow_lat": 35.9833,
@@ -1967,9 +2073,10 @@
     "281": {
       "snow_lat": 35.8,
       "snow_lng": 137.9833,
-      "snow_repr_elev_m": 1748,
+      "snow_repr_elev_m": 846,
       "terrain_elev_m": 687,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "282": {
       "snow_lat": 36.0833,
@@ -2016,9 +2123,10 @@
     "288": {
       "snow_lat": 35.45,
       "snow_lng": 137.75,
-      "snow_repr_elev_m": 1853,
+      "snow_repr_elev_m": 758,
       "terrain_elev_m": 565,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "289": {
       "snow_lat": 36.1167,
@@ -2051,9 +2159,10 @@
     "293": {
       "snow_lat": 36.5833,
       "snow_lng": 137.8,
-      "snow_repr_elev_m": 1748,
+      "snow_repr_elev_m": 1235,
       "terrain_elev_m": 1145,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "294": {
       "snow_lat": 36.7833,
@@ -2072,9 +2181,10 @@
     "296": {
       "snow_lat": 36.6667,
       "snow_lng": 137.8333,
-      "snow_repr_elev_m": 1721,
+      "snow_repr_elev_m": 993,
       "terrain_elev_m": 865,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "297": {
       "snow_lat": 36.8167,
@@ -2093,9 +2203,10 @@
     "299": {
       "snow_lat": 36.7,
       "snow_lng": 137.8333,
-      "snow_repr_elev_m": 1647,
+      "snow_repr_elev_m": 1003,
       "terrain_elev_m": 889,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "300": {
       "snow_lat": 36.6667,
@@ -2114,9 +2225,10 @@
     "302": {
       "snow_lat": 37.0167,
       "snow_lng": 138.8,
-      "snow_repr_elev_m": 1363,
+      "snow_repr_elev_m": 565,
       "terrain_elev_m": 424,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "303": {
       "snow_lat": 36.95,
@@ -2128,9 +2240,10 @@
     "304": {
       "snow_lat": 36.9833,
       "snow_lng": 138.8333,
-      "snow_repr_elev_m": 1372,
+      "snow_repr_elev_m": 522,
       "terrain_elev_m": 372,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "305": {
       "snow_lat": 37.15,
@@ -2156,16 +2269,17 @@
     "308": {
       "snow_lat": 37.2333,
       "snow_lng": 138.9667,
-      "snow_repr_elev_m": 1148,
+      "snow_repr_elev_m": 262,
       "terrain_elev_m": 106,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "309": {
       "snow_lat": 37.4167,
       "snow_lng": 138.8,
-      "snow_repr_elev_m": 1372,
+      "snow_repr_elev_m": 420,
       "terrain_elev_m": 25,
-      "source": "registered.top"
+      "source": "echigo-park.jp/winter-ski-area（ゲレンデ代表・要再確認）"
     },
     "310": {
       "snow_lat": 37.3333,
@@ -2184,16 +2298,18 @@
     "312": {
       "snow_lat": 37.0667,
       "snow_lng": 138.8833,
-      "snow_repr_elev_m": 940,
+      "snow_repr_elev_m": 274,
       "terrain_elev_m": 156,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "313": {
       "snow_lat": 37.0833,
       "snow_lng": 138.8667,
-      "snow_repr_elev_m": 1195,
+      "snow_repr_elev_m": 392,
       "terrain_elev_m": 250,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "314": {
       "snow_lat": 37.1833,
@@ -2205,9 +2321,10 @@
     "315": {
       "snow_lat": 37.05,
       "snow_lng": 138.85,
-      "snow_repr_elev_m": 1061,
+      "snow_repr_elev_m": 343,
       "terrain_elev_m": 216,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "316": {
       "snow_lat": 37.2167,
@@ -2219,16 +2336,18 @@
     "317": {
       "snow_lat": 37.0833,
       "snow_lng": 138.6167,
-      "snow_repr_elev_m": 1202,
+      "snow_repr_elev_m": 496,
       "terrain_elev_m": 371,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "318": {
       "snow_lat": 37.3833,
       "snow_lng": 138.9833,
-      "snow_repr_elev_m": 1219,
+      "snow_repr_elev_m": 536,
       "terrain_elev_m": 416,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "319": {
       "snow_lat": 37.4333,
@@ -2240,9 +2359,10 @@
     "320": {
       "snow_lat": 37.05,
       "snow_lng": 138.75,
-      "snow_repr_elev_m": 1055,
+      "snow_repr_elev_m": 475,
       "terrain_elev_m": 373,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "321": {
       "snow_lat": 36.9333,
@@ -2277,7 +2397,8 @@
       "snow_lng": 138.7167,
       "snow_repr_elev_m": 1789,
       "terrain_elev_m": 1103,
-      "source": "princehotels.co.jp"
+      "source": "princehotels.co.jp",
+      "elevation_suspect": true
     },
     "326": {
       "snow_lat": 36.95,
@@ -2289,9 +2410,10 @@
     "327": {
       "snow_lat": 37.0667,
       "snow_lng": 138.6,
-      "snow_repr_elev_m": 1347,
+      "snow_repr_elev_m": 581,
       "terrain_elev_m": 446,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "328": {
       "snow_lat": 37.15,
@@ -2310,9 +2432,9 @@
     "330": {
       "snow_lat": 37.2833,
       "snow_lng": 139.0333,
-      "snow_repr_elev_m": 1265,
+      "snow_repr_elev_m": 580,
       "terrain_elev_m": 505,
-      "source": "registered.top"
+      "source": "薬師・標高補正"
     },
     "331": {
       "snow_lat": 36.9333,
@@ -2331,23 +2453,26 @@
     "333": {
       "snow_lat": 36.9667,
       "snow_lng": 138.8167,
-      "snow_repr_elev_m": 1224,
+      "snow_repr_elev_m": 549,
       "terrain_elev_m": 430,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "334": {
       "snow_lat": 36.8833,
       "snow_lng": 138.2,
-      "snow_repr_elev_m": 1242,
+      "snow_repr_elev_m": 684,
       "terrain_elev_m": 586,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "335": {
       "snow_lat": 36.8833,
       "snow_lng": 138.2167,
-      "snow_repr_elev_m": 1150,
+      "snow_repr_elev_m": 610,
       "terrain_elev_m": 515,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "336": {
       "snow_lat": 36.8667,
@@ -2415,9 +2540,10 @@
     "345": {
       "snow_lat": 36.9667,
       "snow_lng": 137.8667,
-      "snow_repr_elev_m": 936,
+      "snow_repr_elev_m": 215,
       "terrain_elev_m": 88,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "346": {
       "snow_lat": 36.9333,
@@ -2429,44 +2555,49 @@
     "347": {
       "snow_lat": 38.1167,
       "snow_lng": 139.5333,
-      "snow_repr_elev_m": 1382,
+      "snow_repr_elev_m": 262,
       "terrain_elev_m": 64,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "348": {
       "snow_lat": 37.7833,
       "snow_lng": 139.2833,
-      "snow_repr_elev_m": 926,
+      "snow_repr_elev_m": 243,
       "terrain_elev_m": 122,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "349": {
       "snow_lat": 37.65,
       "snow_lng": 139.1,
-      "snow_repr_elev_m": 996,
+      "snow_repr_elev_m": 320,
       "terrain_elev_m": 201,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "350": {
       "snow_lat": 37.7333,
       "snow_lng": 139.3833,
-      "snow_repr_elev_m": 1290,
+      "snow_repr_elev_m": 220,
       "terrain_elev_m": 157,
-      "source": "registered.top"
+      "source": "三川温泉・標高補正"
     },
     "351": {
       "snow_lat": 38.0833,
       "snow_lng": 138.4167,
-      "snow_repr_elev_m": 934,
+      "snow_repr_elev_m": 144,
       "terrain_elev_m": 5,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "352": {
       "snow_lat": 36.8167,
       "snow_lng": 137.5833,
-      "snow_repr_elev_m": 1562,
+      "snow_repr_elev_m": 425,
       "terrain_elev_m": 224,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "353": {
       "snow_lat": 36.5667,
@@ -2485,9 +2616,10 @@
     "355": {
       "snow_lat": 36.5833,
       "snow_lng": 137.1167,
-      "snow_repr_elev_m": 911,
+      "snow_repr_elev_m": 330,
       "terrain_elev_m": 227,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "356": {
       "snow_lat": 36.5833,
@@ -2499,16 +2631,18 @@
     "357": {
       "snow_lat": 36.5667,
       "snow_lng": 136.9167,
-      "snow_repr_elev_m": 1654,
+      "snow_repr_elev_m": 306,
       "terrain_elev_m": 68,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "358": {
       "snow_lat": 36.4833,
       "snow_lng": 136.9,
-      "snow_repr_elev_m": 967,
+      "snow_repr_elev_m": 416,
       "terrain_elev_m": 319,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "359": {
       "snow_lat": 36.4167,
@@ -2520,9 +2654,10 @@
     "360": {
       "snow_lat": 36.3333,
       "snow_lng": 136.6333,
-      "snow_repr_elev_m": 1733,
+      "snow_repr_elev_m": 465,
       "terrain_elev_m": 241,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "361": {
       "snow_lat": 36.5667,
@@ -2534,9 +2669,10 @@
     "362": {
       "snow_lat": 37,
       "snow_lng": 136.9333,
-      "snow_repr_elev_m": 1124,
+      "snow_repr_elev_m": 201,
       "terrain_elev_m": 38,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "363": {
       "snow_lat": 36.2333,
@@ -2548,16 +2684,18 @@
     "364": {
       "snow_lat": 36.35,
       "snow_lng": 136.6167,
-      "snow_repr_elev_m": 1794,
+      "snow_repr_elev_m": 658,
       "terrain_elev_m": 457,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "365": {
       "snow_lat": 35.9667,
       "snow_lng": 136.2667,
-      "snow_repr_elev_m": 1054,
+      "snow_repr_elev_m": 361,
       "terrain_elev_m": 239,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "366": {
       "snow_lat": 35.6833,
@@ -2576,9 +2714,10 @@
     "368": {
       "snow_lat": 35.8667,
       "snow_lng": 136.3833,
-      "snow_repr_elev_m": 1727,
+      "snow_repr_elev_m": 798,
       "terrain_elev_m": 634,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "369": {
       "snow_lat": 36.0667,
@@ -2590,9 +2729,10 @@
     "370": {
       "snow_lat": 35.8833,
       "snow_lng": 136.6,
-      "snow_repr_elev_m": 1427,
+      "snow_repr_elev_m": 827,
       "terrain_elev_m": 721,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "371": {
       "snow_lat": 35.2953,
@@ -2611,9 +2751,10 @@
     "373": {
       "snow_lat": 35.75,
       "snow_lng": 137.05,
-      "snow_repr_elev_m": 1577,
+      "snow_repr_elev_m": 655,
       "terrain_elev_m": 492,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "374": {
       "snow_lat": 35.8833,
@@ -2723,9 +2864,10 @@
     "389": {
       "snow_lat": 36.3167,
       "snow_lng": 137.1333,
-      "snow_repr_elev_m": 1615,
+      "snow_repr_elev_m": 622,
       "terrain_elev_m": 447,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "390": {
       "snow_lat": 36.2667,
@@ -2737,9 +2879,10 @@
     "391": {
       "snow_lat": 35.2167,
       "snow_lng": 137.5667,
-      "snow_repr_elev_m": 1733,
+      "snow_repr_elev_m": 1152,
       "terrain_elev_m": 1049,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "392": {
       "snow_lat": 35.0167,
@@ -2758,9 +2901,10 @@
     "394": {
       "snow_lat": 35.1583,
       "snow_lng": 135.9189,
-      "snow_repr_elev_m": 1195,
+      "snow_repr_elev_m": 269,
       "terrain_elev_m": 105,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "395": {
       "snow_lat": 35.5342,
@@ -2779,9 +2923,10 @@
     "397": {
       "snow_lat": 35.3167,
       "snow_lng": 135.9,
-      "snow_repr_elev_m": 1187,
+      "snow_repr_elev_m": 522,
       "terrain_elev_m": 405,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "398": {
       "snow_lat": 35.4833,
@@ -2793,16 +2938,18 @@
     "399": {
       "snow_lat": 35.4333,
       "snow_lng": 136.0333,
-      "snow_repr_elev_m": 752,
+      "snow_repr_elev_m": 186,
       "terrain_elev_m": 86,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "400": {
       "snow_lat": 35.5583,
       "snow_lng": 136.2667,
-      "snow_repr_elev_m": 1178,
+      "snow_repr_elev_m": 445,
       "terrain_elev_m": 316,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "401": {
       "snow_lat": 35.25,
@@ -2835,9 +2982,10 @@
     "405": {
       "snow_lat": 35.4667,
       "snow_lng": 134.6667,
-      "snow_repr_elev_m": 1163,
+      "snow_repr_elev_m": 531,
       "terrain_elev_m": 419,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "406": {
       "snow_lat": 35.4333,
@@ -2849,16 +2997,18 @@
     "407": {
       "snow_lat": 35.3833,
       "snow_lng": 134.5833,
-      "snow_repr_elev_m": 1180,
+      "snow_repr_elev_m": 572,
       "terrain_elev_m": 465,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "408": {
       "snow_lat": 35.3667,
       "snow_lng": 134.6333,
-      "snow_repr_elev_m": 950,
+      "snow_repr_elev_m": 324,
       "terrain_elev_m": 214,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "409": {
       "snow_lat": 35.3833,
@@ -2877,9 +3027,10 @@
     "411": {
       "snow_lat": 35.3667,
       "snow_lng": 134.6667,
-      "snow_repr_elev_m": 1074,
+      "snow_repr_elev_m": 550,
       "terrain_elev_m": 457,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "412": {
       "snow_lat": 35.3333,
@@ -2996,9 +3147,10 @@
     "428": {
       "snow_lat": 35.0833,
       "snow_lng": 133.5667,
-      "snow_repr_elev_m": 1024,
+      "snow_repr_elev_m": 448,
       "terrain_elev_m": 346,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "429": {
       "snow_lat": 35.25,
@@ -3052,9 +3204,10 @@
     "436": {
       "snow_lat": 34.4833,
       "snow_lng": 132.5333,
-      "snow_repr_elev_m": 655,
+      "snow_repr_elev_m": 112,
       "terrain_elev_m": 16,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "437": {
       "snow_lat": 35.0667,
@@ -3115,9 +3268,10 @@
     "445": {
       "snow_lat": 33.6167,
       "snow_lng": 132.75,
-      "snow_repr_elev_m": 992,
+      "snow_repr_elev_m": 460,
       "terrain_elev_m": 366,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "446": {
       "snow_lat": 33.6,
@@ -3199,23 +3353,26 @@
     "457": {
       "snow_lat": 36.731,
       "snow_lng": 138.348,
-      "snow_repr_elev_m": 1550,
+      "snow_repr_elev_m": 514,
       "terrain_elev_m": 331,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "458": {
       "snow_lat": 36.738,
       "snow_lng": 138.355,
-      "snow_repr_elev_m": 1520,
+      "snow_repr_elev_m": 517,
       "terrain_elev_m": 340,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "459": {
       "snow_lat": 36.73,
       "snow_lng": 138.35,
-      "snow_repr_elev_m": 1480,
+      "snow_repr_elev_m": 504,
       "terrain_elev_m": 332,
-      "source": "registered.top"
+      "source": "repr-capped-suspect",
+      "elevation_suspect": true
     },
     "460": {
       "snow_lat": 36.798,

@@ -61,7 +61,12 @@ async function main() {
   resorts.forEach((r, i) => {
     const ground = Math.round(terrain[i]);
     const regTop = r.elevation?.top;
-    const manual = manualByName[r.name] || fileOverrides[String(r.id)];
+    const fileOvr = fileOverrides[String(r.id)] || {};
+    const manual = manualByName[r.name]
+      ? Object.assign({}, manualByName[r.name], fileOvr)
+      : fileOvr.top != null || fileOvr.snow_repr_elev_m != null
+        ? fileOvr
+        : null;
     let repr = regTop;
     let source = "registered.top";
     if (manual && manual.top != null) {
@@ -71,13 +76,26 @@ async function main() {
       repr = Math.max(regTop, ground);
       source = "terrain-at-pin";
     }
-    out.resorts[String(r.id)] = {
-      snow_lat: r.lat,
-      snow_lng: r.lng,
+    var elevSuspect = false;
+    if (regTop != null && repr != null && repr - ground > 600) {
+      elevSuspect = true;
+      if (manual && manual.snow_repr_elev_m != null) {
+        repr = manual.snow_repr_elev_m;
+        source = manual.source || "override";
+      } else if (!manual || manual.top == null) {
+        repr = Math.round(ground + Math.min(400, Math.max(80, (regTop - ground) * 0.15)));
+        source = "repr-capped-suspect";
+      }
+    }
+    var entry = {
+      snow_lat: (manual && manual.snow_lat != null) ? manual.snow_lat : r.lat,
+      snow_lng: (manual && manual.snow_lng != null) ? manual.snow_lng : r.lng,
       snow_repr_elev_m: repr,
       terrain_elev_m: ground,
       source,
     };
+    if (elevSuspect) entry.elevation_suspect = true;
+    out.resorts[String(r.id)] = entry;
   });
   fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n", "utf8");
   console.error("Wrote", outPath, Object.keys(out.resorts).length, "resorts");

@@ -25,6 +25,13 @@
     return isJa ? `${Math.round(w)}km/h` : `${Math.round(w)} km/h`;
   }
 
+  function formatWindMsFromKmh(kmh, isJa) {
+    const w = finiteOrNull(kmh);
+    if (w == null) return "—";
+    const ms = Math.round((w / 3.6) * 10) / 10;
+    return isJa ? `${ms}m/s` : `${ms} m/s`;
+  }
+
   /** Phase 4.5: detail sheet snow amount (spaced=true for focus chips). */
   function formatSnowCm(cm, isJa, spaced) {
     const n = finiteOrNull(cm);
@@ -90,6 +97,7 @@
     finiteOrNull,
     windSortKey,
     formatWindKmh,
+    formatWindMsFromKmh,
     formatSnowCm,
     formatTempC,
     formatTempRangeC,

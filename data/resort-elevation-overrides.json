@@ -1,1 +1,29 @@
-{}
+{
+  "309": {
+    "snow_lat": 37.418,
+    "snow_lng": 138.805,
+    "snow_repr_elev_m": 420,
+    "top": 420,
+    "source": "echigo-park.jp/winter-ski-area（ゲレンデ代表・要再確認）"
+  },
+  "35": {
+    "snow_repr_elev_m": 180,
+    "top": 180,
+    "source": "地形＋公表ベース補正（苔縄誤登録 1020m）"
+  },
+  "43": {
+    "snow_repr_elev_m": 220,
+    "top": 220,
+    "source": "地形＋公表ベース補正（日向 1480m）"
+  },
+  "350": {
+    "snow_repr_elev_m": 220,
+    "top": 220,
+    "source": "三川温泉・標高補正"
+  },
+  "330": {
+    "snow_repr_elev_m": 580,
+    "top": 580,
+    "source": "薬師・標高補正"
+  }
+}

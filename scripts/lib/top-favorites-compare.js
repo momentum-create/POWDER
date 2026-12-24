@@ -84,9 +84,14 @@
       var btn = d.createElement("button");
       btn.type = "button";
       btn.className = "top-fav-chip";
-      var obs = typeof o.observedSnowCm === "function" ? o.observedSnowCm(id) : null;
-      var snow = obs != null ? obs + "cm" : "—";
-      btn.textContent = r.name + " · " + snow;
+      var label =
+        typeof o.metricLabelForResort === "function"
+          ? o.metricLabelForResort(id)
+          : (function () {
+              var obs = typeof o.observedSnowCm === "function" ? o.observedSnowCm(id) : null;
+              return obs != null ? obs + "cm" : "—";
+            })();
+      btn.textContent = r.name + " · " + label;
       btn.addEventListener("click", function () {
         if (typeof o.onOpenResort === "function") o.onOpenResort(id);
       });
