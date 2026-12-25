@@ -3126,7 +3126,7 @@ const GSI_RELIEF_STORAGE_KEY = "powder_gsi_relief_v1";
 function isYesterdayTarget(){ return targetDayOffset===-1; }
 /** 0–14時=今日、15時以降=明日（A向け初期表示） */
 function defaultTargetDayOffset(){
-  const h = new Date().getHours();
+  const h = TargetDay.jstHour(Date.now());
   if(h >= 15) return 1;
   return 0;
 }

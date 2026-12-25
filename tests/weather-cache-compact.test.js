@@ -40,4 +40,15 @@ describe("weather-cache-compact", () => {
     assert.equal(getModelSnowDepthM({ hourly_snow_depth: [0.12, 0.9] }), 0.12);
     assert.equal(getModelSnowDepthM({}), null);
   });
+
+  it("drops hourly 10m wind when wind_bands present", () => {
+    const out = compactResortDaily({
+      wind_bands: [[{ wind_speed_10m_max: 5 }]],
+      hourly_wind_speed_10m: [1, 2, 3],
+      hourly_wind_gusts_10m: [4, 5, 6],
+    });
+    assert.deepEqual(out.wind_bands, [[{ wind_speed_10m_max: 5 }]]);
+    assert.equal(out.hourly_wind_speed_10m, undefined);
+    assert.equal(out.hourly_wind_gusts_10m, undefined);
+  });
 });

@@ -2,6 +2,7 @@
  * Phase 2.6: shrink static weather.json before write (card re-inject safe).
  * - snow_depth: first hour only as snow_depth_now_m
  * - quantize hourly arrays; hoist shared hourly_time to _hourly_time
+ * - drop hourly 10m wind arrays when wind_bands exist (slots/UI use bands; saves ~30% file size)
  */
 const MAX_HOURLY_LEN = 7 * 24;
 const HOURLY_PARALLEL_KEYS = [
@@ -73,6 +74,11 @@ function compactResortDaily(daily) {
     for (const k of HOURLY_PARALLEL_KEYS) {
       if (Array.isArray(out[k]) && out[k].length > cap) out[k] = out[k].slice(0, cap);
     }
+  }
+
+  if (Array.isArray(out.wind_bands) && out.wind_bands.length > 0) {
+    delete out.hourly_wind_speed_10m;
+    delete out.hourly_wind_gusts_10m;
   }
 
   return out;

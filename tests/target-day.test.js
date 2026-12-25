@@ -26,3 +26,8 @@ test("phase3.3: iso round trip", () => {
   const iso = TargetDay.offsetToIso(base, 2);
   assert.equal(TargetDay.isoToOffset(base, iso), 2);
 });
+
+test("jstHour is independent of local timezone", () => {
+  assert.equal(TargetDay.jstHour(Date.UTC(2026, 10, 30, 9, 30)), 18);
+  assert.equal(TargetDay.jstHour(Date.UTC(2026, 10, 30, 19, 0)), 4);
+});

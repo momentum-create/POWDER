@@ -24,6 +24,11 @@
     return p.getUTCFullYear() + "-" + pad2(p.getUTCMonth() + 1) + "-" + pad2(p.getUTCDate());
   }
 
+  /** 0–23 JST; independent of runner local timezone. */
+  function jstHour(epochMs) {
+    return new Date((epochMs == null ? Date.now() : epochMs) + JST_MS).getUTCHours();
+  }
+
   function parseIsoDay(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     if (!m) return null;
@@ -92,6 +97,7 @@
   return {
     JST_MS: JST_MS,
     jstDayStartMs: jstDayStartMs,
+    jstHour: jstHour,
     formatIsoFromMs: formatIsoFromMs,
     parseIsoDay: parseIsoDay,
     offsetToIso: offsetToIso,
