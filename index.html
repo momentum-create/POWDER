@@ -218,9 +218,12 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .top-toolbar-family{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:10px;font-family:"Noto Sans JP",sans-serif;cursor:pointer;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-family-toggle{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;font-family:"Noto Sans JP",sans-serif;cursor:pointer}
 .top-toolbar-family.top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
-.view-top .top-sub{font-size:11px;color:var(--text-dim);font-family:"Noto Sans JP",sans-serif;margin-top:6px;margin-bottom:4px;line-height:1.4}
+.view-top .top-sub{font-size:10px;color:var(--text-dim);font-family:"Noto Sans JP",sans-serif;margin-top:4px;margin-bottom:2px;line-height:1.4}
 .view-top .top-updated{display:none}
-.view-top .top-slot-legend{font-size:10px;color:var(--text-dim);margin:0 0 8px;line-height:1.35}
+.top-official-note__detail-slot{margin-top:8px;display:block}
+.top-toolbar-refresh-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.top-toolbar-updated{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace;white-space:nowrap;line-height:1}
+.top-toolbar-updated:empty{display:none}
 .top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
 .top-card-beginner{display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:var(--accent);vertical-align:middle}
 .detail-units-legend{font-size:10px;line-height:1.4;color:var(--muted-caption);margin:0 0 8px}
@@ -1377,14 +1380,21 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     text-overflow:ellipsis;
     white-space:nowrap;
   }
-  .view-top .top-toolbar-refresh{
-    grid-column:1 / -1;
+  .view-top .top-toolbar-refresh-wrap{
+    grid-column:1;
     grid-row:2;
     justify-self:stretch;
-    width:100%;
-    max-width:100%;
-    text-align:center;
-    box-sizing:border-box;
+    min-width:0;
+  }
+  .view-top .top-toolbar-family{
+    grid-column:2;
+    grid-row:2;
+    align-self:center;
+    max-width:none;
+  }
+  .view-top .top-toolbar-refresh{
+    flex:1;
+    min-width:0;
   }
   .view-top .top-title{font-size:17px}
   .view-top .top-subtitle-inline{font-size:10px}
@@ -2332,7 +2342,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
         <span>ゲレンデ公式の積雪・稼働は気象ランキングの対象外。一部のみ参考表示します。</span>
         <button type="button" class="top-official-note__toggle" id="top-official-note-toggle" aria-expanded="false" aria-controls="top-official-note-detail">ⓘ くわしく</button>
       </div>
-      <p class="top-official-note__detail" id="top-official-note-detail" hidden>ゲレンデ公式の積雪・稼働情報は、当サイトの気象解析・ランキングの対象外です。取得できる施設は限られ更新もばらつくため、参考として一部のみ表示します。正確な情報は各ゲレンデ公式を優先してください。</p>
+      <p class="top-official-note__detail" id="top-official-note-detail" hidden>ゲレンデ公式の積雪・稼働情報は、当サイトの気象解析・ランキングの対象外です。取得できる施設は限られ更新もばらつくため、参考として一部のみ表示します。正確な情報は各ゲレンデ公式を優先してください。<span class="top-official-note__detail-slot">時間帯カードの風は Open-Meteo 予報（地上10m・ゲレンデ代表標高）。強風は10m/s以上。毎時風が無い場合は時間帯別の帯予報で表示します。</span></p>
     </div>
     <div class="top-toolbar">
       <div class="top-toolbar-sort">
@@ -2351,14 +2361,16 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
         <span class="top-toolbar-area-text" id="top-toolbar-area-label">全国</span>
         <span class="top-toolbar-chevron" aria-hidden="true">▼</span>
       </button>
-      <button type="button" class="top-toolbar-refresh" id="btn-top-refresh">更新</button>
+      <div class="top-toolbar-refresh-wrap">
+        <button type="button" class="top-toolbar-refresh" id="btn-top-refresh">更新</button>
+        <span class="top-toolbar-updated" id="top-toolbar-updated" aria-live="polite"></span>
+      </div>
       <button type="button" class="top-toolbar-family top-family-toggle" id="btn-top-family" aria-pressed="false" title="初級コース比率が高いゲレンデに絞る">家族向け</button>
     </div>
     <div class="top-search-row filter-row">
       <input class="search-input" id="search-input-top" type="search" inputmode="search" placeholder="ゲレンデ・都道府県・ローマ字…" autocomplete="off" aria-label="ゲレンデ・都道府県・ローマ字で検索" />
     </div>
-    <p class="top-sub" id="top-sub">昨日の観測降雪（15–24時・24h）TOP10（全国）</p>
-    <p class="top-slot-legend" id="top-slot-legend" hidden>時間帯の風は Open-Meteo 予報（10m・標高補正）。強風は10m/s以上。欠けているときは時間帯の帯予報で補完します。</p>
+    <p class="top-sub" id="top-sub" aria-live="polite">昨日 · 観測 · 全国</p>
     <p class="top-updated" id="top-updated" hidden aria-hidden="true"></p>
   </section>
   <div class="top-ten-wrap">
@@ -3312,6 +3324,35 @@ function getTargetDayTitleJa(){
   if(targetDayOffset===-1) return "昨日";
   const d = getTargetCalendarDate();
   return (d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+function getTargetDayShortMd(){
+  if(targetDayOffset===-1) return "昨日";
+  const d = getTargetCalendarDate();
+  return (d.getMonth()+1)+"/"+d.getDate();
+}
+function topSortShortLabelJa(){
+  const m = topSortMode;
+  if(m==="powder") return "パウダー";
+  if(m==="observed") return "観測";
+  if(m==="overnight") return "新雪";
+  if(m==="snow") return "降雪";
+  if(m==="depth") return "積雪";
+  if(m==="wind") return "風";
+  return "気温";
+}
+function paintTopToolbarUpdated(sampleResort){
+  const el = document.getElementById("top-toolbar-updated");
+  if(!el) return;
+  const t = lastDataUpdated || new Date();
+  const hh = t.getHours().toString().padStart(2,"0");
+  const mm = t.getMinutes().toString().padStart(2,"0");
+  let staleHint = "";
+  const sampleDaily = sampleResort && weatherCache[sampleResort.id];
+  if(typeof TargetDay!=="undefined" && sampleDaily && sampleDaily!=="loading" && TargetDay.isWeatherStaleForToday(sampleDaily)){
+    staleHint = " · ずれ注意";
+  }
+  el.textContent = `${hh}:${mm}${staleHint}`;
+  el.title = `気象データ更新 ${hh}:${mm}（JST）${staleHint}`;
 }
 function yesterdayDaySelectable(){
   if(getRegionPrevDaySnowForOffset(0)!=null) return true;
@@ -4627,6 +4668,7 @@ function topCardWindContextLine(daily, r, ps){
 function renderTop10(){
   if(shouldDeferTop10Render()) return;
   if(typeof TopRenderGuard!=="undefined" && !TopRenderGuard.enterRender()) return;
+  let topUpdatedSample = null;
   try{
   ensureTopSortMatchesDay();
   syncTopSortSelectDisabled();
@@ -4708,22 +4750,7 @@ function renderTop10(){
     : topSortMode==="wind" ? "風弱い"
     : "気温低い";
 
-  function topUpdatedSuffix(){
-    const t = lastDataUpdated || new Date();
-    const hh = t.getHours().toString().padStart(2,"0");
-    const mm = t.getMinutes().toString().padStart(2,"0");
-    let staleHint = "";
-    const sampleR = top10.length ? top10[0] : null;
-    const sampleDaily = sampleR && weatherCache[sampleR.id];
-    if(typeof TargetDay!=="undefined" && sampleDaily && sampleDaily!=="loading" && TargetDay.isWeatherStaleForToday(sampleDaily)){
-      staleHint = " · 予報ずれ注意";
-    }
-    return `更新 ${hh}:${mm}${staleHint}`;
-  }
-  const legEl = document.getElementById("top-slot-legend");
-  if(legEl){
-    legEl.hidden = !(SLOT_CARD_ENABLED && targetDayOffset>=0 && targetDayOffset<=1);
-  }
+  topUpdatedSample = top10.length ? top10[0] : null;
 
   renderFavoritesCompare();
   const listEl = document.getElementById("top-ten-list");
@@ -4739,17 +4766,7 @@ function renderTop10(){
     return;
   }
   if(subEl){
-    const famSuffix = familyFilterOn ? " · 家族向け" : "";
-  const updSuffix = topUpdatedSuffix();
-    let core;
-    if(targetDayOffset===-1){
-      core = `昨日の観測降雪 TOP10（${regionLabel}）`;
-    } else if(topSortMode==="observed" && targetDayOffset===0){
-      core = `${dateStr}の観測降雪 TOP10（${regionLabel}）`;
-    } else {
-      core = `${dateStr}の${modeLabel} TOP10（${regionLabel}）`;
-    }
-    subEl.textContent = `${core}${famSuffix} · ${updSuffix}`;
+    subEl.textContent = `${getTargetDayShortMd()} · ${topSortShortLabelJa()} · ${regionLabel}`;
   }
   if(top10.length===0){
     if(familyFilterOn && baseRankingPool.length>0 && rankingPool.length===0){
@@ -4820,6 +4837,7 @@ function renderTop10(){
     JmaVpfdPrefetch.afterTop10Paint(top10, getResortJmaClass10Code);
   }
   }finally{
+    paintTopToolbarUpdated(topUpdatedSample);
     if(typeof TopRenderGuard!=="undefined") TopRenderGuard.leaveRender();
   }
 }

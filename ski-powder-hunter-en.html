@@ -744,9 +744,12 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-family-row{display:none}
 .top-toolbar-family{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:10px;font-family:"Noto Sans JP",sans-serif;cursor:pointer;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-toolbar-family.top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
-.view-top .top-sub{font-size:11px;color:var(--text-dim);font-family:"Noto Sans JP",sans-serif;margin-top:6px;margin-bottom:4px;line-height:1.4}
+.view-top .top-sub{font-size:10px;color:var(--text-dim);font-family:system-ui,sans-serif;margin-top:4px;margin-bottom:2px;line-height:1.4}
 .view-top .top-updated{display:none}
-.view-top .top-slot-legend{font-size:10px;color:var(--text-dim);margin:0 0 8px;line-height:1.35}
+.top-official-note__detail-slot{margin-top:8px;display:block}
+.top-toolbar-refresh-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.top-toolbar-updated{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace;white-space:nowrap;line-height:1}
+.top-toolbar-updated:empty{display:none}
 .top-family-toggle{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;font-family:system-ui,sans-serif;cursor:pointer}
 .top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
 .top-card-beginner{display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:var(--accent);vertical-align:middle}
@@ -788,8 +791,6 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
   font-size:13px;
   cursor:pointer;
 }
-.view-top .top-sub{font-size:11px;color:var(--accent);font-family:"Space Mono",monospace;margin-top:12px;margin-bottom:4px}
-.view-top .top-updated{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-bottom:12px}
 /* List height = content only (avoid flex:1 gap pushing CTA away from last card) */
 .view-top .top-ten-wrap{
   flex:0 1 auto;
@@ -1382,14 +1383,21 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
     text-overflow:ellipsis;
     white-space:nowrap;
   }
-  .view-top .top-toolbar-refresh{
-    grid-column:1 / -1;
+  .view-top .top-toolbar-refresh-wrap{
+    grid-column:1;
     grid-row:2;
     justify-self:stretch;
-    width:100%;
-    max-width:100%;
-    text-align:center;
-    box-sizing:border-box;
+    min-width:0;
+  }
+  .view-top .top-toolbar-family{
+    grid-column:2;
+    grid-row:2;
+    align-self:center;
+    max-width:none;
+  }
+  .view-top .top-toolbar-refresh{
+    flex:1;
+    min-width:0;
   }
   .view-top .top-title{font-size:17px}
   .view-top .top-subtitle-inline{font-size:10px}
@@ -2340,7 +2348,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
         <span>Official resort snow/ops are outside our weather rankings. Limited reference data only.</span>
         <button type="button" class="top-official-note__toggle" id="top-official-note-toggle" aria-expanded="false" aria-controls="top-official-note-detail">ⓘ More</button>
       </div>
-      <p class="top-official-note__detail" id="top-official-note-detail" hidden>Official resort snow and operations are outside this site's weather analysis and rankings. We only show a limited subset when we can fetch it, and update times vary. Always prefer each resort's official site.</p>
+      <p class="top-official-note__detail" id="top-official-note-detail" hidden>Official resort snow and operations are outside this site's weather analysis and rankings. We only show a limited subset when we can fetch it, and update times vary. Always prefer each resort's official site.<span class="top-official-note__detail-slot">Slot wind: Open-Meteo 10&nbsp;m forecast at resort elevation. Strong wind ≥10&nbsp;m/s. When hourly wind is missing we use time-band forecast.</span></p>
     </div>
     <div class="top-toolbar">
       <div class="top-toolbar-sort">
@@ -2359,14 +2367,16 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
         <span class="top-toolbar-area-text" id="top-toolbar-area-label">All Japan</span>
         <span class="top-toolbar-chevron" aria-hidden="true">▼</span>
       </button>
-      <button type="button" class="top-toolbar-refresh" id="btn-top-refresh">Refresh</button>
+      <div class="top-toolbar-refresh-wrap">
+        <button type="button" class="top-toolbar-refresh" id="btn-top-refresh">Refresh</button>
+        <span class="top-toolbar-updated" id="top-toolbar-updated" aria-live="polite"></span>
+      </div>
       <button type="button" class="top-toolbar-family top-family-toggle" id="btn-top-family" aria-pressed="false" title="Filter to resorts with more beginner runs">Family</button>
     </div>
     <div class="top-search-row filter-row">
       <input class="search-input" id="search-input-top" type="search" inputmode="search" placeholder="Resort, romaji, prefecture…" autocomplete="off" aria-label="Search resorts by name or prefecture" />
     </div>
-    <p class="top-sub" id="top-sub">Yesterday observed snow (15–24h · 24h) TOP10 (All Japan)</p>
-    <p class="top-slot-legend" id="top-slot-legend" hidden>Slot wind: Open-Meteo 10m forecast at resort elevation. Strong wind ≥10 m/s. Missing hourly values use time-band forecast.</p>
+    <p class="top-sub" id="top-sub" aria-live="polite">Yesterday · Observed · All Japan</p>
     <p class="top-updated" id="top-updated" hidden aria-hidden="true"></p>
   </section>
   <div class="top-ten-wrap">
@@ -3369,6 +3379,33 @@ function getTargetDayTitleEn(){
   if(targetDayOffset===-1) return "Yesterday";
   const d = getTargetCalendarDate();
   return (d.getMonth()+1)+"/"+d.getDate();
+}
+function getTargetDayShortMd(){
+  return getTargetDayTitleEn();
+}
+function topSortShortLabelEn(){
+  const m = topSortMode;
+  if(m==="powder") return "Powder";
+  if(m==="observed") return "Observed";
+  if(m==="overnight") return "New snow";
+  if(m==="snow") return "Snowfall";
+  if(m==="depth") return "Depth";
+  if(m==="wind") return "Wind";
+  return "Temp";
+}
+function paintTopToolbarUpdated(sampleResort){
+  const el = document.getElementById("top-toolbar-updated");
+  if(!el) return;
+  const t = lastDataUpdated || new Date();
+  const hh = t.getHours().toString().padStart(2,"0");
+  const mm = t.getMinutes().toString().padStart(2,"0");
+  let staleHint = "";
+  const sampleDaily = sampleResort && weatherCache[sampleResort.id];
+  if(typeof TargetDay!=="undefined" && sampleDaily && sampleDaily!=="loading" && TargetDay.isWeatherStaleForToday(sampleDaily)){
+    staleHint = " · skew?";
+  }
+  el.textContent = `${hh}:${mm}${staleHint}`;
+  el.title = `Weather data updated ${hh}:${mm} (JST)${staleHint}`;
 }
 function yesterdayDaySelectable(){
   if(getRegionPrevDaySnowForOffset(0)!=null) return true;
@@ -4672,6 +4709,7 @@ function topCardWindContextLine(daily, r, ps){
 function renderTop10(){
   if(shouldDeferTop10Render()) return;
   if(typeof TopRenderGuard!=="undefined" && !TopRenderGuard.enterRender()) return;
+  let topUpdatedSample = null;
   try{
   ensureTopSortMatchesDay();
   syncTopSortSelectDisabled();
@@ -4741,34 +4779,11 @@ function renderTop10(){
   });
   const top10 = sorted.slice(0,10);
 
-  const dateStr = getTargetDayTitleEn();
   const loading = Object.values(weatherCache).some(v=>v==="loading");
   const subEl = document.getElementById("top-sub");
   const regionLabel = REGION_LABELS_EN[topActiveRegion] || "All Japan";
-  const modeLabel = topSortMode==="powder" ? "Powder score"
-    : topSortMode==="observed" ? "Observed overnight"
-    : topSortMode==="overnight" ? "Tonight–dawn snow"
-    : topSortMode==="snow" ? "Snowfall"
-    : topSortMode==="depth" ? "Snow depth"
-    : topSortMode==="wind" ? "Light wind"
-    : "Lowest temp";
 
-  function topUpdatedSuffix(){
-    const t = lastDataUpdated || new Date();
-    const hh = t.getHours().toString().padStart(2,"0");
-    const mm = t.getMinutes().toString().padStart(2,"0");
-    let staleHint = "";
-    const sampleR = top10.length ? top10[0] : null;
-    const sampleDaily = sampleR && weatherCache[sampleR.id];
-    if(typeof TargetDay!=="undefined" && sampleDaily && sampleDaily!=="loading" && TargetDay.isWeatherStaleForToday(sampleDaily)){
-      staleHint = " · date skew?";
-    }
-    return `Updated ${hh}:${mm}${staleHint}`;
-  }
-  const legEl = document.getElementById("top-slot-legend");
-  if(legEl){
-    legEl.hidden = !(SLOT_CARD_ENABLED && targetDayOffset>=0 && targetDayOffset<=1);
-  }
+  topUpdatedSample = top10.length ? top10[0] : null;
 
   renderFavoritesCompare();
   const listEl = document.getElementById("top-ten-list");
@@ -4784,17 +4799,7 @@ function renderTop10(){
     return;
   }
   if(subEl){
-    const famSuffix = familyFilterOn ? " · family" : "";
-    const updSuffix = topUpdatedSuffix();
-    let core;
-    if(targetDayOffset===-1){
-      core = `Yesterday observed TOP10 (${regionLabel})`;
-    } else if(topSortMode==="observed" && targetDayOffset===0){
-      core = `Observed TOP10 on ${dateStr} (${regionLabel})`;
-    } else {
-      core = `${modeLabel} TOP10 on ${dateStr} (${regionLabel})`;
-    }
-    subEl.textContent = `${core}${famSuffix} · ${updSuffix}`;
+    subEl.textContent = `${getTargetDayShortMd()} · ${topSortShortLabelEn()} · ${regionLabel}`;
   }
 
   // #region [Resort debug] renderTop10 stats (cap)
@@ -4883,6 +4888,7 @@ function renderTop10(){
     JmaVpfdPrefetch.afterTop10Paint(top10, getResortJmaClass10Code);
   }
   }finally{
+    paintTopToolbarUpdated(topUpdatedSample);
     if(typeof TopRenderGuard!=="undefined") TopRenderGuard.leaveRender();
   }
 }
