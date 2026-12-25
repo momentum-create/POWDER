@@ -1,7 +1,7 @@
 {
   "meta": {
     "note": "mae_lead0: |previous_day1 snowfall sum − AMeDAS daily snowfall_cm| の平均（観測点サンプル）",
-    "updated_at": "2026-12-24T09:12:59.092Z"
+    "updated_at": "2026-12-25T09:24:23.902Z"
   },
   "runs": [
     {
@@ -15,6 +15,12 @@
       "scored_at": "2026-12-24T09:12:35.854Z",
       "stations": 40,
       "mae_lead0": 0.73
+    },
+    {
+      "date": "2026-12-24",
+      "scored_at": "2026-12-25T09:24:05.691Z",
+      "stations": 40,
+      "mae_lead0": 3.85
     }
   ]
 }
