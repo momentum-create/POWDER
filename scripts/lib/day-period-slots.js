@@ -6,6 +6,11 @@ const WindBandsDisplay = require("./wind-bands-display.js");
 
 const HOUR_MS = 3600000;
 const DAY_MS = 86400000;
+/** Open-Meteo default wind_speed_10m is km/h; slot fields are m/s. */
+function kmhToMs(kmh) {
+  if (kmh == null || !isFinite(kmh)) return null;
+  return Math.round((Number(kmh) / 3.6) * 10) / 10;
+}
 
 function skiDayMs(baseTodayMs, dayOffset) {
   return baseTodayMs + dayOffset * DAY_MS;
@@ -29,7 +34,7 @@ function windMaxMsFromBands(daily, dayOffset, fromH, toHExcl) {
     const w = band && band.wind_speed_10m_max;
     if (w != null && isFinite(w)) max = max == null ? w : Math.max(max, w);
   }
-  return max != null ? Math.round(max * 10) / 10 : null;
+  return kmhToMs(max);
 }
 
 function applyWindFallback(slot, daily, dayOffset, fromH, toHExcl) {
@@ -64,7 +69,7 @@ function sliceHourly(daily, startMs, endMs, sharedHourlyTime) {
     snow_cm: Math.round(snowSum * 10) / 10,
     rain_mm: Math.round(rainSum * 100) / 100,
     temp_min_c: tempMin != null ? Math.round(tempMin * 10) / 10 : null,
-    wind_max_ms: windMax != null ? Math.round(windMax * 10) / 10 : null,
+    wind_max_ms: kmhToMs(windMax),
     hours: n,
   };
 }

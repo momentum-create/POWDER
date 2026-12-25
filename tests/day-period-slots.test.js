@@ -19,7 +19,7 @@ describe("day-period-slots", () => {
       hourly_snowfall: snow,
       hourly_rain: snow.map(() => 0),
       hourly_temp_2m: snow.map(() => -3),
-      hourly_wind_speed_10m: snow.map(() => 2),
+      hourly_wind_speed_10m: snow.map(() => 7.2),
     };
     const doc = buildForResortDay(daily, 1, base, null);
     assert.ok(doc.night_total);
@@ -45,11 +45,11 @@ describe("day-period-slots", () => {
       hourly_temp_2m: new Array(24).fill(-2),
       time: ["2026-12-25"],
     };
-    assert.equal(windMaxMsFromBands(daily, 0, 8, 12), 9);
+    assert.equal(windMaxMsFromBands(daily, 0, 8, 12), 2.5);
     const base = require("../scripts/lib/target-day.js").jstDayStartMs(
       Date.parse("2026-12-25T12:00:00+09:00"),
     );
     const doc = buildForResortDay(daily, 0, base, null);
-    assert.equal(doc.am.wind_max_ms, 9);
+    assert.equal(doc.am.wind_max_ms, 2.5);
   });
 });
