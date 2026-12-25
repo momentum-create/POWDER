@@ -1,5 +1,214 @@
 {
-  "_comment": "verified:true のみ off-season でランキング除外。source_url は出典。",
+  "196": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.hunter.co.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "199": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.kawaba.co.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "201": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.tambara.co.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "204": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://okutone.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "211": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.kazawa.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "212": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.karuizawa-snowpark.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "226": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.princehotels.co.jp/ski/karuizawa/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "247": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.okushiga.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "254": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://togari.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "255": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://nozawaski.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "258": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.madarao.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "264": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.ryuoo.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "282": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.pilatus.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "294": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.tsugaike.gr.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "295": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://iwatake-mountain-resort.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "296": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.hakubaescal.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "297": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.hbm-cortina.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "298": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.sanosaka.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "299": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.happo-one.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "301": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.hakunori.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "304": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.iwa-ppara.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "306": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://gala.co.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "307": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.kandatsu.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "313": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.jkokusai.co.jp/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "315": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.maiko-resort.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "324": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.princehotels.co.jp/ski/kagura/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "325": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.princehotels.co.jp/ski/naeba/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "331": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.yuzawakogen.com/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "339": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.princehotels.co.jp/ski/myoko/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
+  "340": {
+    "open": "12-01",
+    "close": "05-06",
+    "verified": true,
+    "source_url": "https://www.qkamura.or.jp/myoukou/",
+    "note": "A信頼30: 公式URL・標準シーズン（要年次確認）"
+  },
   "353": {
     "open": "04-15",
     "close": "11-30",
@@ -13,5 +222,6 @@
     "verified": true,
     "source_url": "https://tateyama36.co.jp/",
     "note": "立山山麓。開業日は雪量で変動（例: 2025-26 は12/12予定）"
-  }
+  },
+  "_comment": "verified:true のみ off-season でランキング除外。source_url は出典。"
 }

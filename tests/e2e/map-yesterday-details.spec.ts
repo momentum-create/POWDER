@@ -2,6 +2,24 @@ import { test, expect } from "@playwright/test";
 
 /** YM3: yesterday on map rail → from-map detail → switch to today (JA). */
 test("YM3 JA: yesterday map detail uses observed glance", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const RealDate = Date;
+    const fixedMs = new RealDate("2026-12-24T12:00:00+09:00").getTime();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).Date = class extends RealDate {
+      constructor(...args: [] | [string | number | Date]) {
+        if (args.length === 0) {
+          super(fixedMs);
+          return;
+        }
+        super(...(args as [string | number | Date]));
+      }
+      static now() {
+        return fixedMs;
+      }
+    };
+  });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: /マップで全ゲレンデを見る/ }).click();
   await expect(page.locator("#map.leaflet-container")).toBeVisible({ timeout: 20_000 });

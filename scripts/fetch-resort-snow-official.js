@@ -69,6 +69,10 @@ async function main() {
         console.error(`skip ${id}: no match`);
         continue;
       }
+      if (depth === 0 && cfg.reject_zero) {
+        console.error(`skip ${id}: 0cm rejected`);
+        continue;
+      }
       updated[id] = { depth_cm: depth, updated_at: today, source: "official-page", source_url: cfg.url };
       console.error(`ok ${id}: ${depth}cm`);
     } catch (e) {

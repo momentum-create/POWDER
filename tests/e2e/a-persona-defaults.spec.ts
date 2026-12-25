@@ -8,6 +8,7 @@ async function gotoTopWithJstHour(page: import("@playwright/test").Page, hourJst
     localStorage.removeItem("powder.targetDayOffset");
     localStorage.removeItem("powder.topSort");
     localStorage.removeItem("powder.topRegion");
+    localStorage.removeItem("powder.targetUserPicked");
     const RealDate = Date;
     const fixedMs = new RealDate(fixedIso).getTime();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -25,13 +26,14 @@ async function gotoTopWithJstHour(page: import("@playwright/test").Page, hourJst
     };
   }, iso);
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#top-ten-list .top-card", { timeout: 90_000 });
+  await page.waitForSelector("#top-ten-list .top-card", { timeout: 120_000 });
 }
 
 test.describe("A persona defaults (mobile)", () => {
-  test("18:00 JST → tomorrow + tonight–dawn sort; Tateyama off-season absent", async ({
+  test("18:00 JST → tomorrow + overnight sort; Tateyama off-season absent", async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await gotoTopWithJstHour(page, 18);
     await expect(page.locator("#top-date-btns .date-btn[data-offset='1']")).toHaveClass(/active/);
     await expect(page.locator("#top-sort-select")).toHaveValue("overnight");

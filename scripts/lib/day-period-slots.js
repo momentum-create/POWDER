@@ -1,0 +1,133 @@
+/**
+ * スキー日 offset ごとに 4 区分（今夜15–24, 朝0–8, 午前8–12, 午後12–17）を集計。
+ */
+const OvernightMorningSnow = require("./overnight-morning-snow.js");
+
+const HOUR_MS = 3600000;
+const DAY_MS = 86400000;
+
+function skiDayMs(baseTodayMs, dayOffset) {
+  return baseTodayMs + dayOffset * DAY_MS;
+}
+
+function sliceHourly(daily, startMs, endMs, sharedHourlyTime) {
+  const times = OvernightMorningSnow.resolveHourlyTimes(daily, sharedHourlyTime);
+  if (!times) return null;
+  const snow = daily.hourly_snowfall || [];
+  const rain = daily.hourly_rain || [];
+  const temp = daily.hourly_temp_2m || [];
+  const wind = daily.hourly_wind_speed_10m || [];
+  let snowSum = 0;
+  let rainSum = 0;
+  let tempMin = null;
+  let windMax = null;
+  let n = 0;
+  for (let i = 0; i < times.length; i++) {
+    const t = Date.parse(times[i]);
+    if (!Number.isFinite(t) || t < startMs || t >= endMs) continue;
+    n++;
+    if (snow[i] != null && isFinite(snow[i])) snowSum += Number(snow[i]);
+    if (rain[i] != null && isFinite(rain[i])) rainSum += Number(rain[i]);
+    if (temp[i] != null && isFinite(temp[i])) tempMin = tempMin == null ? temp[i] : Math.min(tempMin, temp[i]);
+    if (wind[i] != null && isFinite(wind[i])) windMax = windMax == null ? wind[i] : Math.max(windMax, wind[i]);
+  }
+  if (n === 0) return null;
+  return {
+    snow_cm: Math.round(snowSum * 10) / 10,
+    rain_mm: Math.round(rainSum * 100) / 100,
+    temp_min_c: tempMin != null ? Math.round(tempMin * 10) / 10 : null,
+    wind_max_ms: windMax != null ? Math.round(windMax * 10) / 10 : null,
+    hours: n,
+  };
+}
+
+function buildForResortDay(daily, dayOffset, baseTodayMs, sharedHourlyTime) {
+  const ski = skiDayMs(baseTodayMs, dayOffset);
+  const ow = OvernightMorningSnow.windowMsForDayOffset(baseTodayMs, dayOffset);
+  return {
+    night_total: (() => {
+      const s = sliceHourly(daily, ow.start, ow.end, sharedHourlyTime);
+      return s ? { snow_cm: s.snow_cm, hours: s.hours } : null;
+    })(),
+    tonight: sliceHourly(daily, ow.start, ski, sharedHourlyTime),
+    dawn: sliceHourly(daily, ski, ski + 8 * HOUR_MS, sharedHourlyTime),
+    am: sliceHourly(daily, ski + 8 * HOUR_MS, ski + 12 * HOUR_MS, sharedHourlyTime),
+    pm: sliceHourly(daily, ski + 12 * HOUR_MS, ski + 17 * HOUR_MS, sharedHourlyTime),
+  };
+}
+
+function packSlot(s) {
+  if (!s) return null;
+  return [s.snow_cm, s.rain_mm, s.temp_min_c, s.wind_max_ms];
+}
+
+function unpackSlot(arr) {
+  if (!Array.isArray(arr)) return null;
+  return {
+    snow_cm: arr[0] != null ? arr[0] : null,
+    rain_mm: arr[1] != null ? arr[1] : null,
+    temp_min_c: arr[2] != null ? arr[2] : null,
+    wind_max_ms: arr[3] != null ? arr[3] : null,
+  };
+}
+
+function packDay(full) {
+  if (!full) return null;
+  const out = {};
+  if (full.night_total && full.night_total.snow_cm != null) out.n = full.night_total.snow_cm;
+  const t = packSlot(full.tonight);
+  const d = packSlot(full.dawn);
+  const a = packSlot(full.am);
+  const p = packSlot(full.pm);
+  if (t) out.t = t;
+  if (d) out.d = d;
+  if (a) out.a = a;
+  if (p) out.p = p;
+  return Object.keys(out).length ? out : null;
+}
+
+/** コンパクト JSON → UI 用の形 */
+function expandDay(packed) {
+  if (!packed) return null;
+  if (packed.night_total || packed.tonight) return packed;
+  return {
+    night_total: packed.n != null ? { snow_cm: packed.n } : null,
+    tonight: unpackSlot(packed.t),
+    dawn: unpackSlot(packed.d),
+    am: unpackSlot(packed.a),
+    pm: unpackSlot(packed.p),
+  };
+}
+
+function buildDoc(weatherDoc, baseTodayMs) {
+  const shared = weatherDoc._hourly_time || null;
+  const resorts = {};
+  for (const key of Object.keys(weatherDoc)) {
+    if (!/^\d+$/.test(key)) continue;
+    const daily = weatherDoc[key];
+    if (!daily || typeof daily !== "object") continue;
+    const days = {};
+    for (let d = 0; d <= 1; d++) {
+      const packed = packDay(buildForResortDay(daily, d, baseTodayMs, shared));
+      if (packed) days[String(d)] = packed;
+    }
+    if (Object.keys(days).length) resorts[key] = days;
+  }
+  return {
+    meta: {
+      generated_at: new Date().toISOString(),
+      base_jst: new Date(baseTodayMs + 9 * HOUR_MS).toISOString().slice(0, 10),
+      v: 1,
+    },
+    resorts,
+  };
+}
+
+module.exports = {
+  buildForResortDay,
+  buildDoc,
+  sliceHourly,
+  packDay,
+  expandDay,
+  unpackSlot,
+};

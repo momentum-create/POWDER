@@ -30,6 +30,7 @@
       "pattern": "積雪(?:深|の深さ)?[：:\\s]*([0-9]{1,3})\\s*cm",
       "flags": "i",
       "depth_group": 1,
+      "reject_zero": true,
       "_name": "斑尾高原スキー場",
       "_sample_cm": 0
     },
@@ -55,10 +56,11 @@
       "_name": "苗場"
     },
     "299": {
-      "url": "https://www.hakuba.com/snow-report/",
-      "pattern": "([0-9]{1,3})\\s*cm",
+      "url": "https://www.happo-one.jp/snow/",
+      "pattern": "積雪(?:深)?[^0-9]{0,32}([0-9]{1,3})\\s*cm",
       "flags": "i",
       "depth_group": 1,
+      "reject_zero": true,
       "_name": "白馬八方尾根"
     }
   }

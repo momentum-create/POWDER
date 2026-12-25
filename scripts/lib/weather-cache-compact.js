@@ -8,6 +8,7 @@ const HOURLY_PARALLEL_KEYS = [
   "hourly_snowfall",
   "hourly_rain",
   "hourly_temp_2m",
+  "hourly_wind_speed_10m",
   "hourly_precip_prob",
   "hourly_time",
 ];

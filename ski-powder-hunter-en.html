@@ -814,6 +814,29 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-card-meta-sub{font-size:11px;color:var(--text-dim);margin-top:4px;line-height:1.4}
 .view-top .top-card-decision__foot{font-size:10px;opacity:.85;margin-top:4px}
 .view-top .top-card-decision__foot a{color:var(--accent);text-decoration:none}
+.view-top .top-card-slot{margin-top:8px;max-width:100%;overflow:hidden}
+.view-top .top-card-slot-cols{display:grid;grid-template-columns:34% 1fr 1fr;gap:6px;font-size:10px;color:var(--text-dim);margin-bottom:4px;padding-left:2px}
+.view-top .top-card-slot-grid{display:grid;grid-template-columns:34% 1fr 1fr;gap:6px;align-items:stretch}
+.view-top .top-card-slot-snow{min-width:0}
+.view-top .top-card-slot-snow-val{font-size:20px;font-weight:700;line-height:1;color:#fff}
+.view-top .top-card-slot-snow-val small{font-size:11px;font-weight:500}
+.view-top .top-card-slot-bar{height:6px;border-radius:99px;background:var(--border);margin:5px 0 3px;overflow:hidden}
+.view-top .top-card-slot-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.view-top .top-card-slot-src{font-size:10px;color:var(--text-dim)}
+.view-top .top-card-slot-cell{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:6px 6px;min-height:44px}
+.view-top .top-card-slot-cell--warn{border-color:#c75; background:rgba(120,40,40,.25)}
+.view-top .top-card-slot-cell-w{font-size:13px;font-weight:700;line-height:1.2}
+.view-top .top-card-slot-cell-d{font-size:10px;color:var(--text-dim);margin-top:3px;line-height:1.35}
+.view-top .top-card-slot-cell--warn .top-card-slot-cell-w,.view-top .top-card-slot-cell--warn .top-card-slot-cell-d{color:#f9a}
+.view-top .top-card-slot-glance{font-size:11px;color:var(--text-dim);margin-top:6px;line-height:1.4}
+.view-top .top-card-slot-glance b{color:var(--accent2);font-weight:700}
+.view-top .top-card-slot-detail-btn{margin-top:6px;font-size:11px;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;width:100%;text-align:left}
+.view-top .top-card-slot-detail-panel{margin-top:6px;border:1px solid var(--border);border-radius:8px;padding:4px 6px;overflow-x:auto}
+.view-top .slot-detail-table{width:100%;border-collapse:collapse;font-size:11px}
+.view-top .slot-detail-table th,.view-top .slot-detail-table td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--border)}
+.view-top .slot-detail-table thead th{font-size:10px;color:var(--text-dim);font-weight:500}
+.view-top .slot-detail-table tbody th{text-align:left;color:var(--text-dim);font-weight:500;width:36px}
+.view-top .slot-detail-table tbody tr:last-child th,.view-top .slot-detail-table tbody tr:last-child td{border-bottom:0}
 .view-top .top-favorites-compare{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
 .view-top .top-fav-chip{font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--navy2);color:var(--text);cursor:pointer}
 .view-top .top-fav-btn{margin-left:6px;font-size:12px;opacity:.7;background:none;border:none;cursor:pointer;color:var(--accent)}
@@ -2602,6 +2625,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 <script src="scripts/lib/observed-overnight-display.js"></script>
 <script src="scripts/lib/decision-card-display.js"></script>
 <script src="scripts/lib/top-decision-card.js"></script>
+<script src="scripts/lib/slot-card-display.js"></script>
 <script src="scripts/lib/top-favorites-compare.js"></script>
 <script src="scripts/lib/dialog-a11y.js"></script>
 <script src="scripts/lib/map-preview.js"></script>
@@ -3062,6 +3086,10 @@ let topSortMode = "observed";
 let familyFilterOn = false;
 /** Phase 3.x: decision rows on TOP cards (today/tomorrow). Keep false until rollout review. */
 const DECISION_CARD_TOP_ENABLED = true;
+/** A time-slot cards (P5 release) */
+const SLOT_CARD_ENABLED = true;
+let daySlotsCache = null;
+const slotDetailOpen = new Set();
 const SORT_MODES = ["powder","observed","overnight","snow","depth","wind","temp"];
 function applyFamilyPoolFilter(list){
   if(!familyFilterOn || typeof FamilyPersona==="undefined") return list;
@@ -3115,8 +3143,7 @@ function isYesterdayTarget(){ return targetDayOffset===-1; }
 function defaultTargetDayOffset(){
   const h = new Date().getHours();
   if(h >= 15) return 1;
-  if(h >= 4) return 0;
-  return -1;
+  return 0;
 }
 function observedSortAllowedForDay(dayOff){
   const n = dayOff!=null ? dayOff : targetDayOffset;
@@ -3161,6 +3188,7 @@ function setTargetDayOffset(offset){
   if(n===targetDayOffset) return;
   targetDayOffset = n;
   try{
+    localStorage.setItem("powder.targetUserPicked", "1");
     localStorage.setItem("powder.targetDayOffset", String(n));
     if(typeof TargetDay!=="undefined"){
       const base=TargetDay.jstDayStartMs(Date.now());
@@ -4379,7 +4407,8 @@ function setTopActiveRegion(reg){
 function loadTopPrefsFromStorage(){
   try{
     let storedDay = false;
-    if(typeof TargetDay!=="undefined"){
+    const userPicked = localStorage.getItem("powder.targetUserPicked")==="1";
+    if(userPicked && typeof TargetDay!=="undefined"){
       const base = TargetDay.jstDayStartMs(Date.now());
       const iso = localStorage.getItem("powder.targetDateIso");
       const legacy = localStorage.getItem("powder.targetDayOffset");
@@ -4392,22 +4421,14 @@ function loadTopPrefsFromStorage(){
           localStorage.setItem("powder.targetDateIso", TargetDay.offsetToIso(base, targetDayOffset));
         }
       }
-    }else{
+    }else if(userPicked){
       const day = localStorage.getItem("powder.targetDayOffset");
       if(day!=null){
         const n = parseInt(day,10);
         if(!Number.isNaN(n) && n>=-1 && n<=6){ targetDayOffset = n; storedDay = true; }
       }
     }
-    if(!storedDay){
-      targetDayOffset = defaultTargetDayOffset();
-      if(typeof TargetDay!=="undefined"){
-        try{
-          const base = TargetDay.jstDayStartMs(Date.now());
-          localStorage.setItem("powder.targetDateIso", TargetDay.offsetToIso(base, targetDayOffset));
-        }catch(e){}
-      }
-    }
+    if(!storedDay) targetDayOffset = defaultTargetDayOffset();
     const s = localStorage.getItem("powder.topSort");
     if(targetDayOffset===-1) topSortMode = "observed";
     else if(s && SORT_MODES.includes(s)) topSortMode = s;
@@ -4454,9 +4475,14 @@ function topDecisionRainForCard(daily, r, dayOffset){
 }
 function overnightSnowBundleForResort(id, daily){
   if(!daily||daily==="loading"||typeof OvernightMorningSnow==="undefined") return null;
-  const obs = targetDayOffset===0 ? observedSnowCm(id) : null;
+  const dayOff = targetDayOffset;
+  if(dayOff < 0) return null;
+  const base = typeof TargetDay!=="undefined" ? TargetDay.jstDayStartMs(Date.now()) : null;
+  const obs = dayOff===0 ? observedSnowCm(id) : null;
   return OvernightMorningSnow.compute({
     daily,
+    dayOffset: dayOff,
+    baseTodayMs: base,
     observedCmSinceClosing: obs,
     sharedHourlyTime: weatherSharedHourlyTime,
   });
@@ -4471,7 +4497,7 @@ function topDecisionOperatingLine(r){
 }
 function topDecisionDepthLine(r){
   const rs = resortSnowCache[r.id];
-  if(rs && rs.depth_cm!=null){
+  if(rs && rs.depth_cm!=null && !(rs.depth_cm===0 && rs.source==="official-page")){
     const when = rs.updated_at ? ` official ${rs.updated_at}` : " official";
     return `Depth ${rs.depth_cm} cm${when}`;
   }
@@ -4487,6 +4513,44 @@ function morningTempCForCard(daily, dayOffset){
     return t!=null ? t : null;
   }
   return null;
+}
+function daySlotsForResort(id, dayOffset){
+  if(!daySlotsCache || !daySlotsCache.resorts) return null;
+  const days = daySlotsCache.resorts[String(id)];
+  const raw = days ? days[String(dayOffset)] : null;
+  if(!raw) return null;
+  return typeof SlotCardDisplay!=="undefined" && SlotCardDisplay.expandDaySlots
+    ? SlotCardDisplay.expandDaySlots(raw) : raw;
+}
+function toggleTopSlotDetail(resortId, ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const id = Number(resortId);
+  if(slotDetailOpen.has(id)) slotDetailOpen.delete(id);
+  else slotDetailOpen.add(id);
+  renderTop10();
+}
+function buildTopCardSlotHtml(r, rank, maxNightCm){
+  if(typeof SlotCardDisplay==="undefined") return "";
+  const slots = daySlotsForResort(r.id, targetDayOffset);
+  if(!slots) return "";
+  const st = typeof ResortOperatingDisplay!=="undefined" ? ResortOperatingDisplay.operatingStatus(r, operatingCache) : { key:"unknown" };
+  return SlotCardDisplay.buildSlotBlockHtml({
+    resort: r,
+    slots,
+    rank,
+    maxNightCm,
+    operating: st,
+    isJa: false,
+    detailOpen: slotDetailOpen.has(r.id),
+    resortId: r.id,
+  });
+}
+function buildTopCardBodyBlockHtml(r, daily, ps, yesterdayView, rank, maxNightCm){
+  if(SLOT_CARD_ENABLED && !yesterdayView && targetDayOffset>=0){
+    const slotHtml = buildTopCardSlotHtml(r, rank, maxNightCm);
+    if(slotHtml) return slotHtml;
+  }
+  return buildTopCardDecisionHtml(r, daily, ps, yesterdayView);
 }
 function buildTopCardDecisionHtml(r, daily, ps, yesterdayView){
   if(!DECISION_CARD_TOP_ENABLED || yesterdayView || typeof TopDecisionCard==="undefined") return "";
@@ -4754,6 +4818,14 @@ function renderTop10(){
     return;
   }
   const yesterdayView = targetDayOffset===-1;
+  let maxNightCm = 1;
+  if(SLOT_CARD_ENABLED && !yesterdayView && targetDayOffset>=0 && daySlotsCache){
+    top10.forEach((rr)=>{
+      const sl = daySlotsForResort(rr.id, targetDayOffset);
+      const n = sl && sl.night_total && sl.night_total.snow_cm!=null ? sl.night_total.snow_cm : 0;
+      if(n>maxNightCm) maxNightCm = n;
+    });
+  }
   try{
   listEl.innerHTML = top10.map((r,i)=>{
     const daily = weatherCache[r.id];
@@ -4764,7 +4836,7 @@ function renderTop10(){
     const srcLbl = pdY && pdY.sourceLabel ? " · "+pdY.sourceLabel : "";
     const nearLbl = pdY && pdY.sourceNearby ? " (nearby)" : "";
     const disp = buildTopCardSortDisplay(r, daily, ps, yesterdayView);
-    const decisionHtml = buildTopCardDecisionHtml(r, daily, ps, yesterdayView);
+    const decisionHtml = buildTopCardBodyBlockHtml(r, daily, ps, yesterdayView, rank, maxNightCm);
     const inSeason = isResortInSeason(r);
     const opBadge = typeof ResortOperatingDisplay!=="undefined"
       ? (()=>{ const st=ResortOperatingDisplay.operatingStatus(r, operatingCache); return st.key==="unknown" ? ' <span class="badge-closed">Hours unverified</span>' : (st.key==="closed" ? ' <span class="badge-closed">'+st.labelEn+"</span>" : ""); })()
@@ -7952,9 +8024,10 @@ document.getElementById("view-map").style.display="none";
     fetch("data/resort-snow-metadata.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
     fetch("data/jma-mesh-lut.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
     fetch("data/resort-snow-published-ids.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
-    fetch("data/snow-forecast-calibration.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; })
+    fetch("data/snow-forecast-calibration.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
+    fetch("data/day-slots.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; })
   ]).then(function(arr){
-    var jma=arr[1], resortSnow=arr[2], liftTimes=arr[3], operating=arr[4], namesEn=arr[5], prevHourly=arr[6], elevFactors=arr[7], resortGuides=arr[8], snowMeta=arr[9], meshLut=arr[10], publishedIds=arr[11], snowCalib=arr[12];
+    var jma=arr[1], resortSnow=arr[2], liftTimes=arr[3], operating=arr[4], namesEn=arr[5], prevHourly=arr[6], elevFactors=arr[7], resortGuides=arr[8], snowMeta=arr[9], meshLut=arr[10], publishedIds=arr[11], snowCalib=arr[12], daySlots=arr[13];
     // #region [Resort debug] EN cache loaded
     console.log("[Resort debug] init cache done", { hasWeather: !!(arr[0]>0), hasJma: !!jma, hasResortSnow: !!resortSnow, hasLiftTimes: !!liftTimes, hasOperating: !!operating, hasNamesEn: !!namesEn, hasPrevDayHourly: !!prevHourly });
     // #endregion
@@ -7983,6 +8056,7 @@ document.getElementById("view-map").style.display="none";
       resortSnowPublishedIds = new Set(publishedIds.resort_ids.map(function(n){ return Number(n); }).filter(function(n){ return Number.isFinite(n); }));
     }
     if(snowCalib&&typeof snowCalib==="object"){ snowForecastCalibration = snowCalib; }
+    if(daySlots&&typeof daySlots==="object"&&daySlots.resorts){ daySlotsCache = daySlots; }
     renderList();
     renderTop10();
   })

@@ -43,6 +43,8 @@ function processApiResponse(data) {
       daily.wind_dir_850hPa.push(dSlice.length ? dSlice[Math.floor(dSlice.length / 2)] : null);
     }
   }
+  if (data.hourly?.time) daily.hourly_time = data.hourly.time;
+  if (data.hourly?.wind_speed_10m) daily.hourly_wind_speed_10m = data.hourly.wind_speed_10m;
   if (data.hourly?.snowfall) daily.hourly_snowfall = data.hourly.snowfall;
   if (data.hourly?.rain) daily.hourly_rain = data.hourly.rain;
   if (data.hourly?.temperature_2m) daily.hourly_temp_2m = data.hourly.temperature_2m;
@@ -208,6 +210,18 @@ async function main() {
 
   const compacted = compactWeatherCache(cache);
   fs.writeFileSync(outPath, JSON.stringify(compacted), "utf8");
+  try {
+    const TargetDay = require("./lib/target-day.js");
+    const { buildDoc } = require("./lib/day-period-slots.js");
+    const daySlotsPath = path.join(path.dirname(outPath), "day-slots.json");
+    const slotsDoc = buildDoc(compacted, TargetDay.jstDayStartMs(Date.now()));
+    fs.writeFileSync(daySlotsPath, JSON.stringify(slotsDoc), "utf8");
+    const kb = Math.round(fs.statSync(daySlotsPath).size / 1024);
+    console.error("Wrote", daySlotsPath, `(${kb} KB)`);
+    if (kb > 300) console.error("WARN: day-slots.json exceeds 300KB");
+  } catch (e) {
+    console.error("WARN: day-slots build failed", e);
+  }
   const ok = Object.values(cache).filter((v) => v).length;
   const fresh = ok - keptPrevious;
   console.error(
