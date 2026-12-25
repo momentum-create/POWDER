@@ -598,8 +598,11 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .leaflet-popup-tip{background:var(--navy-mid)!important}
 .leaflet-popup-content{margin:12px 14px!important;min-width:220px}
 @media (min-width:701px){
-  .leaflet-popup-content-wrapper{max-width:320px!important;max-height:440px!important;overflow:hidden!important}
-  .leaflet-popup-content{max-height:416px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+  .leaflet-popup-content-wrapper{max-width:380px!important;max-height:min(72vh,520px)!important;overflow:hidden!important}
+  .leaflet-popup-content{margin:14px 16px!important;max-height:calc(min(72vh,520px) - 28px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+  .popup-name{font-size:15px;line-height:1.3;margin-bottom:4px}
+  .popup-pref{font-size:11px;margin-bottom:8px}
+  .popup-head-compact .popup-pw-num{font-size:26px}
 }
 .popup-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
 .popup-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -649,7 +652,10 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .custom-marker{display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:transform .18s ease,filter .18s ease}
 .custom-marker.is-selected{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 10px rgba(77,217,196,.75))}
 .custom-marker.is-preview{transform:translateY(-2px) scale(1.08);filter:drop-shadow(0 0 8px rgba(232,184,76,.85))}
-.leaflet-tooltip.map-pin-tooltip{background:rgba(11,22,40,.94);border:1px solid rgba(77,217,196,.35);color:#fff;font-size:12px;line-height:1.35;padding:6px 8px;border-radius:8px;white-space:pre-line;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.leaflet-tooltip.map-pin-tooltip{background:rgba(7,14,28,.96)!important;border:1px solid rgba(77,217,196,.55)!important;color:#fff!important;font-size:12px;line-height:1.35;padding:0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)!important;max-width:min(220px,42vw);pointer-events:none}
+.leaflet-tooltip.map-pin-tooltip .map-pin-tooltip__name{font-size:13px;font-weight:700;line-height:1.3;padding:8px 10px 2px;color:#fff}
+.leaflet-tooltip.map-pin-tooltip .map-pin-tooltip__snow{font-size:12px;font-family:"Space Mono",monospace;color:var(--accent);padding:0 10px 8px;line-height:1.35}
+body.map-view-active .header-right .live-badge{display:none}
 .map-pin-preview{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:965;display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--card-bg);border:1px solid var(--border);border-radius:14px;box-shadow:0 -8px 28px rgba(0,0,0,.45);pointer-events:auto;max-height:min(38vh,240px)}
 .map-pin-preview[hidden]{display:none!important}
 .map-pin-preview__head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -5416,7 +5422,7 @@ function togglePopupNearby(){
 // ─── ポップアップ用: 選択日24h気温（hourly_temp_2m のスライスのみ描画・値は改変しない）
 function buildPopupHourlyTempChartHtml(daily, targetDayOffset, opts){
   opts = opts || {};
-  const caption = opts.caption || "選択日の気温（1時間ごと・Open-Meteo）";
+  const caption = opts.caption || "選択日の気温（1時間ごと）";
   if(!daily || daily==="loading" || !Array.isArray(daily.hourly_temp_2m)) return "";
   const dayIdx = getDayIndex(daily, targetDayOffset);
   const arr = daily.hourly_temp_2m;
@@ -5840,14 +5846,24 @@ function mapPreviewContextForResort(r){
     const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
     snowCm = snowD && snowD.cm != null ? snowD.cm : null;
   }
-  const src = markerSnowSourceBadge(r);
+  let sourceTitle = "";
+  if(isYesterday){
+    const pd = getPrevDayDisplayForResort(r.id, -1, weatherCache[r.id], r);
+    if(pd && pd.sourceKind && pd.sourceKind !== "forecast") sourceTitle = pd.sourceLabel || "";
+  } else {
+    const snowD = getSnowfallForDisplay(r.id, targetDayOffset);
+    if(snowD && snowD.source && snowD.source !== "model"){
+      const src = markerSnowSourceBadge(r);
+      sourceTitle = src.title || snowD.sourceTitle || "";
+    }
+  }
   return {
     isJa: isJa,
     isYesterday: isYesterday,
     name: r.name,
     pref: r.pref,
     snowCm: snowCm,
-    sourceTitle: src.title || "",
+    sourceTitle: sourceTitle,
     inSeason: isResortInSeason(r),
   };
 }
@@ -5920,17 +5936,27 @@ function openMapPinDetailFromPreview(){
   closeMapPinPreview();
   openFocusFromMap(id, { noMove: true, keepZoom: true, fromMapPin: true });
 }
+function closeAllMapPinTooltips(){
+  if(typeof MapPreview !== "undefined" && MapPreview.closeAllPinTooltips){
+    MapPreview.closeAllPinTooltips(markers, typeof map!=="undefined" ? map : null);
+  }
+}
 function syncMapMarkerTooltip(m, r){
   if(!m || !r || typeof MapPreview === "undefined" || !MapPreview.hoverCapable()) return;
-  const text = MapPreview.buildTooltipLabel(mapPreviewContextForResort(r));
+  const wasOpen = !!(m.getTooltip && m.getTooltip() && m.isTooltipOpen && m.isTooltipOpen());
+  if(wasOpen && m.closeTooltip) m.closeTooltip();
+  const ctx = mapPreviewContextForResort(r);
+  const html = MapPreview.buildTooltipHtml ? MapPreview.buildTooltipHtml(ctx) : MapPreview.buildTooltipLabel(ctx);
   const opts = {
     direction: "top",
-    offset: [0, -10],
-    opacity: 0.96,
+    offset: [0, -12],
+    opacity: 1,
+    sticky: false,
     className: "map-pin-tooltip",
   };
-  if(m.getTooltip && m.getTooltip()) m.setTooltipContent(text);
-  else if(m.bindTooltip) m.bindTooltip(text, opts);
+  if(m.getTooltip && m.getTooltip()) m.setTooltipContent(html);
+  else if(m.bindTooltip) m.bindTooltip(html, opts);
+  if(wasOpen && m.openTooltip) m.openTooltip();
 }
 function attachMapMarkerHandlers(m, r){
   if(!m || !r) return;
@@ -5957,10 +5983,26 @@ function attachMapMarkerHandlers(m, r){
   });
   if(typeof MapPreview !== "undefined" && MapPreview.hoverCapable()){
     syncMapMarkerTooltip(m, r);
+    m.off("mouseover", m._pinTooltipSolo);
+    m._pinTooltipSolo = function(){
+      Object.keys(markers).forEach(function(mid){
+        const other = markers[mid];
+        if(other && other !== m && other.closeTooltip) other.closeTooltip();
+      });
+      if(MapPreview.pruneOrphanPinTooltips && map) MapPreview.pruneOrphanPinTooltips(map);
+    };
+    m.on("mouseover", m._pinTooltipSolo);
+    m.off("mouseout", m._pinTooltipOut);
+    m._pinTooltipOut = function(){
+      if(m.closeTooltip) m.closeTooltip();
+      if(MapPreview.pruneOrphanPinTooltips && map) MapPreview.pruneOrphanPinTooltips(map);
+    };
+    m.on("mouseout", m._pinTooltipOut);
   }
 }
 function selectResort(id, opts){
   opts = opts || {};
+  closeAllMapPinTooltips();
   const noPan = !!opts.noPan;
   const noMove = !!opts.noMove; // 位置・ズームを変えない（元の画面のまま）
   const keepZoom = !!opts.keepZoom;
@@ -6400,7 +6442,15 @@ function initMapInstance(){
     }
     if(typeof updateGsiReliefToggleUI==="function") updateGsiReliefToggleUI();
   });
+  ["movestart","zoomstart","dragstart"].forEach(function(ev){
+    map.on(ev, function(){ closeAllMapPinTooltips(); });
+  });
+  const mapRoot = map.getContainer();
+  if(mapRoot){
+    mapRoot.addEventListener("mouseleave", function(){ closeAllMapPinTooltips(); });
+  }
   map.on("click", function(){
+    closeAllMapPinTooltips();
     if(mapPinPreviewId != null) closeMapPinPreview();
   });
   L.control.zoom({position:"bottomright"}).addTo(map);
@@ -7489,10 +7539,12 @@ function setMarkerIcon(r){
     markers[r.id]=createMarker(r);
     return;
   }
+  const m = markers[r.id];
+  if(m && m.closeTooltip) m.closeTooltip();
   const d=markerIconDimensions();
   const html=buildMarkerIconHtml(r);
-  markers[r.id].setIcon(L.divIcon({html,className:"",iconSize:[d.iw,d.ih],iconAnchor:[d.iax,d.iay]}));
-  syncMapMarkerTooltip(markers[r.id], r);
+  m.setIcon(L.divIcon({html,className:"",iconSize:[d.iw,d.ih],iconAnchor:[d.iax,d.iay]}));
+  syncMapMarkerTooltip(m, r);
 }
 function refreshMarkerIcons(scope){
   scope = scope || "all";
@@ -7512,6 +7564,9 @@ function refreshMarkerIcons(scope){
   }
   resortList.forEach(function(r){ setMarkerIcon(r); });
   if(map && isMapViewVisible()) applyMarkerLayers(getCurrentMapVisibleIds());
+  if(scope !== "selection" && typeof MapPreview !== "undefined" && MapPreview.pruneOrphanPinTooltips){
+    MapPreview.pruneOrphanPinTooltips(map);
+  }
 }
 function recreateAllMarkers(){
   if(!map) return;
