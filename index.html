@@ -514,6 +514,28 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
   color:var(--text-dim);
   font-family:"Space Mono",monospace;
 }
+.map-focus-chart-card{margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025);box-sizing:border-box}
+.map-focus-chart-card__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.map-focus-chart-card__title{font-size:12px;font-weight:700;color:var(--text)}
+.map-focus-chart-card__sub{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace}
+.map-focus-snow-legend-wrap{margin-bottom:4px}
+.map-focus-snow-strip{display:grid;gap:4px;margin-top:2px}
+.map-focus-snow-bar{min-width:0;text-align:center}
+.map-focus-snow-bar.is-forecast-start{position:relative}
+.map-focus-snow-bar.is-forecast-start::before{content:"";position:absolute;left:-3px;top:-4px;bottom:0;width:1px;border-left:1px dashed rgba(255,255,255,.22)}
+.map-focus-snow-bar-bg{position:relative;width:100%;height:64px;border-radius:4px;background:rgba(255,255,255,.06);display:flex;align-items:flex-end;overflow:visible}
+.map-focus-snow-fill{width:100%;border-radius:3px 3px 0 0}
+.map-focus-snow-val{margin-bottom:2px;font-size:10px;font-weight:700;font-family:"Space Mono",monospace;color:var(--text);line-height:1}
+.map-focus-snow-missing{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-dim)}
+.map-focus-snow-label{margin-top:3px;font-size:9px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-focus-snow-label.is-morning{color:var(--accent);font-weight:700}
+.map-focus-snow-wind{font-size:9px;font-family:"Space Mono",monospace;color:var(--text-dim);margin-top:2px;line-height:1.1}
+.map-focus-snow-wind.is-strong{color:var(--accent2);font-weight:700}
+.map-focus-temp-card .popup-temp-chart__svg-wrap{margin-top:0}
+.popup-head-compact{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:6px}
+.popup-head-compact .popup-pw-num{font-size:22px}
+.popup-head-compact__stats{font-size:10px;color:var(--text-dim);margin-left:auto}
+.popup-head-compact__stats strong{color:var(--text)}
 .snow-bar-wrap{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}
 .snow-bar-bg{width:100%;background:rgba(255,255,255,.05);border-radius:3px;height:28px;display:flex;align-items:flex-end;overflow:visible;position:relative}
 .snow-bar-fill{width:100%;border-radius:3px 3px 0 0;transition:height .4s}
@@ -575,6 +597,10 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .leaflet-popup-content-wrapper{background:var(--navy-mid)!important;border:1px solid var(--border)!important;border-radius:14px!important;box-shadow:0 8px 32px rgba(0,0,0,.6)!important;color:var(--text)!important;position:relative}
 .leaflet-popup-tip{background:var(--navy-mid)!important}
 .leaflet-popup-content{margin:12px 14px!important;min-width:220px}
+@media (min-width:701px){
+  .leaflet-popup-content-wrapper{max-width:320px!important;max-height:440px!important;overflow:hidden!important}
+  .leaflet-popup-content{max-height:416px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+}
 .popup-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
 .popup-nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
 .popup-nav-btn{flex:1;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.08);color:var(--text);font-family:"Noto Sans JP",sans-serif;font-size:12px;cursor:pointer;transition:opacity .2s;box-sizing:border-box}
@@ -2637,6 +2663,7 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 <script src="scripts/lib/top-favorites-compare.js"></script>
 <script src="scripts/lib/dialog-a11y.js"></script>
 <script src="scripts/lib/map-preview.js"></script>
+<script src="scripts/lib/map-focus-charts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/wanakana@5.3.1/umd/wanakana.min.js"></script>
 <script src="data/resort-names-en.js"></script>
 <script src="scripts/lib/resort-search-match.js"></script>
@@ -3634,7 +3661,7 @@ function fetchWeather(resort){
       : `https://api.open-meteo.com/v1/forecast?latitude=${slat}&longitude=${slng}`+
         (selev>0 ? `&elevation=${Math.round(selev)}` : "")+
         `&daily=snowfall_sum,wind_speed_10m_max,wind_direction_10m_dominant,wind_gusts_10m_max,temperature_2m_min,temperature_2m_max,precipitation_hours`+
-        `&hourly=wind_speed_850hPa,wind_direction_850hPa,snowfall,snow_depth,precipitation_probability,rain,precipitation,temperature_2m`+
+        `&hourly=wind_speed_10m,wind_gusts_10m,wind_speed_850hPa,wind_direction_850hPa,snowfall,snow_depth,precipitation_probability,rain,precipitation,temperature_2m`+
         `&past_days=1&forecast_days=7&timezone=Asia%2FTokyo`;
 
     return fetch(url)
@@ -3669,6 +3696,11 @@ function fetchWeather(resort){
             daily.hourly_rain = prec.map((p,i)=> Math.max(0, (p||0) - (snow[i]!=null ? snow[i] : 0)));
           }
           if(data.hourly?.temperature_2m) daily.hourly_temp_2m = data.hourly.temperature_2m;
+          if(data.hourly?.wind_speed_10m) daily.hourly_wind_speed_10m = data.hourly.wind_speed_10m;
+          if(data.hourly?.wind_gusts_10m) daily.hourly_wind_gusts_10m = data.hourly.wind_gusts_10m;
+          if(typeof MapFocusCharts !== "undefined" && daily){
+            MapFocusCharts.attachWindBandsFromHourly(daily);
+          }
         }
         if(useOwnApi && daily && data.hourly?.temperature_2m){
           daily.hourly_temp_2m = data.hourly.temperature_2m;
@@ -5448,6 +5480,29 @@ function buildPopupHourlyTempChartHtml(daily, targetDayOffset, opts){
     "</div>";
 }
 
+function buildMapFocusChartsBundleForResort(daily, r, targetDayOffset, isJa, isYesterday, jpdPop){
+  if(typeof MapFocusCharts==="undefined") return { snowHtml:"", tempHtml:"" };
+  var legend = typeof hourlyPrecipLegendHtml!=="undefined"
+    ? hourlyPrecipLegendHtml(isJa ? "ja" : "en")
+    : "";
+  return MapFocusCharts.buildBundle({
+    daily: daily,
+    resort: r,
+    targetDayOffset: targetDayOffset,
+    getDayIndex: getDayIndex,
+    getHourlyPhaseArrays: getHourlyPhaseArrays,
+    jpdPop: jpdPop,
+    prevBandsFn: typeof SnowOutlook!=="undefined"
+      ? function(j,p,o){ return SnowOutlook.prevBands(j,p,o); }
+      : null,
+    precipBarFillStyle: precipBarFillStyle,
+    WindBandsDisplay: typeof WindBandsDisplay!=="undefined" ? WindBandsDisplay : null,
+    legendHtml: legend,
+    isJa: !!isJa,
+    isYesterday: !!isYesterday,
+  });
+}
+
 /** B/A 相当: デバイス内トグル無し（MVC-03）。.b-glance / #l2-block の hidden のみ。 */
 function setFocusBaMode(mode){
   const g = document.getElementById("b-glance");
@@ -5970,20 +6025,30 @@ function selectResort(id, opts){
   }
   const popupDayLabelsJa = ["今日","明日","明後日","+3日","+4日","+5日","+6日"];
   if(isMobilePopup && hasData && !isFocusFromRanking && isYesterdayTarget()){
+    const langFmY = (document.documentElement.getAttribute("lang") || "ja").toLowerCase();
+    const isJaFmY = langFmY.indexOf("ja") === 0;
     const jpdY = getPrevDayDisplayForResort(id,-1,daily,r);
-    const pairY = formatPrevDaySnowPairText(jpdY,false);
-    const srcY = jpdY&&jpdY.sourceLabel ? ` <span class="snow-depth-source">${jpdY.sourceLabel}</span>` : "";
-    let obsBands="";
-    const bandPack = typeof SnowOutlook!=="undefined" ? SnowOutlook.prevBands(jpdY,"ja",-1) : null;
-    if(bandPack){
-      const segs=[bandPack.a,bandPack.b];
-      const scale=Math.max(0.1,...segs.map(v=>v||0));
-      obsBands=`<div class="popup-hourly-strip">${hourlyPrecipLegendHtml("ja")}`+segs.map((cm,i)=>{
-        const missing=!!bandPack.missing[i];
-        const h=Math.max(missing?2:4,Math.round(((cm||0.1)/scale)*16));
-        const fill=precipBarFillStyle(cm||0,0,{observation:true});
-        return `<div class="popup-hourly-bar" title="${bandPack.labels[i]}"><div class="popup-hourly-bar-bg"><div class="popup-hourly-fill" style="height:${h}px;${fill}"></div></div><div class="popup-hourly-label">${bandPack.labels[i]}</div></div>`;
-      }).join("")+`</div>`;
+    const obsCharts = buildMapFocusChartsBundleForResort(daily, r, -1, isJaFmY, true, jpdY);
+    let glanceYesterdayHtml = "";
+    if(typeof FocusViewRanking !== "undefined" && FocusViewRanking.buildFromMapGlanceHtml){
+      glanceYesterdayHtml = FocusViewRanking.buildFromMapGlanceHtml(-1, daily, r, isJaFmY, {
+        getSnowfallForDisplay: getSnowfallForDisplay,
+        getSnowfallAdjusted: getSnowfallAdjusted,
+        getPrevDayDisplayForResort: getPrevDayDisplayForResort,
+        calcPowderScore: calcPowderScore,
+        getDayIndex: getDayIndex,
+        targetDayOffset: targetDayOffset,
+      });
+    }
+    let mapSheetMetaY = "";
+    if(typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.detailSheetUnitsLegend){
+      mapSheetMetaY += MeasurementDisplay.detailSheetUnitsLegend(isJaFmY);
+    }
+    if(typeof FamilyPersona!=="undefined"){
+      const runsLineY = FamilyPersona.runsSummaryLine(r, isJaFmY);
+      if(runsLineY){
+        mapSheetMetaY += `<div class="popup-detail-row">🏂 ${isJaFmY?"コース比率":"Run mix"} <strong>${runsLineY}</strong></div>`;
+      }
     }
     let dayStripObsHtml = '<div class="popup-day-strip--scroll" role="tablist" aria-label="対象日">';
     for(let off=-1;off<=6;off++){
@@ -5995,7 +6060,7 @@ function selectResort(id, opts){
       dayStripObsHtml+=`<button type="button" role="tab" class="popup-day-tab${isActiveSt?" is-active":""}" aria-selected="${isActiveSt}" data-offset="${off}" onclick="setTargetDayOffset(${off});openFocusFromMap(${id},{noMove:true});"><div class="popup-day-label">${labelSt}</div><div class="popup-day-snow">${snowTextSt}</div></button>`;
     }
     dayStripObsHtml+="</div>";
-  mobileTopHtml=`${dayStripObsHtml}<div class="popup-day-summary"><div class="popup-day-summary-row">昨日の観測降雪 <strong>${pairY}</strong>${srcY}</div></div>${obsBands}${amedasNearbyHtml(id)}`;
+    mobileTopHtml=`${glanceYesterdayHtml}${dayStripObsHtml}${obsCharts.snowHtml}${amedasNearbyHtml(id)}${mapSheetMetaY}`;
   } else if(isMobilePopup && hasData && ps && !isFocusFromRanking){
     // 1段横スクロール（dayOffset 0〜6）mock-005（マップピン経路・012 型）
     let dayStripHtml = '<div class="popup-day-strip--scroll" role="tablist" aria-label="対象日">';
@@ -6009,115 +6074,12 @@ function selectResort(id, opts){
     }
     dayStripHtml+="</div>";
 
-    // サマリー
-    let prevNightCm = 0;
-    const phasePopup = getHourlyPhaseArrays(daily, r);
-    const snowArr = phasePopup.snowMm||daily.hourly_snowfall;
-    const rainArr = phasePopup.rainMm||daily.hourly_rain||[];
-    const dayIdx = getDayIndex(daily,targetDayOffset);
-    if(Array.isArray(snowArr) && dayIdx>=1){
-      const basePrev=(dayIdx-1)*24;
-      const prev14_24 = snowArr.slice(basePrev+14,basePrev+24).reduce((a,b)=>a+(b||0),0);
-      const today0_5  = snowArr.slice(dayIdx*24,dayIdx*24+5).reduce((a,b)=>a+(b||0),0);
-      prevNightCm = prev14_24+today0_5;
-    }
-    let daySnow = getSnowfallAdjusted(daily,r,targetDayOffset);
-    if(daySnow==null) daySnow=0;
-    let rainLevel=0;
-    if(Array.isArray(snowArr)){
-      let snowMmDay=0,rainMmDay=0;
-      const baseDay=dayIdx*24;
-      for(let i=baseDay;i<baseDay+24 && i<snowArr.length;i++){
-        snowMmDay+=snowArr[i]||0;
-        rainMmDay+=rainArr[i]||0;
-      }
-      const totalMm = snowMmDay+rainMmDay;
-      if(totalMm>0){
-        const ratio = rainMmDay/totalMm;
-        if(ratio>0.7) rainLevel=2;
-        else if(ratio>0.3) rainLevel=1;
-      }
-    }
-    const mkRainLabel = lvl=>["雪主体","雪＋雨","雨優勢"][lvl]||"";
-    const sw = ps.summitWind;
-    const wDir = windDir(sw.summitDir);
-    const mkWindLabel = ()=> sw ? `${sw.summit}km/h${wDir?` ${wDir}`:""}` : "";
-    const wdq = sw ? windDirQuality(sw.summitDir,r.region) : null;
-    const jpdPop = getPrevDayDisplayForResort(r.id, targetDayOffset, daily, r);
-    const overnightTag = targetDayOffset===0 ? (jpdPop&&jpdPop.sourceKind==="amedas"?"アメダス":"気象庁") : "D-1予測";
-    const overnightStr = `営業終了後（${overnightTag}） <strong>${jpdPop&&jpdPop.total!=null ? jpdPop.total.toFixed(1)+"cm" : "—"}</strong>${jpdPop&&jpdPop.sourceNearby?`<span class="snow-depth-source">（付近）</span>`:""}`;
-    const dayTotalStr  = `当日合計 <strong>${daySnow.toFixed(1)}cm</strong>`;
-    const jmaForSummary = jmaSnowCache[r.id];
-    const last24 = (targetDayOffset===0 && jmaForSummary && jmaForSummary.snowfall_24h_cm!=null && jmaSnowfallObsFresh(jmaForSummary))
-      ? jmaForSummary.snowfall_24h_cm
-      : null;
-    const last24Row = last24!=null
-      ? `<div class="popup-day-summary-row">直近24h観測: <strong>${last24.toFixed(1)}cm</strong><span class="snow-depth-source">（気象庁）</span></div>`
-      : "";
-    const summaryHtml = `<div class="popup-day-summary">${last24Row}<div class="popup-day-summary-row">${overnightStr} / ${dayTotalStr}</div><div class="popup-day-summary-row">雨リスク: <strong>${mkRainLabel(rainLevel)}</strong></div><div class="popup-day-summary-row">山頂風: <strong>${mkWindLabel()}</strong>${wdq?`（${wdq.label}）`:""}</div></div>`;
-
-    // 時間帯バー
-    let hourlyHtml="";
-    if(Array.isArray(snowArr)){
-      const segments=[];
-      const seg=(labelKey,from,to)=>{
-        let snowMm=0,rainMm=0;
-        for(let i=from;i<to && i<snowArr.length;i++){
-          snowMm+=snowArr[i]||0;
-          rainMm+=rainArr[i]||0;
-        }
-        segments.push({labelKey,snowMm,rainMm});
-      };
-      {
-        const bandPack = typeof SnowOutlook!=="undefined" ? SnowOutlook.prevBands(jpdPop, "ja", targetDayOffset) : null;
-        if(bandPack){
-          segments.push({labelKey:bandPack.labels[0],snowCm:bandPack.a||0,rainMm:0,missing:!!bandPack.missing[0]});
-          segments.push({labelKey:bandPack.labels[1],snowCm:bandPack.b||0,rainMm:0,missing:!!bandPack.missing[1]});
-        } else {
-          segments.push({labelKey:"前日15–18時（アメダス）",snowMm:0,rainMm:0,missing:true});
-          segments.push({labelKey:"前日18–24時（アメダス）",snowMm:0,rainMm:0,missing:true});
-        }
-      }
-      const baseDay=dayIdx*24;
-      seg("0-5時",baseDay+0,baseDay+5);
-      seg("6-10時",baseDay+5,baseDay+10);
-      seg("11-15時",baseDay+10,baseDay+15);
-      seg("16-20時",baseDay+15,baseDay+20);
-      seg("21-24時",baseDay+20,baseDay+24);
-      if(dayIdx+1<daily.hourly_snowfall.length/24){
-        const baseNext=(dayIdx+1)*24;
-        seg("翌朝0-5",baseNext,baseNext+5);
-      } else {
-        segments.push({labelKey:"翌朝0-5",snowMm:0,rainMm:0});
-      }
-      const maxCm = Math.max(0.1, ...segments.map(s=>{
-        const sc = segmentSnowCm(s);
-        return Math.max(sc, sc+(s.rainMm||0)/10);
-      }));
-      const windNotePop = (typeof WindBandsDisplay!=="undefined") ? WindBandsDisplay.captionMorningNote(daily,targetDayOffset,true) : "";
-      hourlyHtml = (windNotePop?`<div class="hourly-snow-caption" style="margin-bottom:4px">${windNotePop}</div>`:"")+`<div class="popup-hourly-strip">${hourlyPrecipLegendHtml("ja")}`;
-      segments.forEach((s,segIdx)=>{
-        const snowCm=segmentSnowCm(s);
-        const rainMm=s.rainMm||0;
-        const missing = !!s.missing;
-        const isObsSeg = /（アメダス）|（気象庁）/.test(String(s.labelKey));
-        const displayCm = Math.max(snowCm||0, snowCm+rainMm/10);
-        const h = maxCm>0 ? Math.max((snowCm+rainMm)>=0.1?4:2, Math.round((displayCm||0.1)/maxCm*16)) : 2;
-        const fillStyle = precipBarFillStyle(snowCm, rainMm, { observation: isObsSeg });
-        const titleStr = isObsSeg
-          ? (missing ? `${s.labelKey}: —（観測欠測）` : `${s.labelKey}: ${snowCm.toFixed(1)}cm`)
-          : `${s.labelKey}: 雪${snowCm.toFixed(1)}cm / 雨${rainMm.toFixed(1)}mm`;
-        let windPop="";
-        if(typeof WindBandsDisplay!=="undefined" && !isObsSeg){
-          windPop=WindBandsDisplay.sublineForSegmentIndex(daily,targetDayOffset,segIdx,segments.length,true).replace(/hourly-snow-bar-wind/g,"popup-hourly-wind");
-        }
-        hourlyHtml+=`<div class="popup-hourly-bar" title="${titleStr}"><div class="popup-hourly-bar-bg"><div class="popup-hourly-fill" style="height:${h}px;${fillStyle}"></div>${missing?`<div class="popup-hourly-icon" style="top:4px">—</div>`:""}</div><div class="popup-hourly-label">${s.labelKey}</div>${windPop}</div>`;
-      });
-      hourlyHtml+='</div>';
-    }
-    const tempChartMobile = buildPopupHourlyTempChartHtml(daily, targetDayOffset, { caption: "選択日の気温（1時間ごと・Open-Meteo）" });
     const langFm = (document.documentElement.getAttribute("lang") || "ja").toLowerCase();
     const isJaFm = langFm.indexOf("ja") === 0;
+    const jpdPop = getPrevDayDisplayForResort(r.id, targetDayOffset, daily, r);
+    const mapChartsFm = buildMapFocusChartsBundleForResort(daily, r, targetDayOffset, isJaFm, false, jpdPop);
+    const windNotePop = (typeof WindBandsDisplay!=="undefined") ? WindBandsDisplay.captionMorningNote(daily,targetDayOffset,isJaFm) : "";
+    const windNoteBlock = windNotePop ? `<div class="hourly-snow-caption" style="margin-bottom:4px">${windNotePop}</div>` : "";
     let glanceFromMapHtml = "";
     if(typeof FocusViewRanking !== "undefined" && FocusViewRanking.buildFromMapGlanceHtml){
       glanceFromMapHtml = FocusViewRanking.buildFromMapGlanceHtml(targetDayOffset, daily, r, isJaFm, {
@@ -6139,7 +6101,7 @@ function selectResort(id, opts){
         mapSheetMetaHtml += `<div class="popup-detail-row">🏂 ${isJaFm?"コース比率":"Run mix"} <strong>${runsLine}</strong></div>`;
       }
     }
-    mobileTopHtml = mapSheetMetaHtml + glanceFromMapHtml + dayStripHtml + snowOutlookHtml(id, daily, r) + hourlyHtml + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : "");
+    mobileTopHtml = glanceFromMapHtml + dayStripHtml + windNoteBlock + mapChartsFm.snowHtml + mapChartsFm.tempHtml + snowOutlookHtml(id, daily, r) + ((targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : "") + mapSheetMetaHtml;
   }
 
   const LIFT_DISCLAIMER = "正確な時間は公式HP・お問い合わせでご確認ください";
@@ -6183,6 +6145,8 @@ function selectResort(id, opts){
       const pairPc = formatPrevDaySnowPairText(jpdPopPc,false);
       const srcPc = jpdPopPc&&jpdPopPc.sourceLabel ? ` · ${jpdPopPc.sourceLabel}` : "";
       contentHtml+=`<div class="popup-detail-row">❄️ 昨日の観測降雪 <strong>${pairPc}</strong>${srcPc}</div>`;
+      const pcObsCharts = buildMapFocusChartsBundleForResort(daily, r, -1, true, true, jpdPopPc);
+      contentHtml+=pcObsCharts.snowHtml;
       contentHtml+=amedasNearbyHtml(id);
     } else if(ps){
       const sw=ps.summitWind;
@@ -6201,10 +6165,15 @@ function selectResort(id, opts){
       const depthDisplay = getDisplaySnowDepth(id, jma, daily, r);
       const snowDepthCm = depthDisplay.depthCm;
       const snowDepthTitle = depthDisplay.sourceTitle || "気象モデルによる現在の積雪深";
+      const snowFmtPc = snowCm!=null?(typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(snowCm,true,false):snowCm+"cm"):"—";
+      const depthFmtPc = snowDepthCm!=null?(typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(snowDepthCm,true,false):snowDepthCm+"cm"):null;
+      const jpdPopPcFc = getPrevDayDisplayForResort(id, targetDayOffset, daily, r);
+      const pcFcCharts = buildMapFocusChartsBundleForResort(daily, r, targetDayOffset, true, false, jpdPopPcFc);
+      const pcWindNote = (typeof WindBandsDisplay!=="undefined") ? WindBandsDisplay.captionMorningNote(daily,targetDayOffset,true) : "";
       contentHtml+=`
-      <div class="popup-pw"><div class="popup-pw-num" style="color:${scoreColor(ps.score)}">${ps.score}</div><div class="popup-pw-label" style="color:${scoreColor(ps.score)}">${scoreGrade(ps.score)}</div></div>
-      <div class="popup-detail-row" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ 予報降雪 <strong>${snowCm!=null?(typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(snowCm,true,false):snowCm+"cm"):"—"}${snowNote}</strong></div>
-      ${snowDepthCm!=null ? `<div class="popup-detail-row" title="${snowDepthTitle}">📐 積雪 <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(snowDepthCm,true,false):snowDepthCm+"cm"}</strong>${depthDisplay.sourceLabel?`<span class="snow-depth-source">（${depthDisplay.sourceLabel}）</span>`:""}</div>` : ""}
+      <div class="popup-head-compact"><div class="popup-pw-num" style="color:${scoreColor(ps.score)}">${ps.score}</div><div class="popup-pw-label" style="color:${scoreColor(ps.score)}">${scoreGrade(ps.score)}</div><div class="popup-head-compact__stats" title="${(snowMeta.title||"").replace(/"/g,"&quot;")}">❄️ <strong>${snowFmtPc}</strong>${snowNote}${depthFmtPc?` · 📐 <strong>${depthFmtPc}</strong>`:""}</div></div>
+      ${pcWindNote?`<div class="hourly-snow-caption" style="margin-bottom:4px">${pcWindNote}</div>`:""}
+      ${pcFcCharts.snowHtml}${pcFcCharts.tempHtml}
       ${jmaDepthRowShown(id, jma) ? `<div class="popup-detail-row" title="気象庁・日最深積雪（${jma.station_name||""}）">📊 日最深積雪 <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(jma.depth_max_today_cm,true,false):jma.depth_max_today_cm+"cm"}</strong>${jma.depth_max_at_hhmm?`（${jma.depth_max_at_hhmm}）`:""}<span class="snow-depth-source">（気象庁）</span></div>` : ""}
       ${(targetDayOffset===0 || targetDayOffset===-1) ? amedasNearbyHtml(id) : ""}
       ${jma&&jma.snowfall_3h_cm!=null&&jmaSnowfallObsFresh(jma) ? `<div class="popup-detail-row" title="気象庁観測・${jma.station_name||""}（${jma.snowfall_3h_observed_at||""}）">❄️ 直近3h観測降雪 <strong>${typeof MeasurementDisplay!=="undefined"?MeasurementDisplay.formatSnowCm(jma.snowfall_3h_cm,true,false):jma.snowfall_3h_cm+"cm"}</strong><span class="snow-depth-source">（気象庁）</span></div>` : ""}
@@ -6257,7 +6226,7 @@ function selectResort(id, opts){
     contentHtml = mobileTopHtml || contentHtml;
   }
 
-  const popupMaxW = 260;
+  const popupMaxW = 320;
   const latlng = [r.lat,r.lng];
   const openDetailUi = function(){
     if(typeof closeMapLayersSheet === "function") closeMapLayersSheet();

@@ -33,8 +33,11 @@ test("YM3 JA: yesterday map detail uses observed glance", async ({ page }) => {
   });
   const body = page.locator("#map-detail-sheet-body");
   await expect(body).toContainText(/昨日の観測降雪/, { timeout: 30_000 });
+  await expect(body.locator(".map-focus-snow-card")).toBeVisible();
+  await expect(body.locator(".map-focus-temp-card")).toHaveCount(0);
   await body.locator('.popup-day-tab[data-offset="0"]').click();
   await expect(body).not.toContainText(/昨日の観測降雪/);
+  await expect(body.locator(".map-focus-temp-card")).toBeVisible({ timeout: 15_000 });
 });
 
 test("YM3 EN: yesterday map detail uses observed glance", async ({ page }) => {
@@ -49,4 +52,6 @@ test("YM3 EN: yesterday map detail uses observed glance", async ({ page }) => {
   });
   const body = page.locator("#map-detail-sheet-body");
   await expect(body).toContainText(/Yesterday observed snow/);
+  await expect(body.locator(".map-focus-snow-card")).toBeVisible();
+  await expect(body.locator(".map-focus-temp-card")).toHaveCount(0);
 });
