@@ -214,8 +214,13 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
 .view-top .top-search-row{margin-top:10px;margin-bottom:4px;width:100%;min-width:0;box-sizing:border-box}
 .view-top .top-search-row.filter-row{margin-bottom:8px}
 .view-top .top-search-row .search-input{width:100%;min-height:44px;font-size:13px;box-sizing:border-box}
-.view-top .top-family-row{margin:0 0 6px}
+.view-top .top-family-row{display:none}
+.top-toolbar-family{flex:0 0 auto;min-height:40px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:10px;font-family:"Noto Sans JP",sans-serif;cursor:pointer;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-family-toggle{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-size:12px;font-family:"Noto Sans JP",sans-serif;cursor:pointer}
+.top-toolbar-family.top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
+.view-top .top-sub{font-size:11px;color:var(--text-dim);font-family:"Noto Sans JP",sans-serif;margin-top:6px;margin-bottom:4px;line-height:1.4}
+.view-top .top-updated{display:none}
+.view-top .top-slot-legend{font-size:10px;color:var(--text-dim);margin:0 0 8px;line-height:1.35}
 .top-family-toggle--on{border-color:var(--accent);color:var(--accent);background:rgba(77,217,196,.08)}
 .top-card-beginner{display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:var(--accent);vertical-align:middle}
 .detail-units-legend{font-size:10px;line-height:1.4;color:var(--muted-caption);margin:0 0 8px}
@@ -771,8 +776,6 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
   cursor:pointer;
   font-family:"Noto Sans JP",sans-serif;
 }
-.view-top .top-sub{font-size:11px;color:var(--accent);font-family:"Space Mono",monospace;margin-top:12px;margin-bottom:4px}
-.view-top .top-updated{font-size:10px;color:var(--text-dim);font-family:"Space Mono",monospace;margin-bottom:12px}
 /* 一覧の高さは #top-ten-list の中身のみ（flex:1 だと余白を吸い CTA が視覚的に離れる） */
 .view-top .top-ten-wrap{
   flex:0 1 auto;
@@ -2349,15 +2352,14 @@ button.logo-main:focus-visible{outline:2px solid var(--accent);outline-offset:3p
         <span class="top-toolbar-chevron" aria-hidden="true">▼</span>
       </button>
       <button type="button" class="top-toolbar-refresh" id="btn-top-refresh">更新</button>
+      <button type="button" class="top-toolbar-family top-family-toggle" id="btn-top-family" aria-pressed="false" title="初級コース比率が高いゲレンデに絞る">家族向け</button>
     </div>
     <div class="top-search-row filter-row">
       <input class="search-input" id="search-input-top" type="search" inputmode="search" placeholder="ゲレンデ・都道府県・ローマ字…" autocomplete="off" aria-label="ゲレンデ・都道府県・ローマ字で検索" />
     </div>
-    <div class="top-family-row">
-      <button type="button" class="top-family-toggle" id="btn-top-family" aria-pressed="false">家族向け（初級コース多め）</button>
-    </div>
     <p class="top-sub" id="top-sub">昨日の観測降雪（15–24時・24h）TOP10（全国）</p>
-    <p class="top-updated" id="top-updated"></p>
+    <p class="top-slot-legend" id="top-slot-legend" hidden>時間帯の風は Open-Meteo 予報（10m・標高補正）。強風は10m/s以上。欠けているときは時間帯の帯予報で補完します。</p>
+    <p class="top-updated" id="top-updated" hidden aria-hidden="true"></p>
   </section>
   <div class="top-ten-wrap">
     <div class="top-favorites-compare" id="top-favorites-compare" hidden></div>
@@ -4706,8 +4708,7 @@ function renderTop10(){
     : topSortMode==="wind" ? "風弱い"
     : "気温低い";
 
-  const updEl = document.getElementById("top-updated");
-  if(updEl){
+  function topUpdatedSuffix(){
     const t = lastDataUpdated || new Date();
     const hh = t.getHours().toString().padStart(2,"0");
     const mm = t.getMinutes().toString().padStart(2,"0");
@@ -4715,9 +4716,13 @@ function renderTop10(){
     const sampleR = top10.length ? top10[0] : null;
     const sampleDaily = sampleR && weatherCache[sampleR.id];
     if(typeof TargetDay!=="undefined" && sampleDaily && sampleDaily!=="loading" && TargetDay.isWeatherStaleForToday(sampleDaily)){
-      staleHint = " · 予報日がずれている可能性";
+      staleHint = " · 予報ずれ注意";
     }
-    updEl.textContent = `最終更新: ${hh}:${mm} 時点${staleHint}`;
+    return `更新 ${hh}:${mm}${staleHint}`;
+  }
+  const legEl = document.getElementById("top-slot-legend");
+  if(legEl){
+    legEl.hidden = !(SLOT_CARD_ENABLED && targetDayOffset>=0 && targetDayOffset<=1);
   }
 
   renderFavoritesCompare();
@@ -4735,13 +4740,16 @@ function renderTop10(){
   }
   if(subEl){
     const famSuffix = familyFilterOn ? " · 家族向け" : "";
+  const updSuffix = topUpdatedSuffix();
+    let core;
     if(targetDayOffset===-1){
-      subEl.textContent = `昨日の観測降雪（15–24時・24h）TOP10（${regionLabel}）${famSuffix}`;
+      core = `昨日の観測降雪 TOP10（${regionLabel}）`;
     } else if(topSortMode==="observed" && targetDayOffset===0){
-      subEl.textContent = `${dateStr}の観測降雪（営業終了後）TOP10（${regionLabel}）${famSuffix}`;
+      core = `${dateStr}の観測降雪 TOP10（${regionLabel}）`;
     } else {
-      subEl.textContent = `${dateStr}の${modeLabel} TOP10（${regionLabel}）${famSuffix}`;
+      core = `${dateStr}の${modeLabel} TOP10（${regionLabel}）`;
     }
+    subEl.textContent = `${core}${famSuffix} · ${updSuffix}`;
   }
   if(top10.length===0){
     if(familyFilterOn && baseRankingPool.length>0 && rankingPool.length===0){

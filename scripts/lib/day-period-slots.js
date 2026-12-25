@@ -2,12 +2,40 @@
  * スキー日 offset ごとに 4 区分（今夜15–24, 朝0–8, 午前8–12, 午後12–17）を集計。
  */
 const OvernightMorningSnow = require("./overnight-morning-snow.js");
+const WindBandsDisplay = require("./wind-bands-display.js");
 
 const HOUR_MS = 3600000;
 const DAY_MS = 86400000;
 
 function skiDayMs(baseTodayMs, dayOffset) {
   return baseTodayMs + dayOffset * DAY_MS;
+}
+
+function bandIndexForHour(h) {
+  if (h < 5) return 0;
+  if (h < 10) return 1;
+  if (h < 15) return 2;
+  if (h < 20) return 3;
+  return 4;
+}
+
+/** JST 0–24 の帯から、指定時刻範囲にかかる 10m 最大風（m/s）。毎時列が無いときのフォールバック。 */
+function windMaxMsFromBands(daily, dayOffset, fromH, toHExcl) {
+  if (!daily || !Array.isArray(daily.wind_bands)) return null;
+  let max = null;
+  for (let h = fromH; h < toHExcl; h++) {
+    if (h < 0 || h > 23) continue;
+    const band = WindBandsDisplay.bandAt(daily, dayOffset, bandIndexForHour(h));
+    const w = band && band.wind_speed_10m_max;
+    if (w != null && isFinite(w)) max = max == null ? w : Math.max(max, w);
+  }
+  return max != null ? Math.round(max * 10) / 10 : null;
+}
+
+function applyWindFallback(slot, daily, dayOffset, fromH, toHExcl) {
+  if (!slot || slot.wind_max_ms != null) return;
+  const w = windMaxMsFromBands(daily, dayOffset, fromH, toHExcl);
+  if (w != null) slot.wind_max_ms = w;
 }
 
 function sliceHourly(daily, startMs, endMs, sharedHourlyTime) {
@@ -41,10 +69,24 @@ function sliceHourly(daily, startMs, endMs, sharedHourlyTime) {
   };
 }
 
+function enrichSlotWinds(slots, daily, dayOffset) {
+  if (!slots) return;
+  applyWindFallback(slots.dawn, daily, dayOffset, 0, 8);
+  applyWindFallback(slots.am, daily, dayOffset, 8, 12);
+  applyWindFallback(slots.pm, daily, dayOffset, 12, 17);
+  if (slots.tonight) {
+    applyWindFallback(slots.tonight, daily, dayOffset, 15, 24);
+    if (slots.tonight.wind_max_ms == null && dayOffset === 0) {
+      const w = windMaxMsFromBands(daily, 0, 15, 24);
+      if (w != null) slots.tonight.wind_max_ms = w;
+    }
+  }
+}
+
 function buildForResortDay(daily, dayOffset, baseTodayMs, sharedHourlyTime) {
   const ski = skiDayMs(baseTodayMs, dayOffset);
   const ow = OvernightMorningSnow.windowMsForDayOffset(baseTodayMs, dayOffset);
-  return {
+  const out = {
     night_total: (() => {
       const s = sliceHourly(daily, ow.start, ow.end, sharedHourlyTime);
       return s ? { snow_cm: s.snow_cm, hours: s.hours } : null;
@@ -54,6 +96,8 @@ function buildForResortDay(daily, dayOffset, baseTodayMs, sharedHourlyTime) {
     am: sliceHourly(daily, ski + 8 * HOUR_MS, ski + 12 * HOUR_MS, sharedHourlyTime),
     pm: sliceHourly(daily, ski + 12 * HOUR_MS, ski + 17 * HOUR_MS, sharedHourlyTime),
   };
+  enrichSlotWinds(out, daily, dayOffset);
+  return out;
 }
 
 function packSlot(s) {
@@ -130,4 +174,6 @@ module.exports = {
   packDay,
   expandDay,
   unpackSlot,
+  windMaxMsFromBands,
+  enrichSlotWinds,
 };

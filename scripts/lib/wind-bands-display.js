@@ -153,7 +153,7 @@
   var LIFT_DISCLAIMER_PLACEHOLDER_EN =
     "Confirm operating hours on the official site";
 
-  global.WindBandsDisplay = {
+  var api = {
     DAY_BAND_START: DAY_BAND_START,
     windBandStoreIndex: windBandStoreIndex,
     bandAt: bandAt,
@@ -163,4 +163,6 @@
     captionMorningNote: captionMorningNote,
     formatSubline: formatSubline,
   };
-})(typeof window !== "undefined" ? window : globalThis);
+  global.WindBandsDisplay = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : typeof globalThis !== "undefined" ? globalThis : this);

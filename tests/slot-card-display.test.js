@@ -16,6 +16,7 @@ describe("SlotCardDisplay", () => {
     const lab = SlotCardDisplay.slotLabel(slots.pm, true);
     assert.equal(lab.bad, true);
     assert.match(lab.w, /強風/);
+    assert.match(SlotCardDisplay.windTempLine(slots.am, true), /最大風/);
   });
 
   it("glance AM OK when PM bad only", () => {

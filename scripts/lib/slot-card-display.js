@@ -19,20 +19,44 @@
       .replace(/"/g, "&quot;");
   }
 
+  function windTempLine(sl, isJa) {
+    if (!sl) return isJa ? "データなし" : "No data";
+    var parts = [];
+    if (sl.wind_max_ms != null) {
+      parts.push(isJa ? "最大風 " + sl.wind_max_ms + "m/s" : "Wind " + sl.wind_max_ms + " m/s");
+    } else {
+      parts.push(isJa ? "風 取得できず" : "Wind n/a");
+    }
+    if (sl.temp_min_c != null) {
+      parts.push(isJa ? "最低 " + sl.temp_min_c + "°" : "Low " + sl.temp_min_c + "°");
+    }
+    return parts.join(" · ");
+  }
+
   function slotLabel(sl, isJa) {
-    if (!sl) return { w: "—", d: "—", bad: false };
+    if (!sl) return { w: isJa ? "データなし" : "No data", d: "", bad: false };
     var wind = sl.wind_max_ms;
     var rain = sl.rain_mm;
     var snow = sl.snow_cm;
-    var temp = sl.temp_min_c;
-    var windStr = wind != null ? (isJa ? "風" + wind + "m/s" : wind + " m/s") : "—";
-    var tempStr = temp != null ? temp + "°" : "—";
+    var sub = windTempLine(sl, isJa);
     var badWind = wind != null && wind >= STRONG_WIND_MS;
     var badRain = rain != null && rain >= RAIN_MM;
-    if (badRain) return { w: isJa ? "▲ 雨" : "▲ rain", d: windStr + " · " + tempStr, bad: true };
-    if (badWind) return { w: isJa ? "▲ 強風" : "▲ wind", d: windStr + " · " + tempStr, bad: true };
-    var w = snow != null && snow >= 1 ? (isJa ? "❄ 雪" : "Snow") : isJa ? "☁ 曇" : "Cloud";
-    return { w: w, d: windStr + " · " + tempStr, bad: false };
+    if (badRain) return { w: isJa ? "▲ 雨" : "▲ rain", d: sub, bad: true };
+    if (badWind) return { w: isJa ? "▲ 強風" : "▲ wind", d: sub, bad: true };
+    var w =
+      snow != null && snow >= 1 ? (isJa ? "❄ 小雪" : "Light snow") : isJa ? "☁ くもり" : "Cloudy";
+    return { w: w, d: sub, bad: false };
+  }
+
+  function formatWindCell(sl, isJa) {
+    if (!sl || sl.wind_max_ms == null) return isJa ? "取得できず" : "n/a";
+    return sl.wind_max_ms + (isJa ? "m/s" : " m/s");
+  }
+
+  function formatSnowCell(sl, isJa) {
+    if (!sl || sl.snow_cm == null) return "—";
+    if (sl.snow_cm === 0) return isJa ? "なし" : "none";
+    return sl.snow_cm + "cm";
   }
 
   function glance(rank, slots, opKey, isJa) {
@@ -81,9 +105,9 @@
         "<tr><th>" +
         esc(rows[i][0]) +
         "</th><td>" +
-        (sl && sl.snow_cm != null ? sl.snow_cm + "cm" : "—") +
+        formatSnowCell(sl, isJa) +
         "</td><td>" +
-        (sl && sl.wind_max_ms != null ? sl.wind_max_ms : "—") +
+        formatWindCell(sl, isJa) +
         "</td><td>" +
         (sl && sl.temp_min_c != null ? sl.temp_min_c + "°" : "—") +
         "</td><td>" +
@@ -114,7 +138,7 @@
     var pm = slotLabel(slots.pm, isJa);
     var opKey = (p.operating && p.operating.key) || "unknown";
     var g = glance(rank, slots, opKey, isJa);
-    var src = isJa ? "予報" : "forecast";
+    var src = isJa ? "新雪・予報" : "Snow · fcst";
     var nightCell =
       '<div class="top-card-slot-snow"><div class="top-card-slot-snow-val">' +
       (night != null ? night + '<small>cm</small>' : "—") +
@@ -206,5 +230,6 @@
     buildDetailTable: buildDetailTable,
     buildMetaPrimary: buildMetaPrimary,
     expandDaySlots: expandDaySlots,
+    windTempLine: windTempLine,
   };
 });

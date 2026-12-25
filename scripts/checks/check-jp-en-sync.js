@@ -154,6 +154,9 @@ const pairs = [
   ["function buildTopCardSlotHtml", "function buildTopCardSlotHtml"],
   ["function buildTopCardBodyBlockHtml", "function buildTopCardBodyBlockHtml"],
   ['fetch("data/day-slots.json")', 'fetch("data/day-slots.json")'],
+  ["id=\"top-slot-legend\"", "id=\"top-slot-legend\""],
+  ["top-toolbar-family", "top-toolbar-family"],
+  ["function topUpdatedSuffix", "function topUpdatedSuffix"],
   [
     'hreflang="x-default" href="https://japowsearch.com/ski-powder-hunter-en.html"',
     'hreflang="x-default" href="https://japowsearch.com/ski-powder-hunter-en.html"',

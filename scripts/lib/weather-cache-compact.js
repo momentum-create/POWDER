@@ -9,6 +9,7 @@ const HOURLY_PARALLEL_KEYS = [
   "hourly_rain",
   "hourly_temp_2m",
   "hourly_wind_speed_10m",
+  "hourly_wind_gusts_10m",
   "hourly_precip_prob",
   "hourly_time",
 ];
@@ -48,6 +49,12 @@ function compactResortDaily(daily) {
   }
   if (Array.isArray(out.hourly_temp_2m)) {
     out.hourly_temp_2m = quantizeArray(out.hourly_temp_2m, 1);
+  }
+  if (Array.isArray(out.hourly_wind_speed_10m)) {
+    out.hourly_wind_speed_10m = quantizeArray(out.hourly_wind_speed_10m, 1);
+  }
+  if (Array.isArray(out.hourly_wind_gusts_10m)) {
+    out.hourly_wind_gusts_10m = quantizeArray(out.hourly_wind_gusts_10m, 1);
   }
   if (Array.isArray(out.hourly_precip_prob)) {
     out.hourly_precip_prob = out.hourly_precip_prob.map((v) => {

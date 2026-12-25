@@ -45,6 +45,7 @@ function processApiResponse(data) {
   }
   if (data.hourly?.time) daily.hourly_time = data.hourly.time;
   if (data.hourly?.wind_speed_10m) daily.hourly_wind_speed_10m = data.hourly.wind_speed_10m;
+  if (data.hourly?.wind_gusts_10m) daily.hourly_wind_gusts_10m = data.hourly.wind_gusts_10m;
   if (data.hourly?.snowfall) daily.hourly_snowfall = data.hourly.snowfall;
   if (data.hourly?.rain) daily.hourly_rain = data.hourly.rain;
   if (data.hourly?.temperature_2m) daily.hourly_temp_2m = data.hourly.temperature_2m;
