@@ -12,6 +12,7 @@ const path = require("path");
 const htmlPath = path.join(__dirname, "..", "index.html");
 const { extractResortsFromHtml } = require("./lib/extract-resorts.js");
 const outPath = path.join(__dirname, "..", "data", "weather.json");
+const daySlotsPath = path.join(__dirname, "..", "data", "day-slots.json");
 const snowMetaPath = path.join(__dirname, "..", "data", "resort-snow-metadata.json");
 const {
   resortsMapFromMetadataDoc,
@@ -117,6 +118,14 @@ function loadPreviousCache() {
   }
 }
 
+function loadPreviousDaySlots() {
+  try {
+    return JSON.parse(fs.readFileSync(daySlotsPath, "utf8"));
+  } catch (_) {
+    return null;
+  }
+}
+
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -214,8 +223,12 @@ async function main() {
   try {
     const TargetDay = require("./lib/target-day.js");
     const { buildDoc } = require("./lib/day-period-slots.js");
-    const daySlotsPath = path.join(path.dirname(outPath), "day-slots.json");
-    const slotsDoc = buildDoc(compacted, TargetDay.jstDayStartMs(Date.now()));
+    const previousSlots = loadPreviousDaySlots();
+    const slotsDoc = buildDoc(
+      compacted,
+      TargetDay.jstDayStartMs(Date.now()),
+      previousSlots,
+    );
     fs.writeFileSync(daySlotsPath, JSON.stringify(slotsDoc), "utf8");
     const kb = Math.round(fs.statSync(daySlotsPath).size / 1024);
     console.error("Wrote", daySlotsPath, `(${kb} KB)`);

@@ -4555,10 +4555,22 @@ function morningTempCForCard(daily, dayOffset){
   }
   return null;
 }
+function daySlotsStorageOffset(dayOffset){
+  if(!daySlotsCache || !daySlotsCache.meta || !daySlotsCache.meta.base_jst) return dayOffset;
+  if(typeof TargetDay==="undefined") return dayOffset;
+  const base = daySlotsCache.meta.base_jst;
+  const todayIso = TargetDay.formatIsoFromMs(TargetDay.jstDayStartMs(Date.now()));
+  if(base===todayIso) return dayOffset;
+  const yesterdayIso = TargetDay.formatIsoFromMs(TargetDay.jstDayStartMs(Date.now())-86400000);
+  if(base===yesterdayIso) return dayOffset+1;
+  return null;
+}
 function daySlotsForResort(id, dayOffset){
   if(!daySlotsCache || !daySlotsCache.resorts) return null;
+  const storageOff = daySlotsStorageOffset(dayOffset);
+  if(storageOff==null || storageOff<0 || storageOff>6) return null;
   const days = daySlotsCache.resorts[String(id)];
-  const raw = days ? days[String(dayOffset)] : null;
+  const raw = days ? days[String(storageOff)] : null;
   if(!raw) return null;
   return typeof SlotCardDisplay!=="undefined" && SlotCardDisplay.expandDaySlots
     ? SlotCardDisplay.expandDaySlots(raw) : raw;
@@ -4574,6 +4586,11 @@ function buildTopCardSlotHtml(r, rank, maxNightCm){
   if(typeof SlotCardDisplay==="undefined") return "";
   const slots = daySlotsForResort(r.id, targetDayOffset);
   if(!slots) return "";
+  let eveningSlot = null;
+  if(targetDayOffset===0){
+    const sl1 = daySlotsForResort(r.id, 1);
+    if(sl1 && sl1.tonight) eveningSlot = sl1.tonight;
+  }
   const st = typeof ResortOperatingDisplay!=="undefined" ? ResortOperatingDisplay.operatingStatus(r, operatingCache) : { key:"unknown" };
   return SlotCardDisplay.buildSlotBlockHtml({
     resort: r,
@@ -4584,6 +4601,8 @@ function buildTopCardSlotHtml(r, rank, maxNightCm){
     isJa: false,
     detailOpen: slotDetailOpen.has(r.id),
     resortId: r.id,
+    dayOffset: targetDayOffset,
+    eveningSlot: eveningSlot,
   });
 }
 function buildTopCardBodyBlockHtml(r, daily, ps, yesterdayView, rank, maxNightCm){

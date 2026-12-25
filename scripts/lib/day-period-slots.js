@@ -16,6 +16,48 @@ function skiDayMs(baseTodayMs, dayOffset) {
   return baseTodayMs + dayOffset * DAY_MS;
 }
 
+function jstDateIsoFromBase(baseTodayMs) {
+  return new Date(baseTodayMs + 9 * HOUR_MS).toISOString().slice(0, 10);
+}
+
+/** 前回 day-slots から offset0「昨夜」(前日15–24) を復元 */
+function carriedTonightFromPrevious(previousDoc, baseTodayMs, resortId) {
+  if (!previousDoc || !previousDoc.meta || !previousDoc.resorts) return null;
+  const prevBase = previousDoc.meta.base_jst;
+  const todayBase = jstDateIsoFromBase(baseTodayMs);
+  const yesterdayBase = jstDateIsoFromBase(baseTodayMs - DAY_MS);
+  const prevResort = previousDoc.resorts[String(resortId)];
+  if (!prevResort) return null;
+  let packed = null;
+  if (prevBase === yesterdayBase) {
+    packed = prevResort["1"] && prevResort["1"].t;
+  } else if (prevBase === todayBase) {
+    packed = prevResort["0"] && prevResort["0"].t;
+  } else {
+    return null;
+  }
+  return unpackSlot(packed);
+}
+
+function applyOffset0Carryover(full, carriedTonight) {
+  if (!full) return;
+  if (carriedTonight) full.tonight = carriedTonight;
+  else full.tonight = null;
+  const dawnSnow =
+    full.dawn && full.dawn.snow_cm != null ? Number(full.dawn.snow_cm) : 0;
+  const lastNightSnow =
+    carriedTonight && carriedTonight.snow_cm != null
+      ? Number(carriedTonight.snow_cm)
+      : 0;
+  const totalNight = Math.round((lastNightSnow + dawnSnow) * 10) / 10;
+  if (carriedTonight || full.dawn || full.night_total) {
+    full.night_total = {
+      snow_cm: totalNight,
+      hours: full.night_total && full.night_total.hours,
+    };
+  }
+}
+
 function bandIndexForHour(h) {
   if (h < 5) return 0;
   if (h < 10) return 1;
@@ -148,7 +190,7 @@ function expandDay(packed) {
   };
 }
 
-function buildDoc(weatherDoc, baseTodayMs) {
+function buildDoc(weatherDoc, baseTodayMs, previousDoc) {
   const shared = weatherDoc._hourly_time || null;
   const resorts = {};
   for (const key of Object.keys(weatherDoc)) {
@@ -157,7 +199,13 @@ function buildDoc(weatherDoc, baseTodayMs) {
     if (!daily || typeof daily !== "object") continue;
     const days = {};
     for (let d = 0; d <= 1; d++) {
-      const packed = packDay(buildForResortDay(daily, d, baseTodayMs, shared));
+      const full = buildForResortDay(daily, d, baseTodayMs, shared);
+      if (d === 0) {
+        const carried = carriedTonightFromPrevious(previousDoc, baseTodayMs, key);
+        applyOffset0Carryover(full, carried);
+        if (full.tonight) enrichSlotWinds(full, daily, 0);
+      }
+      const packed = packDay(full);
       if (packed) days[String(d)] = packed;
     }
     if (Object.keys(days).length) resorts[key] = days;
@@ -165,7 +213,8 @@ function buildDoc(weatherDoc, baseTodayMs) {
   return {
     meta: {
       generated_at: new Date().toISOString(),
-      base_jst: new Date(baseTodayMs + 9 * HOUR_MS).toISOString().slice(0, 10),
+      base_jst: jstDateIsoFromBase(baseTodayMs),
+      carry_prev_base: previousDoc?.meta?.base_jst ?? null,
       v: 1,
     },
     resorts,
@@ -181,4 +230,7 @@ module.exports = {
   unpackSlot,
   windMaxMsFromBands,
   enrichSlotWinds,
+  carriedTonightFromPrevious,
+  applyOffset0Carryover,
+  jstDateIsoFromBase,
 };

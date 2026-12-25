@@ -32,9 +32,13 @@ if (slotKeys.length < resortKeys.length * 0.95) {
   process.exit(1);
 }
 
-const sample = slotKeys.slice(0, 3);
-for (const id of sample) {
+let withT1 = 0;
+let withT0 = 0;
+for (const id of slotKeys) {
   const d0 = slots.resorts[id]["0"];
+  const d1 = slots.resorts[id]["1"];
+  if (d1 && d1.t) withT1++;
+  if (d0 && d0.t) withT0++;
   if (!d0) continue;
   const snowN = d0.n != null ? d0.n : d0.night_total && d0.night_total.snow_cm;
   if (snowN != null && snowN < 0) {
@@ -52,4 +56,32 @@ for (const id of sample) {
   }
 }
 
-console.log(`check-day-slots: OK (${kb} KB, ${slotKeys.length} resorts)`);
+const minT1 = Math.floor(slotKeys.length * 0.9);
+if (withT1 < minT1) {
+  console.error(`check-day-slots: offset1.t only ${withT1}/${slotKeys.length} (need ${minT1})`);
+  process.exit(1);
+}
+
+function yesterdayIsoFrom(iso) {
+  const d = new Date(`${iso}T00:00:00+09:00`);
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+const todayBase = slots.meta?.base_jst;
+const prevBase = slots.meta?.carry_prev_base;
+if (
+  todayBase &&
+  prevBase &&
+  (prevBase === todayBase || prevBase === yesterdayIsoFrom(todayBase))
+) {
+  const minT0 = Math.floor(slotKeys.length * 0.9);
+  if (withT0 < minT0) {
+    console.error(`check-day-slots: offset0.t only ${withT0}/${slotKeys.length} (need ${minT0})`);
+    process.exit(1);
+  }
+}
+
+console.log(
+  `check-day-slots: OK (${kb} KB, ${slotKeys.length} resorts, t0=${withT0}, t1=${withT1})`,
+);

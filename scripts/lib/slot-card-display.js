@@ -49,7 +49,8 @@
   }
 
   function formatWindCell(sl, isJa) {
-    if (!sl || sl.wind_max_ms == null) return isJa ? "取得できず" : "n/a";
+    if (!sl) return "—";
+    if (sl.wind_max_ms == null) return isJa ? "取得できず" : "n/a";
     return sl.wind_max_ms + (isJa ? "m/s" : " m/s");
   }
 
@@ -81,14 +82,27 @@
     return "";
   }
 
-  function buildDetailTable(slots, isJa) {
+  function buildDetailTable(slots, isJa, opts) {
+    opts = opts || {};
     if (!slots) return "";
-    var rows = [
-      [isJa ? "今夜 15–24" : "Eve 15–24", slots.tonight],
-      [isJa ? "朝 0–8" : "Dawn 0–8", slots.dawn],
-      [isJa ? "午前" : "AM", slots.am],
-      [isJa ? "午後" : "PM", slots.pm],
-    ];
+    var isToday = opts.dayOffset === 0;
+    var rows;
+    if (isToday) {
+      rows = [
+        [isJa ? "昨夜 15–24" : "Last night 15–24", slots.tonight],
+        [isJa ? "朝 0–8" : "Dawn 0–8", slots.dawn],
+        [isJa ? "午前" : "AM", slots.am],
+        [isJa ? "午後" : "PM", slots.pm],
+        [isJa ? "今夜 15–24" : "Tonight 15–24", opts.eveningSlot],
+      ];
+    } else {
+      rows = [
+        [isJa ? "今夜 15–24" : "Eve 15–24", slots.tonight],
+        [isJa ? "朝 0–8" : "Dawn 0–8", slots.dawn],
+        [isJa ? "午前" : "AM", slots.am],
+        [isJa ? "午後" : "PM", slots.pm],
+      ];
+    }
     var h =
       '<table class="slot-detail-table"><thead><tr><th></th><th>' +
       (isJa ? "雪" : "Snow") +
@@ -161,8 +175,17 @@
       );
     };
     var detail =
-      p.detailOpen && buildDetailTable(slots, isJa)
-        ? '<div class="top-card-slot-detail-panel">' + buildDetailTable(slots, isJa) + "</div>"
+      p.detailOpen &&
+      buildDetailTable(slots, isJa, {
+        dayOffset: p.dayOffset,
+        eveningSlot: p.eveningSlot,
+      })
+        ? '<div class="top-card-slot-detail-panel">' +
+          buildDetailTable(slots, isJa, {
+            dayOffset: p.dayOffset,
+            eveningSlot: p.eveningSlot,
+          }) +
+          "</div>"
         : "";
     var toggle =
       '<button type="button" class="top-card-slot-detail-btn" onclick="toggleTopSlotDetail(' +

@@ -24,6 +24,23 @@ describe("SlotCardDisplay", () => {
     assert.match(g, /午前向き/);
   });
 
+  it("buildDetailTable today has 5 rows; missing row vs wind", () => {
+    const html = SlotCardDisplay.buildDetailTable(slots, true, {
+      dayOffset: 0,
+      eveningSlot: { snow_cm: 1, wind_max_ms: 8, rain_mm: 0, temp_min_c: -1 },
+    });
+    assert.equal((html.match(/<tbody>[\s\S]*?<\/tbody>/) || [""])[0].match(/<tr>/g).length, 5);
+    assert.match(html, /昨夜 15–24/);
+    assert.match(html, /今夜 15–24/);
+    const htmlMissing = SlotCardDisplay.buildDetailTable(
+      { dawn: slots.dawn, am: slots.am, pm: slots.pm },
+      true,
+      { dayOffset: 0, eveningSlot: { snow_cm: 0, wind_max_ms: null, rain_mm: 0 } },
+    );
+    assert.match(htmlMissing, /<td>—<\/td>/);
+    assert.match(htmlMissing, /取得できず/);
+  });
+
   it("buildSlotBlockHtml includes night cm and detail toggle", () => {
     const html = SlotCardDisplay.buildSlotBlockHtml({
       slots,
