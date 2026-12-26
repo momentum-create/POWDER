@@ -870,6 +870,15 @@ body.map-view-active .header-right .live-badge{display:none}
 .view-top .top-card-slot-glance b{color:var(--accent2);font-weight:700}
 .view-top .top-card-slot-detail-btn{margin-top:6px;font-size:11px;padding:8px 10px;min-height:44px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;width:100%;text-align:left}
 .view-top .top-card-slot-detail-panel{margin-top:6px;border:1px solid var(--border);border-radius:8px;padding:4px 6px;overflow-x:auto}
+.view-top .top-card-slot-livecam{margin-top:6px;padding:4px 2px 2px}
+.view-top .top-card-slot-livecam .resort-livecam-link{display:inline-flex;align-items:center;min-height:44px;padding:6px 4px;font-size:12px;color:var(--accent);text-decoration:none}
+.view-top .top-card-slot-livecam .resort-livecam-link:hover{text-decoration:underline}
+.popup-livecam-row{margin:8px 0 0;padding:0 2px}
+.popup-livecam-row .resort-livecam-link{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--accent);text-decoration:none}
+.popup-livecam-row .resort-livecam-link:hover{text-decoration:underline}
+#map-detail-sheet .map-focus-screen .focus-livecam-row{padding:2px 12px 0;margin:0}
+#map-detail-sheet .map-focus-screen .focus-livecam-row .resort-livecam-link{display:inline-flex;align-items:center;min-height:44px;font-size:12px;color:var(--accent);text-decoration:none}
+#map-detail-sheet .map-focus-screen .focus-livecam-row .resort-livecam-link:hover{text-decoration:underline}
 .view-top .slot-detail-table{width:100%;border-collapse:collapse;font-size:11px}
 .view-top .slot-detail-table th,.view-top .slot-detail-table td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--border)}
 .view-top .slot-detail-table thead th{font-size:10px;color:var(--text-dim);font-weight:500}
@@ -2666,6 +2675,7 @@ body.map-view-active .header-right .live-badge{display:none}
 <script src="scripts/lib/resort-operating-display.js"></script>
 <script src="scripts/lib/overnight-morning-snow.js"></script>
 <script src="scripts/lib/safe-dom.js"></script>
+<script src="scripts/lib/resort-livecam.js"></script>
 <script src="scripts/lib/jma-vpfd-wind.js"></script>
 <script src="scripts/lib/decision-morning-wind.js"></script>
 <script src="scripts/lib/observed-overnight-display.js"></script>
@@ -3054,6 +3064,7 @@ function updatePrevDayJmaChips(){
 let resortSnowCache = {};  // id -> { depth_cm, updated_at }（ゲレンデ公表・data/resort-snow.json または RESORTS.snowDepth）
 let liftTimesCache = {};   // id -> "8:00"（リフト開始・data/lift-times.json or RESORTS[].liftStart）
 let operatingCache = {};   // id -> { open: "12-01", close: "04-30" }（営業期間・data/resort-operating.json or RESORTS）
+let livecamByResort = {};  // id -> { url }（data/resort-livecams.json）
 let RESORT_GUIDES = null;  // guides.japowserch.com integration (data/resort-guides.json)
 let lastDataUpdated = null; // 表示用「最終更新」時刻（weather.json の Last-Modified または API 取得時）
 const fetchQueue = [];
@@ -4630,6 +4641,8 @@ function buildTopCardSlotHtml(r, rank, maxNightCm){
     if(sl1 && sl1.tonight) eveningSlot = sl1.tonight;
   }
   const st = typeof ResortOperatingDisplay!=="undefined" ? ResortOperatingDisplay.operatingStatus(r, operatingCache) : { key:"unknown" };
+  const livecamLinkHtml = typeof ResortLivecam!=="undefined"
+    ? ResortLivecam.linkHtml(r.id, livecamByResort, false) : "";
   return SlotCardDisplay.buildSlotBlockHtml({
     resort: r,
     slots,
@@ -4641,6 +4654,19 @@ function buildTopCardSlotHtml(r, rank, maxNightCm){
     resortId: r.id,
     dayOffset: targetDayOffset,
     eveningSlot: eveningSlot,
+    livecamLinkHtml: livecamLinkHtml,
+  });
+}
+function refreshOpenResortDetailAfterLivecamLoad(){
+  if(selectedId==null) return;
+  const sheet = document.getElementById("map-detail-sheet");
+  const sheetOpen = sheet && sheet.classList.contains("map-detail-sheet--open");
+  const mapOpen = sheetOpen || (typeof map!=="undefined" && map && currentPopup);
+  if(!mapOpen) return;
+  selectResort(selectedId,{
+    noMove:true,
+    noPan:true,
+    focusFromRanking: mobileDetailEntry==="ranking",
   });
 }
 function buildTopCardBodyBlockHtml(r, daily, ps, yesterdayView, rank, maxNightCm){
@@ -5531,6 +5557,8 @@ function escapeHtmlAttr(s){
 function buildFocusViewRankingBlock(id, r, daily, ps){
   const lang = (typeof document!=="undefined" && document.documentElement.getAttribute("lang")) || "ja";
   const isJa = String(lang).toLowerCase().indexOf("ja") === 0;
+  const livecamFvRow = typeof ResortLivecam!=="undefined"
+    ? ResortLivecam.rowHtml(id, livecamByResort, isJa, "focus-livecam-row") : "";
   const t = isJa ? {
     closeAria: "閉じる",
     top: "← トップ",
@@ -5641,7 +5669,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
     const dispNameObs = (!isJa && typeof displayNameEn === "function") ? displayNameEn(r) : r.name;
     const dispPrefObs = (!isJa && typeof getPrefEn === "function") ? getPrefEn(r.pref) : r.pref;
     const unitsLegendObs = (typeof MeasurementDisplay!=="undefined" && MeasurementDisplay.detailSheetUnitsLegend) ? MeasurementDisplay.detailSheetUnitsLegend(isJa) : "";
-    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${formatTopElevLabel(r)}m</p></div>${nextBtnObs}</div>${unitsLegendObs}<div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
+    return `<div class="map-focus-screen" lang="${isJa ? "ja" : "en"}"><div class="map-strip"><button type="button" class="close-fab" onclick="closeResortPopup()" aria-label="${escapeHtmlAttr(t.closeAria)}">×</button></div><div class="sheet"><div class="l1-head">${topBtnObs}<div class="l1-head__main"><h2 class="l1-title">${escapeHtml(dispNameObs)}</h2><p class="l1-meta">${escapeHtml(dispPrefObs)} · TOP ${formatTopElevLabel(r)}m</p></div>${nextBtnObs}</div>${livecamFvRow}${unitsLegendObs}<div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite"><div class="b-glance__body"><p class="b-glance__verdict" id="glance-verdict">${escapeHtml(glanceState.verdict)}</p><p class="b-glance__detail" id="glance-detail">${glanceState.detailHtml}</p></div>${badgeObs}</div>${dayChipsHtml}${amedasNearbyHtml(id)}</div></div>`;
   }
 
   const sw = ps.summitWind;
@@ -5764,6 +5792,7 @@ function buildFocusViewRankingBlock(id, r, daily, ps){
         </div>
         ${nextBtn}
       </div>
+      ${livecamFvRow}
       ${unitsLegendFv}
       <div class="b-glance b-glance--${glanceState.level}" id="b-glance" aria-live="polite">
         <div class="b-glance__signal" aria-hidden="true"></div>
@@ -6163,8 +6192,9 @@ function selectResort(id, opts){
     const urlBtn=r.url?`<a class="popup-btn popup-btn-secondary" href="${r.url}" target="_blank">Official ↗</a>`:"";
     const gmUrl=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(displayNameEn(r))}&query_place_id=&center=${r.lat},${r.lng}`;
     const gmBtn=`<a class="popup-btn popup-btn-secondary" href="${gmUrl}" target="_blank">Google Maps ↗</a>`;
+    const livecamRow=typeof ResortLivecam!=="undefined"?ResortLivecam.rowHtml(id,livecamByResort,false): "";
     if(isFromMapMobileSheet){
-      contentHtml+=`<div class="popup-btns"><button class="popup-btn popup-btn-primary" onclick="onDetailClick(${id})">Details</button>${gmBtn}${urlBtn}</div>`;
+      contentHtml+=`${livecamRow}<div class="popup-btns"><button class="popup-btn popup-btn-primary" onclick="onDetailClick(${id})">Details</button>${gmBtn}${urlBtn}</div>`;
     } else {
     if(operating){
       const periodStr = formatOperatingPeriod(operating.open, operating.close);
@@ -6255,7 +6285,7 @@ function selectResort(id, opts){
     if(isMobilePopup){
     contentHtml+=`<div class="popup-feedback"><button class="popup-feedback-btn" onclick="openFeedback('closed',${id})">Was closed / lifts stopped</button><button class="popup-feedback-btn" onclick="openFeedback('low-snow',${id})">Much less snow than shown</button></div>`;
     }
-    contentHtml+=`<div class="popup-btns"><button class="popup-btn popup-btn-primary" onclick="onDetailClick(${id})">Details</button>${gmBtn}${urlBtn}</div>`;
+    contentHtml+=`${livecamRow}<div class="popup-btns"><button class="popup-btn popup-btn-primary" onclick="onDetailClick(${id})">Details</button>${gmBtn}${urlBtn}</div>`;
     }
   }
   if(isMobilePopup && useFocusRankingShell){
@@ -8087,9 +8117,10 @@ document.getElementById("view-map").style.display="none";
     fetch("data/jma-mesh-lut.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
     fetch("data/resort-snow-published-ids.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
     fetch("data/snow-forecast-calibration.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
-    fetch("data/day-slots.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; })
+    fetch("data/day-slots.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; }),
+    fetch("data/resort-livecams.json").then(function(r){ return r.ok?r.json():Promise.reject(); }).catch(function(){ return null; })
   ]).then(function(arr){
-    var jma=arr[1], resortSnow=arr[2], liftTimes=arr[3], operating=arr[4], namesEn=arr[5], prevHourly=arr[6], elevFactors=arr[7], resortGuides=arr[8], snowMeta=arr[9], meshLut=arr[10], publishedIds=arr[11], snowCalib=arr[12], daySlots=arr[13];
+    var jma=arr[1], resortSnow=arr[2], liftTimes=arr[3], operating=arr[4], namesEn=arr[5], prevHourly=arr[6], elevFactors=arr[7], resortGuides=arr[8], snowMeta=arr[9], meshLut=arr[10], publishedIds=arr[11], snowCalib=arr[12], daySlots=arr[13], livecamDoc=arr[14];
     // #region [Resort debug] EN cache loaded
     console.log("[Resort debug] init cache done", { hasWeather: !!(arr[0]>0), hasJma: !!jma, hasResortSnow: !!resortSnow, hasLiftTimes: !!liftTimes, hasOperating: !!operating, hasNamesEn: !!namesEn, hasPrevDayHourly: !!prevHourly });
     // #endregion
@@ -8119,8 +8150,12 @@ document.getElementById("view-map").style.display="none";
     }
     if(snowCalib&&typeof snowCalib==="object"){ snowForecastCalibration = snowCalib; }
     if(daySlots&&typeof daySlots==="object"&&daySlots.resorts){ daySlotsCache = daySlots; }
+    if(livecamDoc&&typeof livecamDoc==="object"&&typeof ResortLivecam!=="undefined"){
+      livecamByResort = ResortLivecam.mapFromDoc(livecamDoc);
+    }
     renderList();
     renderTop10();
+    if(livecamDoc){ refreshOpenResortDetailAfterLivecamLoad(); }
   })
   .catch(function(){})
   .finally(function(){

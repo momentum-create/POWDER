@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "updated_at": "2026-12-26T11:15:00.000Z",
+    "probed": 280,
+    "note": "自動探索後に人手で誤検知を除去"
+  },
+  "resorts": {
+    "2": {
+      "url": "https://www.town.kaminokuni.lg.jp/livecamera/",
+      "source": "path",
+      "name": "上ノ国町民スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "9": {
+      "url": "https://asari-ski.com/live-camera/",
+      "source": "path",
+      "name": "朝里川温泉スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "18": {
+      "url": "https://www.niseko.ne.jp/livecamera/",
+      "source": "override",
+      "name": "ニセコ東急 グラン・ヒラフ",
+      "discovered_at": "2026-12-26"
+    },
+    "77": {
+      "url": "https://sanlaiva.com/live-camera",
+      "source": "home-link",
+      "name": "カルルス温泉サンライバスキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "110": {
+      "url": "https://www.qkamura.or.jp/iwate/ski/livecamera/",
+      "source": "manual",
+      "name": "網張温泉スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "112": {
+      "url": "https://www.okunakayamakogen.jp/live-camera/",
+      "source": "home-link",
+      "name": "奥中山高原スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "135": {
+      "url": "https://www.akihachi.jp/live.html",
+      "source": "override",
+      "name": "秋田八幡平スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "194": {
+      "url": "https://edelsnow.com/live_camera.php",
+      "source": "home-link",
+      "name": "エーデルワイス スキーリゾート",
+      "discovered_at": "2026-12-26"
+    },
+    "199": {
+      "url": "https://www.kawaba.co.jp/live-camera/",
+      "source": "home-link",
+      "name": "川場スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "222": {
+      "url": "https://www.sunmeadows.co.jp/livecamera/",
+      "source": "path",
+      "name": "サンメドウズ清里スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "260": {
+      "url": "https://www.vill.takayama.nagano.jp/live-camera/",
+      "source": "path",
+      "name": "山田温泉キッズスノーパーク",
+      "discovered_at": "2026-12-26"
+    },
+    "264": {
+      "url": "https://www.ryuoo.com/livecamera/",
+      "source": "override",
+      "name": "竜王スキーパーク",
+      "discovered_at": "2026-12-26"
+    },
+    "286": {
+      "url": "https://www.fujimipanorama.com/snow/livecamera/",
+      "source": "home-link",
+      "name": "富士見パノラマリゾート",
+      "discovered_at": "2026-12-26"
+    },
+    "288": {
+      "url": "https://mt-heavens.com/livecamera/",
+      "source": "path",
+      "name": "ヘブンスそのはらSNOW WORLD",
+      "discovered_at": "2026-12-26"
+    },
+    "294": {
+      "url": "https://www.tsugaike.gr.jp/livecamera/",
+      "source": "override",
+      "name": "栂池高原スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "302": {
+      "url": "https://www.ishiuchi.com/snow/livecamera/",
+      "source": "override",
+      "name": "石打丸山スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "306": {
+      "url": "https://gala.co.jp/livecam/",
+      "source": "override",
+      "name": "GALA湯沢スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "307": {
+      "url": "https://www.kandatsu.com/snow/livecamera/",
+      "source": "override",
+      "name": "神立スノーリゾート",
+      "discovered_at": "2026-12-26"
+    },
+    "331": {
+      "url": "https://www.yuzawakogen.com/live_camera/",
+      "source": "home-link",
+      "name": "湯沢高原スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "357": {
+      "url": "https://live.city.nanto.toyama.jp/livecam/index04.jsp",
+      "source": "home-link",
+      "name": "イオックス・アローザ",
+      "discovered_at": "2026-12-26"
+    },
+    "392": {
+      "url": "https://www.gozaisho.co.jp/livecamera/",
+      "source": "home-link",
+      "name": "御在所スキー場",
+      "discovered_at": "2026-12-26"
+    },
+    "393": {
+      "url": "https://www.okuibiki.co.jp/live_camera/",
+      "source": "home-link",
+      "name": "グランスノー奥伊吹",
+      "discovered_at": "2026-12-26"
+    },
+    "395": {
+      "url": "https://ohanar.com/livecamera/",
+      "source": "path",
+      "name": "Ohana Resort",
+      "discovered_at": "2026-12-26"
+    }
+  }
+}

@@ -55,4 +55,32 @@ describe("SlotCardDisplay", () => {
     assert.match(html, /toggleTopSlotDetail\(42/);
     assert.match(html, /top-card-slot-cell--warn/);
   });
+
+  it("buildSlotBlockHtml shows livecam link only when detail open", () => {
+    const link = '<a class="resort-livecam-link" href="https://example.test/cam">x</a>';
+    const closed = SlotCardDisplay.buildSlotBlockHtml({
+      slots,
+      rank: 1,
+      maxNightCm: 20,
+      operating: { key: "open" },
+      isJa: true,
+      detailOpen: false,
+      resortId: 42,
+      livecamLinkHtml: link,
+    });
+    assert.doesNotMatch(closed, /resort-livecam-link/);
+    const open = SlotCardDisplay.buildSlotBlockHtml({
+      slots,
+      rank: 1,
+      maxNightCm: 20,
+      operating: { key: "open" },
+      isJa: true,
+      detailOpen: true,
+      resortId: 42,
+      dayOffset: 0,
+      livecamLinkHtml: link,
+    });
+    assert.match(open, /top-card-slot-livecam/);
+    assert.match(open, /resort-livecam-link/);
+  });
 });

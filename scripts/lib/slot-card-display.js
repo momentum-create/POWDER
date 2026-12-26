@@ -174,19 +174,19 @@
         "</div>"
       );
     };
-    var detail =
+    var detailTable =
       p.detailOpen &&
       buildDetailTable(slots, isJa, {
         dayOffset: p.dayOffset,
         eveningSlot: p.eveningSlot,
-      })
-        ? '<div class="top-card-slot-detail-panel">' +
-          buildDetailTable(slots, isJa, {
-            dayOffset: p.dayOffset,
-            eveningSlot: p.eveningSlot,
-          }) +
-          "</div>"
-        : "";
+      });
+    var livecam = p.detailOpen && p.livecamLinkHtml ? p.livecamLinkHtml : "";
+    var detail = detailTable
+      ? '<div class="top-card-slot-detail-panel">' +
+        detailTable +
+        (livecam ? '<div class="top-card-slot-livecam">' + livecam + "</div>" : "") +
+        "</div>"
+      : "";
     var toggle =
       '<button type="button" class="top-card-slot-detail-btn" onclick="toggleTopSlotDetail(' +
       p.resortId +
