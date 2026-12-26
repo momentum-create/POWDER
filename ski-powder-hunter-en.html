@@ -4709,7 +4709,15 @@ function buildTopCardSortDisplay(r, daily, ps, yesterdayView){
   if(yesterdayView){
     const pdY = getPrevDayDisplayForResort(r.id, 0, daily, r);
     const pairTxt = pdY ? formatPrevDaySnowPairText(pdY, true) : "—";
-    return { scoreNum: "—", scoreLabel: "Obs", metaPrimary: pairTxt, metaSub: "Observed since 3pm yesterday", context: "" };
+    const cm = observedSnowCm(r.id);
+    const waiting = cm==null;
+    return {
+      scoreNum: waiting ? "—" : cm.toFixed(1),
+      scoreLabel: waiting ? "Waiting" : "cm",
+      metaPrimary: pairTxt,
+      metaSub: "Observed since 3pm yesterday",
+      context: "",
+    };
   }
   const mode = topSortMode;
   if(mode==="observed"){
@@ -4944,11 +4952,9 @@ function renderTop10(){
     const metaHtml = yesterdayView
       ? `<div class="top-card-meta top-card-meta--yesterday"><div class="top-card-meta-primary">❄ ${disp.metaPrimary}${nearLbl}${srcLbl}</div><div class="top-card-meta-sub">${disp.metaSub}</div></div>`
       : `<div class="top-card-meta"><div class="top-card-meta-primary">${disp.metaPrimary}</div><div class="top-card-meta-sub">${disp.metaSub}${disp.context?` · ${disp.context}`:""}</div></div>`;
-    const scoreHtml = yesterdayView
-      ? `<div class="top-card-score top-card-score--muted" title="Yesterday view sorts by observed overnight snow"><div class="top-card-score-num">—</div><div class="top-card-score-label">Obs</div></div>`
-      : topSortMode==="powder"
+    const scoreHtml = (topSortMode==="powder" && !yesterdayView)
         ? `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`
-        : `<div class="top-card-score"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`;
+        : `<div class="top-card-score${disp.scoreNum==="—"?" top-card-score--muted":""}"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`;
     return `<div class="top-card ${inSeason?"":"operating-closed"}" role="button" tabindex="0" onclick="topCardActivate(${r.id},event)" onkeydown="topCardActivate(${r.id},event)">
       <div class="top-card-rank ${rankClass}">${rank}</div>
       <div class="top-card-body">
@@ -5353,7 +5359,12 @@ function renderList(){
     // Score badge
     let scoreBadge="";
     if(yesterdayView && hasData){
-      scoreBadge=`<div class="pw-score-badge top-card-score--muted" title="Observed snow mode for yesterday"><div class="pw-score-num">—</div><div class="pw-score-label">Obs</div></div>`;
+      const obsCm = observedSnowCm(r.id);
+      if(obsCm!=null){
+        scoreBadge=`<div class="pw-score-badge"><div class="pw-score-num">${obsCm.toFixed(1)}</div><div class="pw-score-label">cm</div></div>`;
+      } else {
+        scoreBadge=`<div class="pw-score-badge top-card-score--muted"><div class="pw-score-num">—</div><div class="pw-score-label">Waiting</div></div>`;
+      }
     } else if(ps){
       scoreBadge=`<div class="pw-score-badge ${scoreClass(ps.score)}">
         <div class="pw-score-num">${ps.score}</div>
