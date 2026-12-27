@@ -37,6 +37,9 @@ const pairs = [
   [".leaflet-control-zoom{display:none!important}", ".leaflet-control-zoom{display:none!important}"],
   // 近くのアメダス実測（Stage 2）。表示専用で、JA/EN が同じ場所に出ること。
   ["scripts/amedas-nearby.js", "scripts/amedas-nearby.js"],
+  ["scripts/lib/yesterday-snow-display.js", "scripts/lib/yesterday-snow-display.js"],
+  ["YesterdaySnowDisplay.topCardScoreHtml", "YesterdaySnowDisplay.topCardScoreHtml"],
+  ["YesterdaySnowDisplay.listScoreHtml", "YesterdaySnowDisplay.listScoreHtml"],
   ["scripts/snow-outlook.js", "scripts/snow-outlook.js"],
   ["scripts/lib/wind-bands-display.js", "scripts/lib/wind-bands-display.js"],
   ["WindBandsDisplay.sublineForListBar", "WindBandsDisplay.sublineForListBar"],

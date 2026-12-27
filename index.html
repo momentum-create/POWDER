@@ -886,6 +886,19 @@ body.map-view-active .header-right .live-badge{display:none}
 .view-top .top-card-score.pw-score-good .top-card-score-num,.view-top .top-card-score.pw-score-good .top-card-score-label{color:var(--pw-good)}
 .view-top .top-card-score.pw-score-fair .top-card-score-num,.view-top .top-card-score.pw-score-fair .top-card-score-label{color:var(--pw-fair)}
 .view-top .top-card-score.pw-score-poor .top-card-score-num,.view-top .top-card-score.pw-score-poor .top-card-score-label{color:var(--pw-poor)}
+.yest-dual-score{display:flex;flex-direction:column;gap:6px;flex-shrink:0;min-width:72px}
+.yest-dual-score--compact{flex-direction:row;gap:4px;min-width:0;max-width:148px}
+.yest-dual-score--waiting{opacity:.75}
+.yest-dual-score__cell{text-align:center;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.03);min-width:72px}
+.yest-dual-score--compact .yest-dual-score__cell{flex:1;min-width:0;padding:5px 4px}
+.yest-dual-score__cell--primary{border-color:rgba(77,217,196,.35);background:rgba(77,217,196,.08)}
+.yest-dual-score__cell--na .yest-dual-score__v{color:var(--text-dim)}
+.yest-dual-score__k{font-size:9px;color:var(--text-dim);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yest-dual-score__v{font-family:"Space Mono",monospace;font-size:17px;font-weight:700;color:#fff;line-height:1.15;margin-top:2px}
+.yest-dual-score--compact .yest-dual-score__v{font-size:14px}
+.yest-dual-score__u{font-size:9px;color:var(--text-dim);margin-left:1px}
+.yest-dual-score__tag{font-size:8px;color:var(--accent);margin-top:2px;font-weight:700;letter-spacing:.04em}
+.pw-card-header .yest-dual-score{align-self:flex-start}
 .view-top .top-cta-wrap{text-align:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--border);flex-shrink:0}
 .view-top .top-cta-btn{background:var(--accent);color:var(--navy);border:none;padding:14px 28px;border-radius:12px;font-family:"Noto Sans JP",sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s}
 .view-top .top-cta-btn:hover{opacity:.9}
@@ -2656,6 +2669,7 @@ body.map-view-active .header-right .live-badge{display:none}
 <script src="scripts/lib/amedas-fusion.js"></script>
 <script src="scripts/amedas-windows.js"></script>
 <script src="scripts/amedas-nearby.js"></script>
+<script src="scripts/lib/yesterday-snow-display.js"></script>
 <script src="scripts/snow-outlook.js"></script>
 <script src="scripts/lib/wind-bands-display.js"></script>
 <script src="scripts/lib/snow-forecast-display.js"></script>
@@ -4664,14 +4678,20 @@ function buildTopCardDecisionHtml(r, daily, ps, yesterdayView){
 function buildTopCardSortDisplay(r, daily, ps, yesterdayView){
   if(yesterdayView){
     const pdY = getPrevDayDisplayForResort(r.id, 0, daily, r);
-    const pairTxt = pdY ? formatPrevDaySnowPairText(pdY, false) : "—";
+    const near = !!(pdY && pdY.sourceNearby);
+    const metaPrimary = typeof YesterdaySnowDisplay!=="undefined"
+      ? YesterdaySnowDisplay.metaPrimaryHtml(pdY, false, near)
+      : (pdY ? formatPrevDaySnowPairText(pdY, false) : "—");
+    const metaSub = typeof YesterdaySnowDisplay!=="undefined"
+      ? YesterdaySnowDisplay.metaSubHtml(false)
+      : "昨日15時〜の実測";
     const cm = observedSnowCm(r.id);
     const waiting = cm==null;
     return {
       scoreNum: waiting ? "—" : cm.toFixed(1),
       scoreLabel: waiting ? "観測待ち" : "cm",
-      metaPrimary: pairTxt,
-      metaSub: "昨日15時〜の実測",
+      metaPrimary,
+      metaSub,
       context: "",
     };
   }
@@ -4900,9 +4920,11 @@ function renderTop10(){
     const famBadge = (familyFilterOn && typeof FamilyPersona!=="undefined" && FamilyPersona.hasBeginnerData(r))
       ? `<span class="top-card-beginner">${FamilyPersona.beginnerBadgeText(r,true)}</span>` : "";
     const metaHtml = yesterdayView
-      ? `<div class="top-card-meta top-card-meta--yesterday"><div class="top-card-meta-primary">❄ ${disp.metaPrimary}${nearLbl}${srcLbl}</div><div class="top-card-meta-sub">${disp.metaSub}</div></div>`
+      ? `<div class="top-card-meta top-card-meta--yesterday"><div class="top-card-meta-primary">${disp.metaPrimary}${srcLbl}</div><div class="top-card-meta-sub">${disp.metaSub}</div></div>`
       : `<div class="top-card-meta"><div class="top-card-meta-primary">${disp.metaPrimary}</div><div class="top-card-meta-sub">${disp.metaSub}${disp.context?` · ${disp.context}`:""}</div></div>`;
-    const scoreHtml = (topSortMode==="powder" && !yesterdayView)
+    const scoreHtml = yesterdayView && typeof YesterdaySnowDisplay!=="undefined"
+      ? YesterdaySnowDisplay.topCardScoreHtml(pdY, false)
+      : (topSortMode==="powder" && !yesterdayView)
         ? `<div class="top-card-score ${ps?scoreClass(ps.score):"top-card-score--muted"}"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`
         : `<div class="top-card-score${disp.scoreNum==="—"?" top-card-score--muted":""}"><div class="top-card-score-num">${disp.scoreNum}</div><div class="top-card-score-label">${disp.scoreLabel}</div></div>`;
     return `<div class="top-card ${inSeason?"":"operating-closed"}" role="button" tabindex="0" onclick="topCardActivate(${r.id},event)" onkeydown="topCardActivate(${r.id},event)">
@@ -5282,11 +5304,12 @@ function renderList(){
     // Weather badges
     let weatherHtml="";
     if(yesterdayView && hasData){
-      const snowD = getSnowfallForDisplay(r.id,-1);
-      const pairTxt = formatPrevDaySnowPairText(jpdCard,false);
+      const badgeTxt = typeof YesterdaySnowDisplay!=="undefined" ? YesterdaySnowDisplay.listBadgeText(false) : "昨日の実測";
       const srcLbl = jpdCard && jpdCard.sourceLabel ? ` · ${jpdCard.sourceLabel}` : "";
-      const nearLbl = jpdCard && jpdCard.sourceNearby ? "（付近）" : "";
-      weatherHtml=`<div class="weather-row"><span class="weather-badge badge-snow">❄ ${pairTxt}${nearLbl}${srcLbl}</span></div>`;
+      const nearLbl = jpdCard && jpdCard.sourceNearby && typeof YesterdaySnowDisplay!=="undefined"
+        ? " "+YesterdaySnowDisplay.nearbyLabel(false)
+        : (jpdCard && jpdCard.sourceNearby ? "（付近）" : "");
+      weatherHtml=`<div class="weather-row"><span class="weather-badge badge-snow">❄ ${badgeTxt}${nearLbl}${srcLbl}</span></div>`;
     } else if(hasData&&ps){
       const sw = ps.summitWind;
       const dayIdxWx = getDayIndex(daily,targetDayOffset);
@@ -5321,11 +5344,15 @@ function renderList(){
     // Score badge
     let scoreBadge="";
     if(yesterdayView && hasData){
-      const obsCm = observedSnowCm(r.id);
-      if(obsCm!=null){
-        scoreBadge=`<div class="pw-score-badge"><div class="pw-score-num">${obsCm.toFixed(1)}</div><div class="pw-score-label">cm</div></div>`;
-      } else {
-        scoreBadge=`<div class="pw-score-badge top-card-score--muted"><div class="pw-score-num">—</div><div class="pw-score-label">観測待ち</div></div>`;
+      if(typeof YesterdaySnowDisplay!=="undefined"){
+        scoreBadge=YesterdaySnowDisplay.listScoreHtml(jpdCard,false);
+      }else{
+        const obsCm = observedSnowCm(r.id);
+        if(obsCm!=null){
+          scoreBadge=`<div class="pw-score-badge"><div class="pw-score-num">${obsCm.toFixed(1)}</div><div class="pw-score-label">cm</div></div>`;
+        } else {
+          scoreBadge=`<div class="pw-score-badge top-card-score--muted"><div class="pw-score-num">—</div><div class="pw-score-label">観測待ち</div></div>`;
+        }
       }
     } else if(ps){
       scoreBadge=`<div class="pw-score-badge ${scoreClass(ps.score)}">

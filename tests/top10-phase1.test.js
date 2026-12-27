@@ -35,6 +35,14 @@ test("phase2.1: JA/EN load measurement-display helper", () => {
   }
 });
 
+test("yesterday dual snow: JA/EN load yesterday-snow-display", () => {
+  for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
+    const html = read(f);
+    assert.match(html, /scripts\/lib\/yesterday-snow-display\.js/);
+    assert.match(html, /YesterdaySnowDisplay\.topCardScoreHtml/);
+  }
+});
+
 test("phase3.1: JA/EN VPFD prefetch suspends nested renderTop10", () => {
   for (const f of ["index.html", "ski-powder-hunter-en.html"]) {
     const html = read(f);
