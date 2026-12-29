@@ -2792,18 +2792,22 @@ let weatherSharedHourlyTime = null;
 function seedWeatherCacheFromJson(obj){
   if(!obj||typeof obj!=="object") return 0;
   const sharedHourly=obj._hourly_time;
+  const sharedDaily=obj._daily_time;
   if(sharedHourly) weatherSharedHourlyTime = sharedHourly;
-  const attachShared=typeof WeatherCacheCompact!=="undefined"&&WeatherCacheCompact.attachSharedHourlyTime
+  const attachHourly=typeof WeatherCacheCompact!=="undefined"&&WeatherCacheCompact.attachSharedHourlyTime
     ? WeatherCacheCompact.attachSharedHourlyTime
     : function(e,t){ return t&&!e?.hourly_time ? Object.assign({},e,{hourly_time:t}) : e; };
+  const attachDaily=typeof WeatherCacheCompact!=="undefined"&&WeatherCacheCompact.attachSharedDailyTime
+    ? WeatherCacheCompact.attachSharedDailyTime
+    : function(e,t){ return t&&!e?.time ? Object.assign({},e,{time:t}) : e; };
   let n=0;
   for(const key of Object.keys(obj)){
-    if(key==="_v"||key==="_hourly_time") continue;
+    if(key==="_v"||key==="_hourly_time"||key==="_daily_time") continue;
     const raw=obj[key];
     if(raw==null||raw==="loading") continue;
     const id=Number(key);
     if(!Number.isFinite(id)) continue;
-    weatherCache[id]=attachShared(raw, sharedHourly);
+    weatherCache[id]=attachDaily(attachHourly(raw, sharedHourly), sharedDaily);
     n++;
   }
   return n;

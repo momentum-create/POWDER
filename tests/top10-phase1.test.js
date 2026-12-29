@@ -102,6 +102,7 @@ test("phase2.6: JA/EN load weather-cache-compact and seed skips meta keys", () =
     const html = read(f);
     assert.match(html, /scripts\/lib\/weather-cache-compact\.js/);
     assert.match(html, /_hourly_time/);
+    assert.match(html, /_daily_time/);
   }
 });
 
