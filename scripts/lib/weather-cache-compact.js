@@ -2,6 +2,7 @@
  * Phase 2.6: shrink static weather.json before write (card re-inject safe).
  * - snow_depth: first hour only as snow_depth_now_m
  * - quantize hourly arrays; hoist shared hourly_time to _hourly_time
+ * - hoist shared daily time to _daily_time
  * - drop hourly 10m wind arrays when wind_bands exist (slots/UI use bands; saves ~30% file size)
  */
 const MAX_HOURLY_LEN = 7 * 24;
@@ -84,39 +85,59 @@ function compactResortDaily(daily) {
   return out;
 }
 
+function attachIfMissing(entry, field, shared) {
+  if (!entry || typeof entry !== "object") return entry;
+  if (!shared || entry[field]) return entry;
+  return Object.assign({}, entry, { [field]: shared });
+}
+
+function hoistSharedArray(out, field, metaKey) {
+  const serialized = [];
+  for (const key of Object.keys(out)) {
+    if (Array.isArray(out[key]?.[field])) {
+      serialized.push(JSON.stringify(out[key][field]));
+    }
+  }
+  const canHoist =
+    serialized.length > 0 && serialized.every((t) => t === serialized[0]);
+  if (!canHoist) return false;
+  const shared = JSON.parse(serialized[0]);
+  for (const key of Object.keys(out)) {
+    if (out[key] && out[key][field]) delete out[key][field];
+  }
+  out[metaKey] = shared;
+  return true;
+}
+
 function compactWeatherCache(cache) {
   if (!cache || typeof cache !== "object") return cache;
+  const sharedHourlyIn = Array.isArray(cache._hourly_time) ? cache._hourly_time : null;
+  const sharedDailyIn = Array.isArray(cache._daily_time) ? cache._daily_time : null;
   const out = {};
-  const timeSerialized = [];
 
   for (const key of Object.keys(cache)) {
     if (!isResortCacheKey(key)) continue;
-    const compacted = compactResortDaily(cache[key]);
-    if (Array.isArray(compacted?.hourly_time)) {
-      timeSerialized.push(JSON.stringify(compacted.hourly_time));
-    }
-    out[key] = compacted;
+    let src = cache[key];
+    src = attachIfMissing(src, "hourly_time", sharedHourlyIn);
+    src = attachIfMissing(src, "time", sharedDailyIn);
+    out[key] = compactResortDaily(src);
   }
 
-  const canHoist =
-    timeSerialized.length > 0 && timeSerialized.every((t) => t === timeSerialized[0]);
-  if (canHoist) {
-    const shared = JSON.parse(timeSerialized[0]);
-    for (const key of Object.keys(out)) {
-      if (out[key] && out[key].hourly_time) delete out[key].hourly_time;
-    }
-    out._v = 1;
-    out._hourly_time = shared;
-  }
+  const hoistedHourly = hoistSharedArray(out, "hourly_time", "_hourly_time");
+  hoistSharedArray(out, "time", "_daily_time");
+  if (hoistedHourly) out._v = 1;
 
   return out;
 }
 
 /** Attach hoisted hourly_time when seeding browser cache (read-only doc). */
 function attachSharedHourlyTime(entry, sharedTime) {
-  if (!entry || typeof entry !== "object") return entry;
-  if (!sharedTime || entry.hourly_time) return entry;
-  return Object.assign({}, entry, { hourly_time: sharedTime });
+  return attachIfMissing(entry, "hourly_time", sharedTime);
+}
+
+/** Attach hoisted daily time when seeding browser cache (read-only doc). */
+function attachSharedDailyTime(entry, sharedTime) {
+  return attachIfMissing(entry, "time", sharedTime);
 }
 
 function countResortEntries(doc) {
@@ -147,6 +168,7 @@ const api = {
   compactResortDaily,
   compactWeatherCache,
   attachSharedHourlyTime,
+  attachSharedDailyTime,
   countResortEntries,
   getModelSnowDepthM,
 };
