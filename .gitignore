@@ -29,6 +29,7 @@ docs/*
 !docs/map-pin-preview-smoke.md
 !docs/ai-work-instructions.md
 !docs/SECURITY-AUDIT-2026-06-30.md
+!docs/RESORT-LIVECAM.md
 
 # 別プロジェクトの handoff が誤って置かれないよう
 docs/agent-handoff.md
