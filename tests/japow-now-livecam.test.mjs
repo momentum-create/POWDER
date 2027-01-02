@@ -17,4 +17,13 @@ describe("japow-now-livecam", () => {
   it("maps shizukuishi slug to resort 115", () => {
     assert.equal(japowSlugToResortId("shizukuishi", "雫石", [{ id: 115, name: "雫石スキー場" }]), 115);
   });
+
+  it("maps previously missing Japow slugs without relying on label fallback", () => {
+    assert.equal(japowSlugToResortId("yuzawa-kogen", "湯沢高原", []), 331);
+    assert.equal(japowSlugToResortId("fujimi-panorama", "富士見パノラマ", []), 286);
+    assert.equal(japowSlugToResortId("okukannabe", "奥神鍋", []), 404);
+    assert.equal(japowSlugToResortId("yamagata-akakura-onsen", "赤倉温泉（山形）", []), 171);
+    assert.equal(japowSlugToResortId("saku-parada", "佐久パラダ", []), 233);
+    assert.equal(japowSlugToResortId("kamui", "カムイスキーリンクス", []), 37);
+  });
 });

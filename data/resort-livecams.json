@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-26T11:44:39.532Z",
+    "generated_at": "2026-12-29T00:44:08.843Z",
     "note": "優先順: 公式 → SKIDAY設置カメラ（skiday.app）→ Weathernewsソラカメ。道路・登山口のみは除外"
   },
   "resorts": {
@@ -37,6 +37,14 @@
       "skiday_slug": "onze",
       "skiday_label": "オーンズ"
     },
+    "15": {
+      "url": "https://nakayama-ski.com/live-camera",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "nakayama-toge",
+      "japow_label": "中山峠スキー場"
+    },
     "17": {
       "url": "https://annupuri.info/winter/livecamera/",
       "verified_at": "2026-12-26",
@@ -56,10 +64,11 @@
       "skiday_label": "ニセコHANAZONO"
     },
     "20": {
-      "url": "https://weathernews.jp/ski/spot/31604/",
+      "url": "https://skiday.app/livecam/nisekovillage",
       "verified_at": "2026-12-26",
-      "provider": "weathernews",
-      "wni_name": "ニセコビレッジスキーリゾート"
+      "provider": "skiday",
+      "skiday_slug": "nisekovillage",
+      "skiday_label": "ニセコ ビレッジ"
     },
     "21": {
       "url": "https://skiday.app/livecam/moiwa",
@@ -87,6 +96,13 @@
       "skiday_slug": "asahidake",
       "skiday_label": "旭岳"
     },
+    "37": {
+      "url": "https://skiday.app/livecam/kamui",
+      "verified_at": "2026-12-26",
+      "provider": "skiday",
+      "skiday_slug": "kamui",
+      "skiday_label": "カムイ"
+    },
     "38": {
       "url": "https://skiday.app/livecam/canmore",
       "verified_at": "2026-12-26",
@@ -107,6 +123,14 @@
       "provider": "skiday",
       "skiday_slug": "kurodake",
       "skiday_label": "大雪山黒岳"
+    },
+    "49": {
+      "url": "https://www.nayoro.co.jp/piyashiri/livecam/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "nayoro-piyashiri",
+      "japow_label": "名寄ピヤシリ"
     },
     "51": {
       "url": "https://skiday.app/livecam/pippu",
@@ -139,6 +163,14 @@
       "provider": "official",
       "discovered": true
     },
+    "82": {
+      "url": "https://sahoro-resort.com/winter/live-camera-24",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "sahoro",
+      "japow_label": "サホロリゾート"
+    },
     "88": {
       "url": "https://weathernews.jp/ski/spot/31901/",
       "verified_at": "2026-12-26",
@@ -146,11 +178,12 @@
       "wni_name": "国設阿寒湖畔スキー場"
     },
     "103": {
-      "url": "https://skiday.app/livecam/aomoris",
+      "url": "https://aomorispring.com/ski/live-camera",
       "verified_at": "2026-12-26",
-      "provider": "skiday",
-      "skiday_slug": "aomoris",
-      "skiday_label": "青森スプリング"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "aomori-spring",
+      "japow_label": "青森スプリング"
     },
     "104": {
       "url": "https://skiday.app/livecam/hakkoda",
@@ -226,6 +259,22 @@
       "provider": "weathernews",
       "wni_name": "大仙市営協和スキー場"
     },
+    "142": {
+      "url": "https://higashinaruse-kanko.com/live-camera/jeunesse-ski/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "jeunesse-kurikoma",
+      "japow_label": "ジュネス栗駒"
+    },
+    "146": {
+      "url": "https://ski.city.yurihonjo.lg.jp/live-camera/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "chokai-kogen-yashima",
+      "japow_label": "鳥海高原矢島"
+    },
     "147": {
       "url": "https://weathernews.jp/ski/spot/33221/",
       "verified_at": "2026-12-26",
@@ -243,6 +292,14 @@
       "provider": "skiday",
       "skiday_slug": "gassan",
       "skiday_label": "月山"
+    },
+    "171": {
+      "url": "https://akakura-spa-ski.com/ski/livecamera",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "yamagata-akakura-onsen",
+      "japow_label": "赤倉温泉（山形）"
     },
     "172": {
       "url": "https://zaomountainresort.com/live-camera/",
@@ -304,11 +361,12 @@
       "discovered": true
     },
     "201": {
-      "url": "https://skiday.app/livecam/tambara",
+      "url": "https://www.tambara.co.jp/winter/livecamera/",
       "verified_at": "2026-12-26",
-      "provider": "skiday",
-      "skiday_slug": "tambara",
-      "skiday_label": "たんばら"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "tambara",
+      "japow_label": "たんばら"
     },
     "202": {
       "url": "https://www.oze-iwakura.co.jp/ski/slopeguide/live/",
@@ -334,11 +392,12 @@
       "provider": "official"
     },
     "206": {
-      "url": "https://skiday.app/livecam/norn",
+      "url": "https://norn.co.jp/livecamera/index.html",
       "verified_at": "2026-12-26",
-      "provider": "skiday",
-      "skiday_slug": "norn",
-      "skiday_label": "ノルン水上"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "norn-minakami",
+      "japow_label": "ノルンみなかみ"
     },
     "210": {
       "url": "https://skiday.app/livecam/houdaigi",
@@ -355,11 +414,12 @@
       "skiday_label": "パルコール"
     },
     "215": {
-      "url": "https://skiday.app/livecam/manza",
+      "url": "https://www.princehotels.co.jp/ski/manza/livecamera/",
       "verified_at": "2026-12-26",
-      "provider": "skiday",
-      "skiday_slug": "manza",
-      "skiday_label": "万座"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "manza-onsen",
+      "japow_label": "万座温泉"
     },
     "222": {
       "url": "https://www.sunmeadows.co.jp/livecamera/",
@@ -373,6 +433,21 @@
       "provider": "weathernews",
       "wni_name": "小丸山スキー場"
     },
+    "233": {
+      "url": "https://www.saku-parada.jp/ski/livecam/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "saku-parada",
+      "japow_label": "佐久パラダ"
+    },
+    "242": {
+      "url": "https://skiday.app/livecam/shigakogen-takamagahara",
+      "verified_at": "2026-12-26",
+      "provider": "skiday",
+      "skiday_slug": "shigakogen-takamagahara",
+      "skiday_label": "志賀高原 高天ヶ原"
+    },
     "246": {
       "url": "https://skiday.app/livecam/shigakogen_h",
       "verified_at": "2026-12-26",
@@ -380,24 +455,48 @@
       "skiday_slug": "shigakogen_h",
       "skiday_label": "志賀高原 東館山"
     },
-    "248": {
-      "url": "https://skiday.app/livecam/shigakogen-yakebitai",
+    "247": {
+      "url": "https://skiday.app/livecam/shigakogen-okushigakogen",
       "verified_at": "2026-12-26",
       "provider": "skiday",
-      "skiday_slug": "shigakogen-yakebitai",
-      "skiday_label": "志賀焼額山"
+      "skiday_slug": "shigakogen-okushigakogen",
+      "skiday_label": "志賀高原 奥志賀高原"
+    },
+    "248": {
+      "url": "https://www.princehotels.co.jp/ski/shiga/livecamera/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "shiga-yakebitaiyama",
+      "japow_label": "志賀高原 焼額山"
+    },
+    "249": {
+      "url": "https://skiday.app/livecam/shigakogen-kumanoyu",
+      "verified_at": "2026-12-26",
+      "provider": "skiday",
+      "skiday_slug": "shigakogen-kumanoyu",
+      "skiday_label": "志賀高原 熊の湯"
     },
     "252": {
-      "url": "https://skiday.app/livecam/shigakogen-higashidateyama",
+      "url": "https://www.tangram.jp/ski/livecamera/",
       "verified_at": "2026-12-26",
-      "provider": "skiday",
-      "skiday_slug": "shigakogen-higashidateyama",
-      "skiday_label": "志賀高原リゾート"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "tangram-madarao",
+      "japow_label": "タングラムスキーサーカス"
     },
     "253": {
       "url": "https://www.togakusi.com/ski/?page_id=2601",
       "verified_at": "2026-12-26",
       "provider": "official"
+    },
+    "254": {
+      "url": "https://togari.jp/winter/livecam/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "togari-onsen",
+      "japow_label": "戸狩温泉"
     },
     "255": {
       "url": "https://nozawaski.com/livecamera/",
@@ -418,10 +517,12 @@
       "discovered": true
     },
     "262": {
-      "url": "https://weathernews.jp/ski/spot/34848/",
+      "url": "https://yunomaru.co.jp/live-camera/",
       "verified_at": "2026-12-26",
-      "provider": "weathernews",
-      "wni_name": "湯の丸"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "yunomaru",
+      "japow_label": "湯の丸"
     },
     "264": {
       "url": "https://www.ryuoo.com/livecamera/",
@@ -430,16 +531,25 @@
       "discovered": true
     },
     "274": {
-      "url": "https://skiday.app/livecam/shirakaba-kokusai",
+      "url": "https://whitebirch.co.jp/live-camera/",
       "verified_at": "2026-12-26",
-      "provider": "skiday",
-      "skiday_slug": "shirakaba-kokusai",
-      "skiday_label": "白樺高原国際"
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "shirakaba-kogen-kokusai",
+      "japow_label": "白樺高原国際"
     },
     "275": {
       "url": "https://www.blanche-ski.com/livecamera/",
       "verified_at": "2026-12-26",
       "provider": "official"
+    },
+    "276": {
+      "url": "https://whitebirch.co.jp/winter-season/live-camera/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "shirakaba-2in1",
+      "japow_label": "しらかば2in1"
     },
     "277": {
       "url": "https://skiday.app/livecam/whitebirch",
@@ -647,6 +757,14 @@
       "skiday_slug": "tateyamasanroku",
       "skiday_label": "立山山麓"
     },
+    "356": {
+      "url": "https://www.city.tonami.lg.jp/livecam/cam04/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "tonami-yumenotaira",
+      "japow_label": "となみ夢の平"
+    },
     "357": {
       "url": "https://live.city.nanto.toyama.jp/livecam/index04.jsp",
       "verified_at": "2026-12-26",
@@ -685,6 +803,14 @@
       "skiday_slug": "takasu",
       "skiday_label": "高鷲"
     },
+    "385": {
+      "url": "https://hounoki-daira.com/livecam.html",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "hida-honokidaira",
+      "japow_label": "飛騨ほおのき平"
+    },
     "392": {
       "url": "https://www.gozaisho.co.jp/livecamera/",
       "verified_at": "2026-12-26",
@@ -717,11 +843,35 @@
       "skiday_slug": "kannabe",
       "skiday_label": "かんなべ"
     },
+    "404": {
+      "url": "https://okukan.com/livecamera/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "okukannabe",
+      "japow_label": "奥神鍋"
+    },
+    "422": {
+      "url": "https://www.houki-town.jp/ski/camera/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "daisen-masumizu",
+      "japow_label": "大山ますみず高原スノーパーク"
+    },
     "430": {
       "url": "https://weathernews.jp/ski/spot/36607/",
       "verified_at": "2026-12-26",
       "provider": "weathernews",
       "wni_name": "ひるぜんベアバレー"
+    },
+    "435": {
+      "url": "https://osaski.co.jp/livecamera_load/",
+      "verified_at": "2026-12-26",
+      "provider": "official",
+      "discovered": true,
+      "japow_slug": "geihoku-osa",
+      "japow_label": "芸北高原大佐"
     },
     "438": {
       "url": "https://skiday.app/livecam/megahira",

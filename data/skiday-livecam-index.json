@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "https://skiday.app/livecam",
-    "captured_at": "2026-12-26",
+    "captured_at": "2026-12-29",
     "note": "一覧ページのスキー場リンク（海外・BC・テストは含めない）"
   },
   "entries": [
@@ -86,6 +86,11 @@
     { "slug": "rusutsu", "label": "ルスツ", "resort_id": 22 },
     { "slug": "moiwa", "label": "ニセコモイワ", "resort_id": 21 },
     { "slug": "palcou", "label": "パルコール", "resort_id": 214 },
-    { "slug": "kannabe", "label": "かんなべ", "resort_id": 403 }
+    { "slug": "kannabe", "label": "かんなべ", "resort_id": 403 },
+    { "slug": "nisekovillage", "label": "ニセコ ビレッジ", "resort_id": 20 },
+    { "slug": "kamui", "label": "カムイ", "resort_id": 37 },
+    { "slug": "shigakogen-takamagahara", "label": "志賀高原 高天ヶ原", "resort_id": 242 },
+    { "slug": "shigakogen-kumanoyu", "label": "志賀高原 熊の湯", "resort_id": 249 },
+    { "slug": "shigakogen-okushigakogen", "label": "志賀高原 奥志賀高原", "resort_id": 247 }
   ]
 }
